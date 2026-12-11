@@ -1,0 +1,20 @@
+
+/* ---------- 第九十四节：课本实验页（五条教材演示） ---------- */
+#tbBoard{display:block;width:100%;height:auto;background:#fbfdff;border:1px solid var(--line);border-radius:12px}
+#tbBoard text{font-family:inherit;pointer-events:none}
+.tb-tabs{display:grid;grid-template-columns:1fr;gap:6px;max-height:232px;overflow-y:auto;align-content:flex-start}
+.tb-tab{text-align:left;font-size:12px;line-height:1.45;padding:7px 9px;white-space:normal}
+.tb-tab b{color:var(--muted);font-size:11px;font-weight:600}
+.tb-ctl{display:flex;flex-direction:column;gap:3px;margin-bottom:9px;font-size:12px;color:var(--muted)}
+.tb-ctl select{font:13px inherit;padding:5px 7px;border:1px solid var(--line);border-radius:7px;background:#fff;color:var(--ink)}
+.tb-steps{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.tb-steps .btn{font-size:12px}
+.tb-motion{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:9px;min-height:34px}
+.tb-motion-txt{font-size:12px;color:var(--muted);flex:1 1 220px}
+.tb-motion-bar{flex:1 1 100%;height:5px;background:var(--primary-soft);border-radius:99px;overflow:hidden}
+.tb-motion-bar i{display:block;height:100%;background:var(--primary)}
+#tbTextbook{font-size:11px;max-height:190px;overflow-y:auto}
+.step-tabs{display:flex;gap:4px;margin-bottom:5px}
+.step-tab{flex:1;font-size:11px;padding:4px 2px;border:1px solid #dfe7f3;border-radius:6px;background:#fff;color:#64748b}
+.step-tab.on{border-color:var(--primary);background:var(--primary-soft);color:var(--primary);font-weight:700}
+.step-tab span{display:block}

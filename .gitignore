@@ -1,0 +1,10 @@
+# 依赖可由 npm install 恢复
+node_modules/
+# Python 缓存
+__pycache__/
+*.pyc
+# 预览面板的本地状态
+.workbuddy/html-preview-storage/
+courseware/.workbuddy/html-preview-storage/
+# 顶层空目录；真正的截图证据在 courseware/shots/
+/shots/

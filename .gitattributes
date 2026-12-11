@@ -1,0 +1,10 @@
+# 判据以 \n 锚点校验源码，工作区与检出都必须保持 LF
+* text=auto eol=lf
+*.html text eol=lf
+*.js   text eol=lf
+*.cjs  text eol=lf
+*.py   text eol=lf
+*.md   text eol=lf
+*.json text eol=lf
+*.txt  text eol=lf
+*.png  binary

@@ -1,0 +1,38 @@
+
+<section class="view" id="view-textbook">
+  <div class="lab">
+    <aside class="panel col">
+      <h3>课本实验 · 第十五章</h3>
+      <div id="tbTabs" class="tb-tabs"></div>
+      <p class="tip-small">这五课按人教版 2024 九全 15.1／15.2／15.5 的教材演示与实验做，点卡片换课；从课本目录进来只显示这一课。</p>
+      <h3 style="margin-top:14px">实验控件</h3>
+      <div id="tbControls"></div>
+      <h3 style="margin-top:14px">教材依据</h3>
+      <div id="tbTextbook" class="tip-small"></div>
+    </aside>
+
+    <div class="panel col">
+      <div class="board-bar">
+        <span class="badge" id="tbBadge">课本实验</span>
+        <button class="btn" id="tbRecBtnTextbook" title="把这一帧记进实验记录表">记录这组读数</button>
+        <button class="btn" id="tbRecClearTextbook">清空记录</button>
+        <button class="btn" id="tbReportBtnTextbook">生成实验报告</button>
+      </div>
+      <div class="board-box">
+        <svg id="tbBoard" viewBox="0 0 960 600" aria-label="课本实验装置画布"></svg>
+      </div>
+      <div class="status" id="tbStatus"></div>
+      <div id="tbSteps" class="tb-steps" role="group" aria-label="教材实验步骤（可点）"></div>
+      <div id="tbMotion" class="tb-motion"></div>
+      <div class="readout" id="tbReadout"></div>
+      <div class="tip-small" id="tbRule"></div>
+    </div>
+
+    <aside class="panel col inspector">
+      <h3>做中学 · 先猜 → 记录 → 写结论</h3>
+      <div id="inquirySteps"></div>
+      <h3 style="margin-top:16px">数据记录</h3>
+      <div id="dataPanelTextbook" class="tip-small"></div>
+    </aside>
+  </div>
+</section>

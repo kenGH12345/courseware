@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>摩擦力：手写假接触 vs 引擎真接触</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:18px;background:#f1f5f9;color:#0f172a;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+h1{font-size:21px;margin:0 0 6px}
+.lead{font-size:13px;color:#475569;line-height:1.7;margin-bottom:14px}
+.bar{background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:12px 16px;display:flex;gap:22px;align-items:center;flex-wrap:wrap;margin-bottom:16px}
+.bar label{font-size:13px;display:flex;align-items:center;gap:7px}
+.bar select,.bar input[type=range]{font-size:13px}
+.bar b{color:#b45309;min-width:60px;display:inline-block}
+button{font-size:13px;padding:6px 14px;border:1px solid #cbd5e1;background:#fff;border-radius:6px;cursor:pointer}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:980px){.cols{grid-template-columns:1fr}}
+.panel{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:14px}
+.panel h2{font-size:15px;margin:0 0 4px}
+.panel .tag{font-size:12px;color:#64748b;margin-bottom:8px}
+.panel.left h2{color:#b91c1c}
+.panel.right h2{color:#047857}
+svg{width:100%;height:auto;display:block;background:#fafafa;border:1px solid #e2e8f0;border-radius:8px;touch-action:none}
+.read{margin-top:10px;padding:10px 12px;background:#f8fafc;border-radius:8px;font-size:13px;line-height:1.9}
+.read .big{font-size:18px;font-weight:700;color:#0f172a}
+.read .eng{color:#047857;font-weight:600}
+.drag{cursor:grab;font-size:12px;color:#64748b;margin-top:6px}
+.note{margin-top:14px;font-size:12px;color:#64748b;line-height:1.8;background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:12px 16px}
+</style>
+</head>
+<body>
+<h1>摩擦力：手写假接触 vs 引擎真接触</h1>
+<div class="lead">同一个实验场景并排摆。两栏测力计都横放、钩尖接着绳子。左栏照现在的做法：木块悬在木板上方没接触，示数用公式硬算。右栏接 Matter.js：木块受重力落到木板上，摩擦力由引擎从接触点算出。两栏木块都能拖，材质、质量、拉力可以改。</div>
+
+<div class="bar">
+  <label>木板材质 <select id="surface">
+    <option value="ice">冰面 μ=0.02</option>
+    <option value="wood" selected>木板 μ=0.30</option>
+    <option value="towel">毛巾 μ=0.60</option>
+  </select></label>
+  <label>木块质量 <input type="range" id="mass" min="0.2" max="1.0" step="0.1" value="0.9"><b id="massV">0.9 kg</b></label>
+  <label>测力计拉力 <input type="range" id="pull" min="0" max="5" step="0.1" value="1.5"><b id="pullV">1.5 N</b></label>
+  <button id="reset">复位</button>
+</div>
+
+<div class="cols">
+  <div class="panel left">
+    <h2>现在：手写逻辑（假接触）</h2>
+    <div class="tag">测力计横放、钩尖接着绳子，但木块悬在木板上方没有接触；示数 = μ × m × 10 硬算</div>
+    <svg id="svgL" viewBox="0 0 560 300">
+      <rect x="0" y="0" width="560" height="300" fill="#fafafa"/>
+      <rect x="40" y="210" width="260" height="12" rx="2" fill="#c9a227" stroke="#a16207"/>
+      <text x="170" y="243" font-size="12" fill="#64748b" text-anchor="middle">木板</text>
+      <g id="blockL">
+        <rect x="0" y="0" width="70" height="46" rx="4" fill="#fbbf24" stroke="#b45309" stroke-width="2"/>
+        <path d="M8 12 Q28 8 62 12 M8 24 Q28 20 62 24 M8 36 Q28 32 62 36" stroke="#d97706" fill="none" opacity="0.5"/>
+        <text x="35" y="28" font-size="12" fill="#78350f" text-anchor="middle" id="massTL">0.9kg</text>
+      </g>
+      <line id="ropeL" x1="170" y1="163" x2="330" y2="163" stroke="#94a3b8" stroke-width="2"/>
+      <g id="scaleL" transform="translate(330,163)">
+        <path d="M0 0 Q-10 0 -10 8 Q-10 16 0 16 L20 16" fill="none" stroke="#334155" stroke-width="2.5"/>
+        <rect x="20" y="-6" width="150" height="44" rx="8" fill="#fff" stroke="#334155" stroke-width="2"/>
+        <line x1="40" y1="2" x2="40" y2="12" stroke="#475569"/>
+        <line x1="62" y1="2" x2="62" y2="9" stroke="#475569"/>
+        <line x1="84" y1="2" x2="84" y2="12" stroke="#475569"/>
+        <line x1="106" y1="2" x2="106" y2="9" stroke="#475569"/>
+        <line x1="128" y1="2" x2="128" y2="12" stroke="#475569"/>
+        <line x1="150" y1="2" x2="150" y2="9" stroke="#475569"/>
+        <text x="36" y="26" font-size="9" fill="#475569">0</text><text x="144" y="26" font-size="9" fill="#475569">5</text>
+        <path id="needleL" d="M62 -2 L62 34" stroke="#dc2626" stroke-width="3"/>
+        <line x1="170" y1="16" x2="178" y2="16" stroke="#334155" stroke-width="2"/>
+        <circle cx="186" cy="16" r="9" fill="none" stroke="#334155" stroke-width="2"/>
+        <text x="20" y="-14" font-size="14" font-weight="700" fill="#0f172a" id="readL">2.7 N</text>
+      </g>
+    </svg>
+    <div class="read"><span class="big" id="readL2">2.7 N</span><br>公式算出来的数，跟画面上有没有接触无关。拖走木块，数还是 2.7 N。</div>
+    <div class="drag">↖ 拖左栏木块试试：位置会变，示数纹丝不动</div>
+  </div>
+
+  <div class="panel right">
+    <h2>引擎：Matter.js（真接触）</h2>
+    <div class="tag">测力计横放、钩尖接着绳子；木块受重力落在木板上；切向冲量由引擎从接触点算出</div>
+    <svg id="svgR" viewBox="0 0 560 300">
+      <rect x="0" y="0" width="560" height="300" fill="#fafafa"/>
+      <rect x="40" y="210" width="260" height="12" rx="2" fill="#c9a227" stroke="#a16207"/>
+      <text x="170" y="243" font-size="12" fill="#64748b" text-anchor="middle">木板</text>
+      <line id="ropeR" x1="155" y1="187" x2="330" y2="187" stroke="#64748b" stroke-width="2"/>
+      <g id="blockR">
+        <rect x="-35" y="-23" width="70" height="46" rx="4" fill="#fbbf24" stroke="#b45309" stroke-width="2"/>
+        <path d="M-27 -11 Q-7 -15 27 -11 M-27 1 Q-7 -3 27 1 M-27 13 Q-7 9 27 13" stroke="#d97706" fill="none" opacity="0.5"/>
+        <text x="0" y="5" font-size="12" fill="#78350f" text-anchor="middle" id="massTR">0.9kg</text>
+      </g>
+      <g id="scaleR" transform="translate(330,187)">
+        <path d="M0 0 Q-10 0 -10 8 Q-10 16 0 16 L20 16" fill="none" stroke="#334155" stroke-width="2.5"/>
+        <rect x="20" y="-6" width="150" height="44" rx="8" fill="#fff" stroke="#334155" stroke-width="2"/>
+        <line x1="40" y1="2" x2="40" y2="12" stroke="#475569"/>
+        <line x1="62" y1="2" x2="62" y2="9" stroke="#475569"/>
+        <line x1="84" y1="2" x2="84" y2="12" stroke="#475569"/>
+        <line x1="106" y1="2" x2="106" y2="9" stroke="#475569"/>
+        <line x1="128" y1="2" x2="128" y2="12" stroke="#475569"/>
+        <line x1="150" y1="2" x2="150" y2="9" stroke="#475569"/>
+        <text x="36" y="26" font-size="9" fill="#475569">0</text><text x="144" y="26" font-size="9" fill="#475569">5</text>
+        <path id="needleR" d="M62 -2 L62 34" stroke="#dc2626" stroke-width="3"/>
+        <line x1="170" y1="16" x2="178" y2="16" stroke="#334155" stroke-width="2"/>
+        <circle cx="186" cy="16" r="9" fill="none" stroke="#334155" stroke-width="2"/>
+        <text x="20" y="-14" font-size="14" font-weight="700" fill="#0f172a" id="readR">1.5 N</text>
+      </g>
+    </svg>
+    <div class="read"><span class="big" id="stateR">被摩擦力顶住 · 没动</span><br>
+      接触：<span class="eng" id="contactR">有</span> ｜ 引擎切向冲量：<span class="eng" id="impulseR">0.000</span><br>
+      课本公式 f = μmg = <span id="formulaR">2.7 N</span>（两者定性对照，引擎内部单位不等于牛顿）</div>
+    <div class="drag">↖ 拖右栏木块：松手后引擎让它重新落下、重新接触</div>
+  </div>
+</div>
+
+<div class="note">
+  <b>看什么</b>：① 两栏测力计都横放、钩尖真的接着绳子；左栏木块悬在木板上方，右栏木块真压在板上。② 拉力从 0 慢慢加大，右栏会出现「顶住不动 → 开始滑动」的临界，左栏只有数字变。③ 换毛巾面，右栏临界拉力变大，跟课本 μ 变大一致。④ 引擎的切向冲量只在两件器材接触时才非零——这就是「接触才有摩擦」的直接证据。
+</div>
+
+<script>/*__MATTER_JS__*/</script>
+<script>
+(function(){
+  const M=Matter;
+  const $=id=>document.getElementById(id);
+  const surface=$('surface'),mass=$('mass'),pull=$('pull');
+  const MU={ice:0.02,wood:0.30,towel:0.60};
+  let dragging=null;
+  // 两栏测力计钩尖坐标：测力计本体和绳子端点都从这里取，不许各写一份
+  const HOOK_L={x:330,y:163},HOOK_R={x:330,y:187};
+  const needleX=F=>40+Math.max(0,Math.min(5,F))*22; // 量程 0~5N，刻度 x=40..150
+  $('scaleL').setAttribute('transform','translate('+HOOK_L.x+','+HOOK_L.y+')');
+  $('scaleR').setAttribute('transform','translate('+HOOK_R.x+','+HOOK_R.y+')');
+
+  // ---------- 左栏：照旧的手写假接触 ----------
+  const blockL=$('blockL'),ropeL=$('ropeL'),needleL=$('needleL');
+  let posL={x:100,y:140};
+  function paintL(){
+    blockL.setAttribute('transform','translate('+posL.x+','+posL.y+')');
+    const f=MU[surface.value]*(+mass.value)*10;
+    // 绳子：木块右端中点 → 测力计钩尖，端点严格对齐
+    ropeL.setAttribute('x1',posL.x+70);
+    ropeL.setAttribute('y1',posL.y+23);
+    ropeL.setAttribute('x2',HOOK_L.x);
+    ropeL.setAttribute('y2',HOOK_L.y);
+    const nx=needleX(f);
+    needleL.setAttribute('d','M'+nx+' -2 L'+nx+' 34');
+    $('readL').textContent=f.toFixed(1)+' N';
+    $('readL2').textContent=f.toFixed(1)+' N';
+    $('massTL').textContent=(+mass.value).toFixed(1)+'kg';
+  }
+  bindDrag($('svgL'),blockL,p=>{posL={x:p.x,y:p.y};paintL();});
+
+  // ---------- 右栏：Matter.js 真接触 ----------
+  const engine=M.Engine.create();
+  engine.gravity.y=1;
+  const board=M.Bodies.rectangle(170,216,260,12,{isStatic:true,label:'board'});
+  const block=M.Bodies.rectangle(120,140,70,46,{label:'block'});
+  // 课本场景是水平拉木块、不翻倒；锁住转动，避免水平力把木块带得歪斜靠在板上
+  M.Body.setInertia(block,Infinity);
+  // 绳子是视觉连线(测力计钩尖到木块右端);拉力用恒定力施加,摩擦由引擎接触算出
+  M.Composite.add(engine.world,[board,block]);
+
+  let tanImpulse=0,restX=120;
+  M.Events.on(engine,'collisionActive',ev=>{
+    for(const p of ev.pairs){
+      const hit=(p.bodyA.label==='block'&&p.bodyB.label==='board')||(p.bodyB.label==='block'&&p.bodyA.label==='board');
+      if(!hit)continue;
+      const cs=p.activeContacts||p.contacts||{};
+      for(const c of Object.values(cs))tanImpulse+=Math.abs(c.tangentImpulse||0);
+    }
+  });
+
+  const blockR=$('blockR'),ropeR=$('ropeR'),needleR=$('needleR');
+  function syncControls(){
+    const mu=MU[surface.value];
+    block.friction=mu;board.friction=mu;
+    block.frictionStatic=mu*1.8;
+    M.Body.setMass(block,+mass.value);
+    $('massTR').textContent=(+mass.value).toFixed(1)+'kg';
+    // 拉力=恒定水平力; 力的大小用刻度换算(引擎内部单位)
+    const F=+pull.value;
+    const nx=needleX(F);
+    needleR.setAttribute('d','M'+nx+' -2 L'+nx+' 34');
+    $('readR').textContent=F.toFixed(1)+' N';
+    $('pullV').textContent=F.toFixed(1)+' N';
+    $('massV').textContent=(+mass.value).toFixed(1)+' kg';
+    $('formulaR').textContent=(mu*(+mass.value)*10).toFixed(1)+' N';
+    paintL(); // 材质/质量变了左栏公式读数也要跟着变
+  }
+  [surface,mass,pull].forEach(el=>el.addEventListener('input',syncControls));
+  $('reset').onclick=()=>{
+    M.Body.setPosition(block,{x:120,y:140});M.Body.setVelocity(block,{x:0,y:0});
+    M.Body.setAngularVelocity(block,0);restX=120;
+    posL={x:100,y:140};paintL();syncControls();
+  };
+
+  bindDrag($('svgR'),blockR,{
+    down(){dragging=true;},
+    move(p){M.Body.setPosition(block,{x:p.x,y:p.y});M.Body.setVelocity(block,{x:0,y:0});},
+    up(){dragging=false;}
+  });
+
+  function frame(){
+    tanImpulse=0;
+    const F=+pull.value;
+    M.Body.applyForce(block,block.position,{x:F*0.0001,y:0});
+    M.Engine.update(engine,1000/60);
+    blockR.setAttribute('transform','translate('+block.position.x.toFixed(2)+','+block.position.y.toFixed(2)+')');
+    ropeR.setAttribute('x1',(block.position.x+35).toFixed(2));
+    ropeR.setAttribute('y1',block.position.y.toFixed(2));
+    ropeR.setAttribute('x2',HOOK_R.x);
+    ropeR.setAttribute('y2',HOOK_R.y);
+    const gap=board.bounds.min.y-block.bounds.max.y;
+    const contact=gap<=1.5;
+    const moving=block.position.x-restX>12;
+    $('contactR').textContent=contact?'有':'无';
+    $('impulseR').textContent=tanImpulse.toFixed(3);
+    $('stateR').textContent=!contact?'悬空 · 无接触无摩擦':(moving?'已拉动':'有接触 · 摩擦顶住');
+    requestAnimationFrame(frame);
+  }
+
+  function bindDrag(svg,el,cb){
+    let active=false,off={x:0,y:0};
+    const pt=e=>{
+      const r=svg.getBoundingClientRect();
+      return {x:(e.clientX-r.left)/r.width*560,y:(e.clientY-r.top)/r.height*300};
+    };
+    el.addEventListener('pointerdown',e=>{
+      active=true;el.setPointerCapture(e.pointerId);
+      const p=pt(e);
+      const base=el===blockL?posL:{x:block.position.x,y:block.position.y};
+      off={x:base.x-p.x,y:base.y-p.y};
+      if(cb.down)cb.down();
+      e.preventDefault();
+    });
+    el.addEventListener('pointermove',e=>{
+      if(!active)return;
+      const p=pt(e);cb.move({x:p.x+off.x,y:p.y+off.y});
+    });
+    const end=()=>{if(!active)return;active=false;if(cb.up)cb.up();};
+    el.addEventListener('pointerup',end);
+    el.addEventListener('pointercancel',end);
+  }
+
+  paintL();syncControls();requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

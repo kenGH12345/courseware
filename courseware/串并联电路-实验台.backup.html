@@ -1,0 +1,1655 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>串联与并联电路 · 交互式实验台</title>
+<style>
+:root{
+  --bg:#f3f6fb; --panel:#ffffff; --ink:#17233d; --muted:#61708f; --line:#dce4f2;
+  --primary:#2563eb; --primary-soft:#e8f0ff; --accent:#0891b2; --accent-soft:#e3f6fa;
+  --ok:#15803d; --ok-soft:#e7f7ed; --bad:#c62828; --bad-soft:#fdeaea; --warn:#b45309; --warn-soft:#fff4dd;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",system-ui,sans-serif;font-size:15px;line-height:1.6}
+button{font:inherit;cursor:pointer}
+.top{position:sticky;top:0;z-index:30;background:#fff;border-bottom:1px solid var(--line);padding:10px 18px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;box-shadow:0 2px 12px rgba(23,35,61,.05)}
+.brand{font-weight:800;font-size:18px;letter-spacing:.3px;white-space:nowrap}
+.brand small{font-weight:500;color:var(--muted);font-size:12px;margin-left:8px}
+.tabs{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap}
+.tab{border:1px solid var(--line);background:#fff;color:var(--muted);border-radius:999px;padding:7px 16px;font-size:14px}
+.tab.on{background:var(--primary);border-color:var(--primary);color:#fff;font-weight:700}
+.wrap{max-width:1500px;margin:0 auto;padding:16px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:0 2px 10px rgba(23,35,61,.04)}
+.view{display:none}.view.on{display:block}
+
+/* ---------- 实验台 ---------- */
+.lab{display:grid;grid-template-columns:186px minmax(0,1fr) 268px;gap:14px;align-items:start}
+.col{padding:14px}
+.col h3{margin:0 0 10px;font-size:15px;display:flex;align-items:center;gap:7px}
+.col h3::before{content:"";width:4px;height:15px;background:var(--primary);border-radius:3px}
+.palette-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pcell{border:1px solid var(--line);background:#fbfcff;border-radius:10px;padding:9px 4px;text-align:center;user-select:none;transition:.15s;touch-action:none;cursor:grab}
+.pcell:hover{border-color:var(--primary);background:var(--primary-soft);transform:translateY(-1px)}
+.palette-ghost{position:fixed;z-index:200;pointer-events:none;transform:translate(-50%,-50%);background:#fff;border:2px dashed var(--primary);border-radius:10px;padding:4px 6px;box-shadow:0 6px 18px rgba(23,35,61,.25);opacity:.92}
+#board.drop-active{border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-soft)}
+.pcell svg{display:block;margin:0 auto 2px}
+.pcell span{font-size:12px;color:var(--ink)}
+.tip-small{font-size:12px;color:var(--muted);margin:10px 0 0;line-height:1.7}
+.toolrow{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.btn{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:8px;padding:6px 10px;font-size:13px}
+.btn:hover{border-color:var(--primary);color:var(--primary)}
+.btn.pri{background:var(--primary);color:#fff;border-color:var(--primary);font-weight:700}
+.btn.danger{color:var(--bad);border-color:#f0c5c5}
+.btn.on{background:var(--primary-soft);border-color:var(--primary);color:var(--primary);font-weight:700}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.board-box{position:relative}
+#board{display:block;width:100%;height:auto;background:#fbfdff;border:1px solid var(--line);border-radius:12px;touch-action:none;user-select:none}
+#board text{font-family:inherit;pointer-events:none}
+.board-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:10px}
+.badge{border-radius:999px;padding:4px 11px;font-size:12px;font-weight:700;background:var(--primary-soft);color:var(--primary)}
+.badge.ok{background:var(--ok-soft);color:var(--ok)}
+.badge.bad{background:var(--bad-soft);color:var(--bad)}
+.badge.warn{background:var(--warn-soft);color:var(--warn)}
+.badge.gray{background:#eef1f6;color:var(--muted)}
+.status{margin-top:10px;padding:10px 12px;border-radius:9px;font-size:13px;background:var(--primary-soft);color:var(--primary);min-height:44px}
+.status.ok{background:var(--ok-soft);color:var(--ok)}
+.status.bad{background:var(--bad-soft);color:var(--bad)}
+.status.warn{background:var(--warn-soft);color:var(--warn)}
+.readout{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.ro{background:#f7f9fd;border:1px solid var(--line);border-radius:9px;padding:8px 10px}
+.ro b{display:block;font-size:12px;color:var(--muted);font-weight:500}
+.ro span{font-size:17px;font-weight:800;font-variant-numeric:tabular-nums}
+.inspector .empty{color:var(--muted);font-size:13px;padding:14px 0}
+.field{margin:12px 0}
+.field label{display:block;font-size:12px;color:var(--muted);margin-bottom:5px}
+.field input[type=range]{width:100%;accent-color:var(--primary)}
+.field select,.field input[type=number]{width:100%;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink)}
+.kv{font-size:13px;display:flex;justify-content:space-between;padding:3px 0;border-bottom:1px dashed var(--line)}
+.kv b{font-variant-numeric:tabular-nums}
+.legend{font-size:12px;color:var(--muted);margin-top:12px;line-height:1.8}
+.inspector-under-board{border-top:1px solid var(--line);margin-top:14px;padding-top:14px}
+.wire-flow{stroke-dasharray:2 16;animation:flow .9s linear infinite}
+.wire-flow.rev{animation-direction:reverse}
+@keyframes flow{to{stroke-dashoffset:-18}}
+.pin-hit{fill:transparent;cursor:crosshair}
+.pin{pointer-events:none}
+.comp-hit{fill:transparent;cursor:grab}
+.wire-end{cursor:grab;filter:drop-shadow(0 1px 2px rgba(23,35,61,.35))}
+.wire-end:hover{r:9}
+.endpoint-drag .wire-end{cursor:grabbing}
+.comp{cursor:grab}.comp.dragging{cursor:grabbing}
+.wire-hit{stroke:transparent;stroke-width:16;cursor:pointer}
+.glow{filter:drop-shadow(0 0 7px #f5b700) drop-shadow(0 0 14px #ffd54a)}
+.glow-led{filter:drop-shadow(0 0 6px #22a06b) drop-shadow(0 0 12px rgba(34,160,107,.6))}
+
+/* ---------- 讲解 / 闯关 ---------- */
+.doc{max-width:980px;margin:0 auto;display:grid;gap:14px}
+.card{padding:20px 24px}
+.card h2{margin:0 0 6px;font-size:21px}
+.card h3{margin:18px 0 6px;font-size:16px;color:var(--primary)}
+.card p{margin:7px 0;color:#33415e}
+.card ul{margin:8px 0;padding-left:22px;color:#33415e}
+.note{border-left:4px solid var(--warn);background:var(--warn-soft);padding:10px 14px;border-radius:0 9px 9px 0;margin:12px 0;color:#7a4609}
+.keybox{border-left:4px solid var(--ok);background:var(--ok-soft);padding:10px 14px;border-radius:0 9px 9px 0;margin:12px 0}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.mini{width:100%;height:auto;background:#fbfdff;border:1px solid var(--line);border-radius:10px}
+.quest{padding:16px 18px;border:1px solid var(--line);border-radius:12px;background:#fff;display:flex;gap:14px;align-items:flex-start}
+.quest.done{background:var(--ok-soft);border-color:#a7dcbb}
+.qnum{width:30px;height:30px;flex:0 0 30px;border-radius:50%;background:var(--primary-soft);color:var(--primary);font-weight:800;display:grid;place-items:center}
+.quest.done .qnum{background:var(--ok);color:#fff}
+.quest h4{margin:0 0 3px;font-size:15px}
+.quest p{margin:0;font-size:13px;color:var(--muted)}
+.quest .state{margin-left:auto;white-space:nowrap;font-size:12px;font-weight:700;color:var(--muted)}
+.quest.done .state{color:var(--ok)}
+.qtools{margin:8px 0 0;display:flex;gap:6px;flex-wrap:wrap}
+.guess-box{margin-top:9px;padding:9px 11px;border:1px solid var(--line);border-radius:9px;background:#fbfcff}
+.guess-q{font-size:13px;color:var(--ink);margin-bottom:6px;line-height:1.6}
+.guess-opt{display:block;font-size:13px;color:var(--muted);padding:4px 6px;border-radius:6px;cursor:pointer;line-height:1.5}
+.guess-opt:hover{background:var(--primary-soft)}
+.guess-opt.on{background:var(--primary-soft);color:var(--ink);font-weight:600}
+.guess-opt input{margin:0 7px 0 0;accent-color:var(--primary)}
+.guess-note{font-size:12px;color:var(--muted);margin-top:6px}
+.btn-mini{padding:2px 8px;font-size:11px;border-radius:999px;margin-left:4px;vertical-align:middle;line-height:1.4}
+.guess-box.shake{animation:shake .3s}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.teacher{font-size:13px;color:var(--muted)}
+@media(max-width:1080px){.lab{grid-template-columns:150px minmax(0,1fr)}.inspector{grid-column:1 / -1}.palette-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:700px){.wrap{padding:9px}.lab{grid-template-columns:1fr}.col{padding:11px}.palette-grid{grid-template-columns:repeat(4,1fr)}.row2{grid-template-columns:1fr}.top{padding:9px 11px}.brand small{display:none}.tab{padding:6px 11px;font-size:13px}.readout{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">串联与并联电路<small>自由搭建 · 实时测量 · 九年级物理</small></div>
+  <nav class="tabs">
+    <button class="tab on" data-view="lab">电路实验台</button>
+    <button class="tab" data-view="learn">看懂串并联</button>
+    <button class="tab" data-view="quest">动手闯关</button>
+  </nav>
+</header>
+
+<div class="wrap">
+<section class="view on" id="view-lab">
+  <div class="lab">
+    <aside class="panel col">
+      <h3>元件库</h3>
+      <div class="palette-grid" id="palette"></div>
+      <p class="tip-small">按住元件或导线拖到画布上放置。导线两端的小圆点拖到接线柱会自动吸附，拖到空处就断开。也可以选中元件后点它的接线柱，再点另一个接线柱连线。</p>
+      <div class="legend">
+        <b>操作</b><br>选中元件 → 画布下方改参数<br>选中导线 → 按 Delete 删除<br>点空白处 → 取消选中
+      </div>
+    </aside>
+
+    <div class="panel col">
+      <div class="board-bar">
+        <span class="badge" id="badgeCircuit">未搭建</span>
+        <span class="badge gray" id="badgeType">—</span>
+        <button class="btn" id="btnFlow">显示电流</button>
+        <button class="btn" id="recBtn" title="记录电流表和电压表的当前读数">记录这组读数</button>
+        <button class="btn" id="recClear">清空记录</button>
+        <button class="btn" id="reportBtn">生成实验报告</button>
+        <button class="btn" id="btnClear" title="删除画布上所有元件和导线">清空电路</button>
+      </div>
+      <div class="board-box">
+        <svg id="board" viewBox="0 0 960 600" aria-label="电路搭建画布"></svg>
+      </div>
+      <div class="status" id="status">先把电池、开关、灯泡放到画布上，再用电线把它们连成一圈。</div>
+      <div class="readout">
+        <div class="ro"><b>电源总电流</b><span id="roI">0.00 A</span></div>
+        <div class="ro"><b>电源两端电压</b><span id="roU">0.0 V</span></div>
+      </div>
+      <p class="tip-small">快速开始：
+        <button class="btn" data-preset="series">串联两灯</button>
+        <button class="btn" data-preset="parallel">并联两灯</button>
+        <button class="btn" data-preset="short">短路示例</button>
+        <button class="btn" data-preset="broken">断路示例</button>
+      </p>
+      <div id="inspectorBlock" class="inspector-under-board">
+        <h3>元件 / 导线设置</h3>
+        <div id="inspector"><div class="empty">在画布上点一个元件，这里就能改它的参数。</div></div>
+      </div>
+    </div>
+
+    <aside class="panel col inspector">
+      <div id="dataBlock">
+        <h3>数据记录</h3>
+        <div id="dataPanel" class="tip-small"></div>
+      </div>
+      <h3 style="margin-top:20px">实时判断</h3>
+      <div id="analysis" class="tip-small">搭好电路后，这里会告诉你电流怎么走、属于哪种连接。</div>
+    </aside>
+  </div>
+</section>
+
+<section class="view" id="view-learn">
+  <div class="doc">
+    <article class="panel card">
+      <h2>先抓住一件事：电流有几条路</h2>
+      <p>电流从电池正极出发，回到负极。看它中途有没有「分岔口」，就能分清串联和并联——<b>不是看元件画得近不近、并排不并排</b>。</p>
+      <div class="row2">
+        <div><svg class="mini" viewBox="0 0 400 190" id="miniSeries"></svg><p style="text-align:center;font-size:13px">串联：一条路走到底 <button class="btn btn-mini" data-verify="introSeries">去验证</button></p></div>
+        <div><svg class="mini" viewBox="0 0 400 190" id="miniParallel"></svg><p style="text-align:center;font-size:13px">并联：分开走，再汇合 <button class="btn btn-mini" data-verify="introParallel">去验证</button></p></div>
+      </div>
+      <div class="keybox"><b>串联</b>：电流只有一条通路。取下一只灯泡，另一只也灭；开关装在哪里都控制全部。<br><b>并联</b>：电流在节点分开、在另一节点汇合。各支路互不影响；干路开关管全部，支路开关只管本支路。</div>
+      <div class="note"><b>别被画法骗了</b>：两只灯泡画得再并排，如果电流要依次经过它们，那还是串联。反过来，一只灯接在导线的「分岔点」上，才可能是并联。实验台上可以用「断开法」验证——上面两个「去验证」按钮会载入对应电路。</div>
+    </article>
+
+    <article class="panel card">
+      <h2>四种规律，用表测出来</h2>
+      <div class="row2">
+        <div>
+          <h3>串联电路</h3>
+          <ul>
+            <li>电流处处相等：I = I₁ = I₂ <button class="btn btn-mini" data-verify="seriesI">去验证</button></li>
+            <li>总电压等于各部分电压之和：U = U₁ + U₂ <button class="btn btn-mini" data-verify="seriesU">去验证</button></li>
+            <li>一只灯断开，全部停止工作 <button class="btn btn-mini" data-verify="seriesBreak">去验证</button></li>
+          </ul>
+        </div>
+        <div>
+          <h3>并联电路</h3>
+          <ul>
+            <li>干路电流等于各支路电流之和：I = I₁ + I₂ <button class="btn btn-mini" data-verify="parallelI">去验证</button></li>
+            <li>各支路两端电压相等：U = U₁ = U₂ <button class="btn btn-mini" data-verify="parallelU">去验证</button></li>
+            <li>一条支路断开，其余支路照常工作 <button class="btn btn-mini" data-verify="parallelBreak">去验证</button></li>
+          </ul>
+        </div>
+      </div>
+      <div class="note"><b>电流表串联，电压表并联。</b>电流表要接在「电流经过的地方」，电压表要跨接在「被测元件两端」。接反了轻则读数为零，重则损坏电表——实验台上会给出提示。<button class="btn btn-mini" data-verify="meterHook">去看看怎么接</button></div>
+      <p class="teacher">本页规律与主流人教版九年级《串联电路和并联电路》一致；实验台按理想电表建模（电流表内阻极小、电压表内阻极大），读数保留到 0.01 A / 0.1 V。</p>
+    </article>
+
+    <article class="panel card">
+      <h2>在实验台上怎么验证</h2>
+      <ul>
+        <li><b>断开法</b>：点亮两灯后，选中一只灯泡删除（相当于取下它），看另一只是否还亮。都灭＝串联，仍亮＝并联。<button class="btn btn-mini" data-verify="howBreak">去验证</button></li>
+        <li><b>测电流</b>：把电流表串进干路读 I，再分别串进两条支路读 I₁、I₂，比较 I 与 I₁+I₂。<button class="btn btn-mini" data-verify="howCurrent">去验证</button></li>
+        <li><b>测电压</b>：把电压表跨接在某只灯泡两端，读数就是这只灯的电压；串联时两灯电压相加应等于电源电压。<button class="btn btn-mini" data-verify="howVoltage">去验证</button></li>
+        <li><b>查短路</b>：如果电池两端被导线直接连通，电流会异常大、灯泡不亮，立刻断开或删除那根导线。<button class="btn btn-mini" data-verify="howShort">去验证</button></li>
+      </ul>
+    </article>
+  </div>
+</section>
+
+<section class="view" id="view-quest">
+  <div class="doc">
+    <article class="panel card">
+      <h2>十个任务，边猜边验证</h2>
+      <p>每个任务先选一个猜想，再在「电路实验台」上用实验数据检验它。完成一个，这里会自动点亮。</p>
+      <div id="quests"></div>
+    </article>
+  </div>
+</section>
+</div>
+
+<script>
+/* ===================== 基础数据 ===================== */
+const NS='http://www.w3.org/2000/svg';
+const BOARD={w:960,h:600};
+const TYPES={
+  // 学生电源：电压连续可调，minV/maxV/stepV 写在 def 里，属性面板直接读这三个字段
+  battery:{name:'电池',pins:[{dx:48,dy:0},{dx:-48,dy:0}],def:{voltage:3,minV:0,maxV:12,stepV:0.1},desc:'低压直流电源：正极（长线）在右侧，负极在左侧；电压可在 0~12 V 之间连续调节'},
+  switch:{name:'开关',pins:[{dx:-44,dy:0},{dx:44,dy:0}],def:{closed:true},desc:'断开时电路不通'},
+  lamp:{name:'灯泡',pins:[{dx:-42,dy:0},{dx:42,dy:0}],def:{ratedV:2.5,ratedP:0.75,res:8.33},desc:'亮度随实际功率变化'},
+  // 电阻丝：R = ρL/S，ρ 用 Ω·mm²/m，L 用 cm，S 用 mm²；默认镍铬 100cm/0.11mm² ≈ 10Ω
+  resistor:{name:'电阻',pins:[{dx:-40,dy:0},{dx:40,dy:0}],def:{res:10,material:'nichrome',length:100,area:0.11,wireMode:false},desc:'定值电阻：可直接设阻值，也可改材料、长度、横截面积按 R=ρL/S 计算'},
+  // A、B 在下接电阻丝两端；C、D 在上接金属杆（都连滑片）。一上一下才能调节
+  rheostat:{name:'滑变',pins:[{dx:-46,dy:18},{dx:46,dy:18},{dx:-46,dy:-18},{dx:46,dy:-18}],def:{maxR:20,pos:0.5},desc:'滑动变阻器：A、B 在下（电阻丝两端），C、D 在上（都连滑片）'},
+  // 电表三接线柱：pin0=正接线柱(0.6A/3V)，pin1=公共负接线柱(-)，pin2=另一个正接线柱(3A/15V)
+  // 让 pin0/pin1 保持原来的左右位置，已有电路和预设的接线不用动
+  ammeter:{name:'电流表',pins:[{dx:-42,dy:0},{dx:42,dy:0},{dx:0,dy:-36}],def:{range:0.6,terminal:1,zero:0},desc:'三个接线柱：−、0.6 A、3 A。串联接入，电流必须从正接线柱流进去'},
+  voltmeter:{name:'电压表',pins:[{dx:-42,dy:0},{dx:42,dy:0},{dx:0,dy:-36}],def:{range:3,terminal:1,zero:0},desc:'三个接线柱：−、3 V、15 V。并联接入，正接线柱接高电势一端'},
+  // LED：pin0=阳极(长脚 A，左)，pin1=阴极(短脚 K，右)，电流从左往右流才亮
+  led:{name:'发光二极管',pins:[{dx:-42,dy:0},{dx:42,dy:0}],def:{vf:2,iF:0.02,rDyn:2},desc:'发光二极管：有方向，电流只能从长脚(阳极 A，左)流进；反接不亮也不导电'}
+};
+const LOAD_TYPES=['lamp','resistor','rheostat','led'];
+
+let state={comps:[],wires:[],sel:null,selWire:null,wireMode:false,wireStart:null,flow:false,seq:1,records:[],conclusion:'',guesses:{}};
+let solution={V:[],currents:{},nodeOf:{},nodes:0,ground:0,sourceI:0};
+let lastStatus={kind:'',text:''};
+
+const $=s=>document.querySelector(s);
+const el=(tag,attrs={})=>{const n=document.createElementNS(NS,tag);for(const k in attrs)n.setAttribute(k,attrs[k]);return n};
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const fmtV=v=>Math.abs(v-Math.round(v))<1e-9?String(Math.round(v)):Number(v).toFixed(1);
+
+/* ===================== 电路求解（改进节点法） ===================== */
+function key(cid,pi){return cid+':'+pi}
+// 电阻率表：Ω·mm²/m。长度用 cm、截面积用 mm²，R = ρ×(L/100)/S
+const RESISTIVITY={copper:{name:'铜',rho:0.017},aluminum:{name:'铝',rho:0.028},iron:{name:'铁',rho:0.10},nichrome:{name:'镍铬合金',rho:1.1},constantan:{name:'康铜',rho:0.49}};
+function wireResistance(c){
+  // 没动过三因素的电阻仍用原来的 res，避免已有电路和预设被改掉
+  if(!c.props.wireMode)return Math.max(0.05,Number(c.props.res)||1);
+  const m=RESISTIVITY[c.props.material]||RESISTIVITY.nichrome;
+  const L=Math.max(1,Number(c.props.length)||100),S=Math.max(0.01,Number(c.props.area)||0.11);
+  return Math.max(0.01,m.rho*(L/100)/S);
+}
+// 电表接在哪一档：pin0 是默认正柱，pin2 是大量程正柱，pin1 永远是公共负柱
+function meterPins(c){return [c.props.terminal===2?2:0,1]}
+function meterRange(c){return c.type==='ammeter'?(c.props.terminal===2?3:0.6):(c.props.terminal===2?15:3)}
+// 读数带正负号：正号表示电流从正接线柱流进去；零位偏差只影响表盘显示，不影响电路
+function meterRaw(c){
+  if(c.type==='ammeter')return solution.currents[c.id]||0;
+  const [p,n]=meterPins(c);
+  return solution.volt(nodePos(c,p),nodePos(c,n));
+}
+function meterValue(c){return meterRaw(c)+(Number(c.props.zero)||0)*meterRange(c)}
+function solveOnce(overrides={},ledOn={}){
+  const pins=[];
+  state.comps.forEach(c=>TYPES[c.type].pins.forEach((p,i)=>pins.push(key(c.id,i))));
+  // 导线按 0.01Ω 小电阻建模，不直接合并为同一节点：
+  // 这样电源被导线短接时会算出有限的大电流，才能正确报出「短路」。
+  // 每根导线自身再占一个节点，两端各用 0.005Ω 接上去（合计仍是 0.01Ω），
+  // 于是别的导线端点挂到这根线的中间某处，就能真正接通。
+  const nodeOf={};pins.forEach((k,i)=>nodeOf[k]=i);
+  let n=pins.length;
+  state.wires.forEach((w,wi)=>{
+    const wid=w.id??('idx'+wi); // 单元测试里的导线可能没有 id
+    nodeOf['w:'+wid]=n++;
+    ['from','to'].forEach(side=>{
+      const ep=w[side];
+      if(ep&&ep.cid===undefined&&ep.wid===undefined)nodeOf['free:'+wid+':'+side]=n++;
+    });
+  });
+  // 滑动变阻器的滑片也是一个内部节点：C、D 都接到它，A、B 分别经电阻丝接到它
+  state.comps.forEach(c=>{if(c.type==='rheostat')nodeOf['slider:'+c.id]=n++});
+
+  const bat=state.comps.find(c=>c.type==='battery');
+  const ground=bat?nodeOf[key(bat.id,1)]:0;
+  const N=n;
+  const A=Array.from({length:N},()=>new Float64Array(N+1));
+  // 每个节点加极小漏电导到地，避免浮空节点导致矩阵奇异
+  for(let i=0;i<n;i++)if(i!==ground)A[i][i]+=1e-9;
+
+  function stampG(na,nb,g){
+    if(na!==ground)A[na][na]+=g;
+    if(nb!==ground)A[nb][nb]+=g;
+    if(na!==ground&&nb!==ground){A[na][nb]-=g;A[nb][na]-=g}
+  }
+  // 端点可落在三种地方：元件接线柱 {cid,pi}、另一根导线上 {wid,t}、空处 {x,y}（悬空）
+  function epNode(ep,wid,side){
+    if(!ep)return undefined;
+    if(ep.cid!==undefined)return nodeOf[key(ep.cid,ep.pi)];
+    if(ep.wid!==undefined)return nodeOf['w:'+ep.wid];
+    return nodeOf['free:'+wid+':'+side];
+  }
+  state.wires.forEach((w,wi)=>{
+    const wid=w.id??('idx'+wi),wn=nodeOf['w:'+wid];
+    ['from','to'].forEach(side=>{
+      const np=epNode(w[side],wid,side);
+      if(np!==undefined&&wn!==undefined)stampG(np,wn,1/0.005);
+    });
+  });
+  const currents={};
+  state.comps.forEach(c=>{
+    if(overrides[c.id]?.open)return;
+    const a=nodeOf[key(c.id,0)],b=nodeOf[key(c.id,1)];
+    let R=0;
+    if(c.type==='battery'){
+      // 真实电源有内阻：短路时端电压跌落，灯泡才会像课上讲的那样熄灭
+      const E=Number(c.props.voltage)||0,Rs=0.1,g=1/Rs;
+      stampG(a,b,g);
+      if(a!==ground)A[a][N]+=g*E;
+      if(b!==ground)A[b][N]-=g*E;
+      return;
+    }
+    if(c.type==='rheostat'){
+      // A(0)、B(1) 接电阻丝两端；C(2)、D(3) 接滑片。
+      // 接 A+C/A+D 时滑片左移电阻变小；接 B+C/B+D 反之；
+      // 接 A+B 是整根电阻丝（不可调），接 C+D 近似导线。
+      const maxR=Math.max(1,Number(c.props.maxR)||20);
+      const pos=clamp(Number(c.props.pos)||0,0,1);
+      const sp=nodeOf['slider:'+c.id];
+      const na=nodeOf[key(c.id,0)],nb=nodeOf[key(c.id,1)];
+      const nc=nodeOf[key(c.id,2)],nd=nodeOf[key(c.id,3)];
+      const Ra=Math.max(0.001,maxR*pos),Rb=Math.max(0.001,maxR*(1-pos));
+      stampG(nc,sp,100);stampG(nd,sp,100); // 金属杆 0.01Ω
+      stampG(na,sp,1/Ra);stampG(nb,sp,1/Rb);
+      return;
+    }
+    else if(c.type==='switch')R=c.props.closed?0.02:Infinity;
+    else if(c.type==='ammeter'||c.type==='voltmeter'){
+      // 两个正接线柱各有自己的内阻，没用到的那个柱悬空，不参与电路
+      const [p,n]=meterPins(c),na=nodeOf[key(c.id,p)],nb=nodeOf[key(c.id,n)];
+      R=c.type==='ammeter'?(c.props.terminal===2?0.004:0.02):(c.props.terminal===2?1.5e6:3e5);
+      stampG(na,nb,1/R);
+      return;
+    }
+    else if(c.type==='led'){
+      // 导通时按「恒压降 + 小动态电阻」建模，截止时近似绝缘；导通状态由外层迭代决定
+      const na=nodeOf[key(c.id,0)],nb=nodeOf[key(c.id,1)]; // 0=阳极 1=阴极
+      const vf=Math.max(0,Number(c.props.vf)||2),rs=Math.max(0.5,Number(c.props.rDyn)||2);
+      if(ledOn[c.id]===false){stampG(na,nb,1/1e7);return}
+      stampG(na,nb,1/rs);
+      if(na!==ground)A[na][N]+=vf/rs;
+      if(nb!==ground)A[nb][N]-=vf/rs;
+      return;
+    }
+    else R=Math.max(0.05,c.type==='resistor'?wireResistance(c):(Number(c.props.res)||1));
+    if(!isFinite(R)){currents[c.id]=0;return}
+    const g=1/R;
+    stampG(a,b,g);
+  });
+  // 高斯消元（部分主元）
+  for(let col=0;col<N;col++){
+    let piv=col;for(let r=col+1;r<N;r++)if(Math.abs(A[r][col])>Math.abs(A[piv][col]))piv=r;
+    if(Math.abs(A[piv][col])<1e-14)continue;
+    if(piv!==col){const t=A[piv];A[piv]=A[col];A[col]=t}
+    const pv=A[col][col];
+    for(let r=col+1;r<N;r++){
+      const f=A[r][col]/pv;if(!f)continue;
+      for(let k=col;k<=N;k++)A[r][k]-=f*A[col][k];
+    }
+  }
+  const x=new Float64Array(N);
+  for(let r=N-1;r>=0;r--){
+    if(Math.abs(A[r][r])<1e-14){x[r]=0;continue}
+    let s=A[r][N];for(let k=r+1;k<N;k++)s-=A[r][k]*x[k];
+    x[r]=s/A[r][r];
+  }
+  const V=Array.from(x.slice(0,n));
+  const volt=(a,b)=>(a===ground?0:V[a])-(b===ground?0:V[b]);
+  state.comps.forEach(c=>{
+    if(overrides[c.id]?.open){currents[c.id]=0;return}
+    const a=nodeOf[key(c.id,0)],b=nodeOf[key(c.id,1)];
+    if(c.type==='battery'){
+      // 电池向外输出的电流（正值表示放电）
+      currents[c.id]=((Number(c.props.voltage)||0)-volt(a,b))/0.1;
+    }else if(c.type==='switch'){
+      currents[c.id]=c.props.closed?volt(a,b)/0.02:0;
+    }else if(c.type==='ammeter'||c.type==='voltmeter'){
+      const [p,n]=meterPins(c);
+      const R=c.type==='ammeter'?(c.props.terminal===2?0.004:0.02):(c.props.terminal===2?1.5e6:3e5);
+      currents[c.id]=volt(nodeOf[key(c.id,p)],nodeOf[key(c.id,n)])/R;
+    }
+    else if(c.type==='led'){
+      const n0=nodeOf[key(c.id,0)],n1=nodeOf[key(c.id,1)];
+      const vf=Math.max(0,Number(c.props.vf)||2),rs=Math.max(0.5,Number(c.props.rDyn)||2);
+      currents[c.id]=ledOn[c.id]===false?0:(volt(n0,n1)-vf)/rs;
+    }
+    else if(c.type==='rheostat'){
+      const maxR=Math.max(1,Number(c.props.maxR)||20);
+      const pos=clamp(Number(c.props.pos)||0,0,1);
+      const sp=nodeOf['slider:'+c.id];
+      const na=nodeOf[key(c.id,0)],nb=nodeOf[key(c.id,1)];
+      const Ra=Math.max(0.001,maxR*pos),Rb=Math.max(0.001,maxR*(1-pos));
+      // 流过电阻丝的电流，用于「断开法」判断它是否还在电路里工作
+      currents[c.id]=Math.abs(volt(na,sp)/Ra)+Math.abs(volt(nb,sp)/Rb);
+    }
+    else {
+      const R=Math.max(0.05,c.type==='resistor'?wireResistance(c):(Number(c.props.res)||1));
+      currents[c.id]=volt(a,b)/R;
+    }
+  });
+  const sourceI=bat?Math.abs(currents[bat.id]||0):0;
+  return {V,currents,nodeOf,nodes:n,ground,sourceI,volt};
+}
+// LED 不是普通电阻：先按导通算一遍，再把「阳极没比阴极高」的那只改成截止重算，
+// 最多来回几次就稳定。这样反接时不亮、也不把电路短路掉。
+function solve(overrides={}){
+  const leds=state.comps.filter(c=>c.type==='led'&&!overrides[c.id]?.open);
+  if(!leds.length)return solveOnce(overrides,{});
+  // 从「都不导通」起步，看每只 LED 两端的开路电压：超过阈值才让它导通。
+  // 不能从「都导通」起步：导通模型会把电压钳在正向压降上，反过来骗过判据，反接也误判成导通。
+  let on={};leds.forEach(c=>on[c.id]=false);
+  let s=solveOnce(overrides,on);
+  for(let k=0;k<6;k++){
+    const next={};let changed=false;
+    leds.forEach(c=>{
+      const n0=s.nodeOf[key(c.id,0)],n1=s.nodeOf[key(c.id,1)];
+      const want=s.volt(n0,n1)>0.5;
+      next[c.id]=want;
+      if(want!==(on[c.id]===true))changed=true;
+    });
+    if(!changed)break;
+    on=next;s=solveOnce(overrides,on);
+  }
+  return s;
+}
+
+/* ===================== 绘图 ===================== */
+// 接线柱的真实位置：元件旋转后，引脚要跟着一起转，导线端点才能对上
+function pinPos(c,i){
+  const p=TYPES[c.type].pins[i];
+  const r=(c.rot||0)*Math.PI/180,cs=Math.cos(r),sn=Math.sin(r);
+  return {
+    x:Math.round((c.x+p.dx*cs-p.dy*sn)*100)/100,
+    y:Math.round((c.y+p.dx*sn+p.dy*cs)*100)/100
+  };
+}
+// 导线端点：接在接线柱上 = {cid,pi}；挂在另一根导线上 = {wid,t}；拖到空处 = {x,y}（悬空，不导电）
+function endpointPos(ep,depth=0){
+  if(!ep)return {x:0,y:0};
+  if(ep.cid!==undefined){const c=state.comps.find(x=>x.id===ep.cid);if(c)return pinPos(c,ep.pi)}
+  if(ep.wid!==undefined&&depth<6){
+    const w=state.wires.find(x=>x.id===ep.wid);
+    if(w)return pointOnWire(w,ep.t,depth+1);
+  }
+  return {x:ep.x??0,y:ep.y??0};
+}
+function endpointAttached(ep){return !!(ep&&(ep.cid!==undefined||ep.wid!==undefined))}
+// 一根导线画出来的所有点（含直角拐点），绘图和吸附都用它，避免两处算法不一致
+function wirePath(w,depth=0){
+  const p=endpointPos(w.from,depth),q=endpointPos(w.to,depth);
+  if(!w.via||!w.via.length)return [p,q];
+  return [p,...w.via.map(v=>({
+    x:v.x!==undefined?v.x:p.x+(q.x-p.x)*v.t+(v.ox||0),
+    y:v.y!==undefined?v.y:p.y+(q.y-p.y)*v.t+(v.oy||0)
+  })),q];
+}
+// 按导线总长度的比例 t 取线上的一点
+function pointOnWire(w,t,depth=0){
+  const pts=wirePath(w,depth),segs=[];let total=0;
+  for(let i=1;i<pts.length;i++){
+    const L=Math.hypot(pts[i].x-pts[i-1].x,pts[i].y-pts[i-1].y);
+    segs.push(L);total+=L;
+  }
+  if(total<1e-9)return pts[0];
+  let d=clamp(t,0,1)*total;
+  for(let i=0;i<segs.length;i++){
+    if(d<=segs[i]||i===segs.length-1){
+      const u=segs[i]<1e-9?0:clamp(d/segs[i],0,1);
+      return {x:pts[i].x+(pts[i+1].x-pts[i].x)*u,y:pts[i].y+(pts[i+1].y-pts[i].y)*u};
+    }
+    d-=segs[i];
+  }
+  return pts[pts.length-1];
+}
+// 目标导线是否（直接或间接）挂在当前导线上。
+// 两根线互相挂会形成循环依赖：A 的位置由 B 决定、B 又由 A 决定，
+// 拖动的每一帧两者互相牵扯，表现就是「一起动、拆不开、抖动」。
+function wireDependsOn(wid,targetWid,seen){
+  if(wid===targetWid)return true;
+  seen=seen||new Set();
+  if(seen.has(wid))return false;
+  seen.add(wid);
+  const w=state.wires.find(x=>x.id===wid);
+  if(!w)return false;
+  return ['from','to'].some(side=>{
+    const ep=w[side];
+    return ep&&ep.wid!==undefined&&wireDependsOn(ep.wid,targetWid,seen);
+  });
+}
+// 找离 (x,y) 最近的可连接点：元件接线柱，或任意一根导线上的某点
+// avoidWid：正在拖动的那根线，不能吸附到任何（直接或间接）挂在它上面的线
+function nearestAttach(x,y,snapR,excludeWid,avoidWid){
+  let best=null,bd=snapR;
+  state.comps.forEach(c=>TYPES[c.type].pins.forEach((p,i)=>{
+    const q=pinPos(c,i),d=Math.hypot(q.x-x,q.y-y);
+    if(d<bd){bd=d;best={kind:'pin',cid:c.id,pi:i}}
+  }));
+  state.wires.forEach(w=>{
+    if(w.id===excludeWid)return;
+    if(avoidWid&&wireDependsOn(w.id,avoidWid))return;
+    const hit=nearestOnWire(w,x,y,bd);
+    if(hit){bd=hit.d;best=hit}
+  });
+  return best;
+}
+// 点/拖到某一根具体导线上的位置，返回挂点参数 t（连线模式点导线时用，不能排除它自己）
+function nearestOnWire(w,x,y,snapR){
+  const pts=wirePath(w),segs=[];let total=0;
+  for(let i=1;i<pts.length;i++){
+    const L=Math.hypot(pts[i].x-pts[i-1].x,pts[i].y-pts[i-1].y);
+    segs.push(L);total+=L;
+  }
+  if(total<1e-9)return null;
+  let acc=0,best=null,bd=snapR;
+  for(let i=0;i<segs.length;i++){
+    const a=pts[i],b=pts[i+1],dx=b.x-a.x,dy=b.y-a.y,L2=dx*dx+dy*dy;
+    if(L2<1e-9){acc+=segs[i];continue}
+    const u=clamp(((x-a.x)*dx+(y-a.y)*dy)/L2,0,1);
+    const d=Math.hypot(a.x+u*dx-x,a.y+u*dy-y);
+    if(d<bd){bd=d;best={kind:'wire',wid:w.id,t:(acc+u*segs[i])/total,d}}
+    acc+=segs[i];
+  }
+  return best;
+}
+// 保留旧名字，已有调用和测试不用改
+const nearestPin=nearestAttach;
+function compSVG(c,sol){
+  const g=el('g',{class:'comp'+(state.sel===c.id?' selected':''),'data-id':c.id,transform:`translate(${c.x},${c.y})`});
+  const rot=c.rot||0;
+  const art=el('g',{transform:`rotate(${rot})`}); // 元件本体整体旋转，文字下面再转回来保持正向
+  const ink='#17233d',soft='#eef3fb',pri='#2563eb';
+  const I=Math.abs(sol.currents[c.id]||0);
+  let inner='';
+  if(c.type==='battery'){
+    inner=`<line x1="-48" y1="0" x2="-32" y2="0" stroke="${ink}" stroke-width="2.5"/>
+      <line x1="32" y1="0" x2="48" y2="0" stroke="${ink}" stroke-width="2.5"/>
+      <rect x="-32" y="-22" width="64" height="44" rx="6" fill="${soft}" stroke="${ink}" stroke-width="2"/>
+      <line x1="13" y1="-16" x2="13" y2="16" stroke="${ink}" stroke-width="3.4"/>
+      <line x1="-13" y1="-9" x2="-13" y2="9" stroke="${ink}" stroke-width="5"/>
+      <text x="13" y="-28" font-size="13" text-anchor="middle" fill="${ink}">+</text>
+      <text x="-13" y="-28" font-size="13" text-anchor="middle" fill="${ink}">−</text>
+      <text x="0" y="39" font-size="12" text-anchor="middle" fill="#61708f">${fmtV(c.props.voltage)} V</text>`;
+  }else if(c.type==='switch'){
+    const line=c.props.closed?`<line x1="-22" y1="0" x2="22" y2="0" stroke="${ink}" stroke-width="3"/>`:`<line x1="-22" y1="0" x2="17" y2="-16" stroke="${ink}" stroke-width="3"/>`;
+    inner=`<line x1="-44" y1="0" x2="-22" y2="0" stroke="${ink}" stroke-width="2.5"/><line x1="22" y1="0" x2="44" y2="0" stroke="${ink}" stroke-width="2.5"/>
+      <circle cx="-22" cy="0" r="4.5" fill="#fff" stroke="${ink}" stroke-width="2"/><circle cx="22" cy="0" r="4.5" fill="#fff" stroke="${ink}" stroke-width="2"/>${line}
+      <text x="0" y="34" font-size="12" text-anchor="middle" fill="#61708f">${c.props.closed?'闭合':'断开'}</text>`;
+  }else if(c.type==='lamp'){
+    const R=Number(c.props.res)||8.33, P=I*I*R;
+    const ratio=clamp(P/(Number(c.props.ratedP)||0.75),0,1.2);
+    const on=ratio>0.03;
+    const fill=on?`rgba(255,214,80,${clamp(0.35+ratio*0.6,0,1)})`:'#f2f5fa';
+    inner=`<line x1="-42" y1="0" x2="-21" y2="0" stroke="${ink}" stroke-width="2.5"/><line x1="21" y1="0" x2="42" y2="0" stroke="${ink}" stroke-width="2.5"/>
+      <g class="${ratio>0.45?'glow':''}"><circle cx="0" cy="0" r="21" fill="${fill}" stroke="${ink}" stroke-width="2"/>
+      <path d="M-12 -12 L12 12 M12 -12 L-12 12" stroke="${on?'#d97706':'#9aa7bf'}" stroke-width="2.4"/></g>
+      <text x="0" y="38" font-size="12" text-anchor="middle" fill="${on?'#b45309':'#61708f'}">${on?'亮 '+Math.round(ratio*100)+'%':'不亮'}</text>`;
+  }else if(c.type==='resistor'){
+    inner=`<line x1="-40" y1="0" x2="-26" y2="0" stroke="${ink}" stroke-width="2.5"/><line x1="26" y1="0" x2="40" y2="0" stroke="${ink}" stroke-width="2.5"/>
+      <rect x="-26" y="-12" width="52" height="24" rx="3" fill="${soft}" stroke="${ink}" stroke-width="2"/>
+      <text x="0" y="36" font-size="12" text-anchor="middle" fill="#61708f">${wireResistance(c).toFixed(1)} Ω</text>`;
+  }else if(c.type==='rheostat'){
+    const maxR=Number(c.props.maxR)||20,pos=clamp(Number(c.props.pos)||0,0,1),sx=-40+pos*80;
+    inner=`<line x1="-46" y1="-18" x2="46" y2="-18" stroke="${pri}" stroke-width="3"/>
+      <rect x="-40" y="10" width="80" height="16" rx="3" fill="${soft}" stroke="${ink}" stroke-width="2"/>
+      ${Array.from({length:7},(_,i)=>`<line x1="${-32+i*11}" y1="12" x2="${-27+i*11}" y2="24" stroke="${ink}" stroke-width="1.3"/>`).join('')}
+      <line x1="${sx}" y1="-18" x2="${sx}" y2="12" stroke="${pri}" stroke-width="2.5"/>
+      <path d="M${sx-6} -18 L${sx} -28 L${sx+6} -18" fill="${pri}"/>
+      <text x="-60" y="22" font-size="11" text-anchor="middle" fill="#61708f">A</text>
+      <text x="60" y="22" font-size="11" text-anchor="middle" fill="#61708f">B</text>
+      <text x="-60" y="-14" font-size="11" text-anchor="middle" fill="#61708f">C</text>
+      <text x="60" y="-14" font-size="11" text-anchor="middle" fill="#61708f">D</text>
+      <text x="0" y="38" font-size="12" text-anchor="middle" fill="#61708f">滑片 ${Math.round(pos*100)}% · ${(maxR*pos).toFixed(1)} Ω</text>`;
+  }else if(c.type==='led'){
+    const iF=Math.max(0.001,Number(c.props.iF)||0.02);
+    const cur=sol.currents[c.id]||0,on=cur>0.0005;
+    const lit=clamp(cur/iF,0,1.3);
+    const fill=on?`rgba(34,160,107,${clamp(0.3+lit*0.5,0,0.95)})`:'#f2f5fa';
+    inner=`<line x1="-42" y1="0" x2="-22" y2="0" stroke="${ink}" stroke-width="2.5"/><line x1="22" y1="0" x2="42" y2="0" stroke="${ink}" stroke-width="2.5"/>
+      <g class="${lit>0.3?'glow-led':''}"><path d="M-16 -14 L-16 14 L10 0 Z" fill="${fill}" stroke="${ink}" stroke-width="2"/>
+      <line x1="10" y1="-16" x2="10" y2="16" stroke="${ink}" stroke-width="3"/></g>
+      <path d="M18 -10 L25 -17 M18 0 L27 0 M18 10 L25 17" stroke="${on?'#22a06b':'#9aa7bf'}" stroke-width="1.8"/>
+      <text x="-27" y="-17" font-size="11" text-anchor="middle" fill="#61708f">A</text>
+      <text x="25" y="-17" font-size="11" text-anchor="middle" fill="#61708f">K</text>
+      <text x="0" y="38" font-size="12" text-anchor="middle" fill="${on?'#15803d':'#61708f'}">${on?'亮 '+Math.round(lit*100)+'%':'不亮（可能反接）'}</text>`;
+  }else{
+    const isA=c.type==='ammeter',txt=isA?'A':'V';
+    const raw=meterRaw(c),v=meterValue(c),rng=meterRange(c);
+    const over=Math.abs(raw)>rng+1e-9,rev=raw<-(isA?0.003:0.05);
+    const shown=rev?'指针反偏':(isA?(Math.abs(v)>=10?v.toFixed(1):v.toFixed(2))+' A':(Math.abs(v)>=100?v.toFixed(0):v.toFixed(1))+' V');
+    const col=over||rev?'#c62828':ink;
+    const z=Number(c.props.zero)||0,ang=(-90+z*520)*Math.PI/180;
+    const small=isA?(c.props.terminal===2?'3':'0.6'):(c.props.terminal===2?'15':'3');
+    inner=`<line x1="-42" y1="0" x2="-23" y2="0" stroke="${ink}" stroke-width="2.5"/><line x1="23" y1="0" x2="42" y2="0" stroke="${ink}" stroke-width="2.5"/>
+      <line x1="0" y1="-23" x2="0" y2="-36" stroke="${ink}" stroke-width="2.5"/>
+      <circle cx="0" cy="0" r="23" fill="#fff" stroke="${col}" stroke-width="2.4"/>
+      <line x1="0" y1="0" x2="${(14*Math.cos(ang)).toFixed(1)}" y2="${(14*Math.sin(ang)).toFixed(1)}" stroke="${Math.abs(z)>0.001?'#c62828':'#94a3b8'}" stroke-width="2" stroke-linecap="round"/>
+      <text x="0" y="15" font-size="20" font-weight="700" text-anchor="middle" fill="${col}">${txt}</text>
+      <text x="-43" y="-11" font-size="10" text-anchor="middle" fill="${c.props.terminal===1?pri:'#61708f'}">${small}</text>
+      <text x="43" y="-11" font-size="12" text-anchor="middle" fill="#61708f">−</text>
+      <text x="0" y="-41" font-size="10" text-anchor="middle" fill="${c.props.terminal===2?pri:'#61708f'}">${isA?'3A':'15V'}</text>
+      <text x="0" y="40" font-size="12" text-anchor="middle" fill="${col}">${shown}</text>`;
+  }
+  art.innerHTML=inner;
+  // 图形转了，但读数、+−、状态这些文字仍要保持正向可读；
+  // 底部读数固定显示在元件正下方，不跟着跑到侧面压住导线
+  if(rot)art.querySelectorAll('text').forEach(t=>{
+    const x=parseFloat(t.getAttribute('x'))||0,y=parseFloat(t.getAttribute('y'))||0;
+    let pre='';
+    if(y>=30){ // 状态/读数：横放时在下方，竖放时挪到右侧（避开上下两个接线柱）
+      const rr=-rot*Math.PI/180,cs=Math.cos(rr),sn=Math.sin(rr);
+      const sideways=Math.abs(Math.sin(rot*Math.PI/180))>0.5;
+      const qx=sideways?52:0,qy=sideways?0:46;
+      const tx=qx*cs-qy*sn-x,ty=qx*sn+qy*cs-y;
+      pre=`translate(${tx.toFixed(2)},${ty.toFixed(2)}) `;
+      // 白色描边：万一压到导线也看得清
+      t.setAttribute('paint-order','stroke');
+      t.setAttribute('stroke','#fff');
+      t.setAttribute('stroke-width','4');
+    }
+    t.setAttribute('transform',pre+`rotate(${-rot} ${x} ${y})`);
+  });
+  // 透明大命中区：开关本体只有两个小圆和一根线，没有它很难点中
+  const padX=window.innerWidth<700?70:58,padY=window.innerWidth<700?52:46;
+  art.appendChild(el('rect',{x:-padX,y:-padY,width:padX*2,height:padY*2,fill:'transparent',class:'comp-hit'}));
+  if(state.sel===c.id){
+    art.appendChild(el('rect',{x:-58,y:-46,width:116,height:92,rx:10,fill:'none',stroke:'#2563eb','stroke-width':1.6,'stroke-dasharray':'5 4','pointer-events':'none'}));
+  }
+  TYPES[c.type].pins.forEach((p,i)=>{
+    const active=state.wireMode||state.wireStart||state.sel===c.id;
+    art.appendChild(el('circle',{cx:p.dx,cy:p.dy,r:active?6:5,fill:state.wireStart&&state.wireStart.cid===c.id&&state.wireStart.pi===i?'#f59e0b':'#2563eb',class:'pin'}));
+    if(active){
+      // 手机上画布会缩到约 1/3，命中区要放大到 28 才有约 10px 的实际点击面积
+      const hit=el('circle',{cx:p.dx,cy:p.dy,r:window.innerWidth<700?28:16,class:'pin-hit'});
+      hit.addEventListener('pointerdown',e=>{e.stopPropagation();onPin(c.id,i)});
+      art.appendChild(hit);
+    }
+  });
+  g.appendChild(art);
+  // 选中后在元件右上角显示旋转把手：点一下顺时针转 90°，按住 Shift 点则逆时针
+  if(state.sel===c.id&&!state.wireMode&&!state.wireStart){
+    const rh=el('g',{class:'rot-handle',style:'cursor:pointer'});
+    rh.appendChild(el('circle',{cx:66,cy:-42,r:window.innerWidth<700?20:14,fill:'transparent'}));
+    rh.appendChild(el('circle',{cx:66,cy:-42,r:window.innerWidth<700?13:11,fill:'#fff',stroke:'#2563eb','stroke-width':2,'pointer-events':'none'}));
+    rh.appendChild(el('text',{x:66,y:-37,'font-size':window.innerWidth<700?17:15,'text-anchor':'middle',fill:'#2563eb','pointer-events':'none'}));
+    rh.lastChild.textContent='↻';
+    rh.addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();rotateComp(c,e.shiftKey?-90:90)});
+    g.appendChild(rh);
+  }
+  g.addEventListener('pointerdown',e=>startDrag(e,c.id));
+  return g;
+}
+function nodePos(c,i){return solution.nodeOf[key(c.id,i)]??0}
+function render(){
+  const board=$('#board');board.innerHTML='';
+  const handles=[];
+  state.wires.forEach(w=>{
+    const p=endpointPos(w.from),q=endpointPos(w.to);
+    const isSel=state.selWire===w.id;
+    // via 用「两端连线上 t 处的点 + 偏移 (ox,oy)」表示，拖动元件时拐点会跟着走，不会画歪
+    const path=wirePath(w);
+    let pts=null;
+    if(path.length>2)pts=path.map(v=>`${v.x},${v.y}`).join(' ');
+    const tag=pts?'polyline':'line';
+    const base=pts?{points:pts,fill:'none'}:{x1:p.x,y1:p.y,x2:q.x,y2:q.y};
+    // 开电流显示时底层导线画浅色，橙点才看得清；否则两层同色系会互相盖住
+    const ln=el(tag,{...base,stroke:state.flow?'#b9d4f5':(isSel?'#f59e0b':'#2563eb'),'stroke-width':isSel?5:3,'stroke-linecap':'round','stroke-linejoin':'round'});
+    board.appendChild(ln);
+    if(state.flow){
+      const segI=(ep,d=0)=>{
+        if(d>5)return 0;
+        if(ep?.cid!==undefined)return Math.abs(solution.currents[ep.cid]||0);
+        if(ep?.wid!==undefined){const src=state.wires.find(x=>x.id===ep.wid);return src?segI(src.from,d+1):0}
+        return 0;
+      };
+      const ia=segI(w.from),ib=segI(w.to);
+      if(Math.max(ia,ib)>0.01){
+        // 电流从高电位流向低电位：两端电位差决定橙点往哪边跑
+        const epNode=(ep,side)=>{
+          if(ep?.cid!==undefined)return solution.nodeOf[key(ep.cid,ep.pi)];
+          if(ep?.wid!==undefined)return solution.nodeOf['w:'+ep.wid];
+          return solution.nodeOf['free:'+w.id+':'+side];
+        };
+        const rev=solution.volt(epNode(w.from,'from'),epNode(w.to,'to'))<0;
+        const flow=el(tag,{...base,stroke:'#f97316','stroke-width':isSel?5.5:4.5,'stroke-linecap':'round','stroke-linejoin':'round',class:'wire-flow'+(rev?' rev':'')});
+        board.appendChild(flow);
+      }
+    }
+    const hit=el(tag,{...base,class:'wire-hit'});
+    hit.addEventListener('pointerdown',e=>{
+      e.stopPropagation();
+      // 连线模式下，导线本身也能当连接点用
+      if(state.wireMode||state.wireStart){
+        const q=toBoard(e),snap=nearestOnWire(w,q.x,q.y,SNAP_R);
+        if(snap)connect({wid:snap.wid,t:snap.t});
+        return;
+      }
+      state.selWire=w.id;state.sel=null;render();updateInspector();
+    });
+    board.appendChild(hit);
+    // 导线两端的拖拽手柄；连线模式下不画，避免挡住接线柱
+    if(!state.wireMode&&!state.wireStart)[['from',p],['to',q]].forEach(([side,pos])=>{
+      const snap=state.endSnap&&state.endSnap.wid===w.id&&state.endSnap.side===side;
+      const h=el('circle',{cx:pos.x,cy:pos.y,r:snap?9:7,
+        fill:w[side]?.wid!==undefined?'#dbeefe':(endpointAttached(w[side])?'#fff':'#fff2c4'),
+        stroke:snap?'#f59e0b':(isSel?'#f59e0b':'#2563eb'),
+        'stroke-width':snap?3:2.2,class:'wire-end'});
+      h.addEventListener('pointerdown',e=>{e.stopPropagation();startEndDrag(e,w.id,side)});
+      handles.push(h);
+    });
+  });
+  state.comps.forEach(c=>board.appendChild(compSVG(c,solution)));
+  handles.forEach(h=>board.appendChild(h));
+  if(state.wireStart){
+    const p=endpointPos(state.wireStart);
+    board.appendChild(el('circle',{cx:p.x,cy:p.y,r:13,fill:'none',stroke:'#f59e0b','stroke-width':3}));
+  }
+}
+
+/* ===================== 交互 ===================== */
+let drag=null;
+function toBoard(e){const r=$('#board').getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*BOARD.w,y:(e.clientY-r.top)/r.height*BOARD.h}}
+function startDrag(e,id){
+  if(state.wireMode||state.wireStart)return;
+  const c=state.comps.find(x=>x.id===id);if(!c)return;
+  state.sel=id;state.selWire=null;
+  const p=toBoard(e);drag={id,dx:p.x-c.x,dy:p.y-c.y,moved:false};
+  render();updateInspector();
+  e.preventDefault();
+}
+// 导线端点拖动：靠近接线柱或另一根导线吸附，落在空处就断开留在那里
+let endDrag=null;
+const SNAP_R=window.innerWidth<700?36:26;
+function startEndDrag(e,wid,side){
+  const w=state.wires.find(x=>x.id===wid);if(!w)return;
+  state.sel=null;state.selWire=wid;state.selEnd=side;
+  w.via=null; // 端点一动，原来的直角拐点不再适用
+  const ep=w[side],pos=endpointPos(ep);
+  // 挂在另一根线上的端点先「拔」下来放在原处，
+  // 否则它一直落在原挂点的吸附半径里，怎么拖都会被吸回去。
+  // 若只是点一下没拖动，pointerup 会把它接回去。
+  const orig=ep&&ep.wid!==undefined?{...ep}:null;
+  if(orig)w[side]={x:pos.x,y:pos.y};
+  endDrag={wid,side,orig,startX:e.clientX,startY:e.clientY,moved:false};
+  document.body.classList.add('endpoint-drag');
+  render();updateInspector();e.preventDefault();
+}
+document.addEventListener('pointermove',e=>{
+  if(endDrag){
+    const w=state.wires.find(x=>x.id===endDrag.wid);if(!w)return;
+    const p=toBoard(e);
+    if(Math.hypot(e.clientX-endDrag.startX,e.clientY-endDrag.startY)>3)endDrag.moved=true;
+    const snap=nearestAttach(p.x,p.y,SNAP_R,endDrag.wid,endDrag.wid); // 不吸附自己，也不吸附挂在自己身上的线
+    if(!snap)w[endDrag.side]={x:p.x,y:p.y};
+    else if(snap.kind==='pin')w[endDrag.side]={cid:snap.cid,pi:snap.pi};
+    else w[endDrag.side]={wid:snap.wid,t:snap.t};
+    state.endSnap=snap?{wid:endDrag.wid,side:endDrag.side}:null;
+    render();return;
+  }
+  if(!drag)return;
+  const c=state.comps.find(x=>x.id===drag.id);if(!c)return;
+  const p=toBoard(e);
+  c.x=clamp(p.x-drag.dx,60,BOARD.w-60);c.y=clamp(p.y-drag.dy,50,BOARD.h-50);
+  drag.moved=true;render();
+});
+document.addEventListener('pointerup',()=>{
+  if(endDrag){
+    // 只点了一下没拖动：把拔下来的挂点接回原处，不算误操作断开
+    if(!endDrag.moved&&endDrag.orig){
+      const w=state.wires.find(x=>x.id===endDrag.wid);
+      if(w)w[endDrag.side]=endDrag.orig;
+    }
+    endDrag=null;state.endSnap=null;document.body.classList.remove('endpoint-drag');recalc();return;
+  }
+  drag=null;
+});
+// 连接点可以是元件接线柱，也可以是另一根导线上的一点
+function sameEp(a,b){
+  if(!a||!b)return false;
+  if(a.cid!==undefined||b.cid!==undefined)return a.cid===b.cid&&a.pi===b.pi;
+  if(a.wid!==undefined||b.wid!==undefined)return a.wid===b.wid&&Math.abs((a.t??0)-(b.t??0))<0.02;
+  return false;
+}
+function connect(ep){
+  if(!state.wireStart){state.wireStart=ep;render();return}
+  const s=state.wireStart;
+  if(sameEp(s,ep)){state.wireStart=null;render();return}
+  // 两端若落在互相挂着的导线上，再连就形成死结，直接拒绝
+  if(s.wid!==undefined&&ep.wid!==undefined&&
+    (wireDependsOn(s.wid,ep.wid)||wireDependsOn(ep.wid,s.wid))){
+    showToast('这两根导线已经互相连着，不能再接成环。');
+    state.wireStart=null;render();return;
+  }
+  const dup=state.wires.some(w=>(sameEp(w.from,s)&&sameEp(w.to,ep))||(sameEp(w.to,s)&&sameEp(w.from,ep)));
+  if(!dup)state.wires.push({id:'w'+(state.seq++),from:s,to:ep,via:null});
+  state.wireStart=null;state.wireMode=false;state.sel=null;state.selWire=null;
+  recalc();
+}
+function onPin(cid,pi){connect({cid,pi})}
+function addComp(type,x,y){
+  const c={id:'c'+(state.seq++),type,x:x??(120+Math.random()*500),y:y??(100+Math.random()*360),rot:0,props:JSON.parse(JSON.stringify(TYPES[type].def))};
+  state.comps.push(c);state.sel=c.id;state.selWire=null;recalc();
+}
+// 旋转元件：图形、接线柱一起转，导线端点自动跟随；
+// 同时把拐点挪到新接线柱的横/竖方向上，保证旋转后走线仍然横平竖直。
+function rotateComp(c,delta){
+  const oldRot=c.rot||0;
+  const oldPos=i=>pinPos({...c,rot:oldRot},i);
+  const fixes=[];
+  state.wires.forEach(w=>{
+    [['from',w.from],['to',w.to]].forEach(([side,ep])=>{
+      if(ep.cid!==c.id)return;
+      const old=oldPos(ep.pi);
+      const other=endpointPos(side==='from'?w.to:w.from);
+      const v=w.via&&w.via.length?(side==='from'?w.via[0]:w.via[w.via.length-1]):null;
+      const ref=v&&v.x!==undefined?v:other;
+      // 原来这一段是横着走还是竖着走，转完还按同一个方向接出去
+      fixes.push({w,side,horiz:Math.abs(ref.y-old.y)<=Math.abs(ref.x-old.x)});
+    });
+  });
+  c.rot=(((oldRot+delta)%360+360)%360);
+  fixes.forEach(({w,side,horiz})=>{
+    const np=pinPos(c,side==='from'?w.from.pi:w.to.pi);
+    const other=endpointPos(side==='from'?w.to:w.from);
+    if(w.via&&w.via.length){
+      const idx=side==='from'?0:w.via.length-1,v=w.via[idx];
+      if(v&&v.x!==undefined&&v.y!==undefined){
+        w.via[idx]=horiz?{x:v.x,y:np.y}:{x:np.x,y:v.y};
+        return;
+      }
+      const p=endpointPos(w.from),q=endpointPos(w.to);
+      const ax=v.x!==undefined?v.x:p.x+(q.x-p.x)*v.t+(v.ox||0);
+      const ay=v.y!==undefined?v.y:p.y+(q.y-p.y)*v.t+(v.oy||0);
+      w.via[idx]=horiz?{x:ax,y:np.y}:{x:np.x,y:ay};
+      return;
+    }
+    w.via=[horiz?{x:other.x,y:np.y}:{x:np.x,y:other.y}];
+  });
+  recalc();
+}
+// 从面板拿出一根导线：两端悬空，拖两端小圆点去接接线柱
+function addLooseWire(x,y){
+  // 连续从面板点击时自动错开，避免两根线完全重叠、手柄点不到
+  let cx=x??(BOARD.w/2),cy=y??(BOARD.h/2);
+  if(x===undefined){
+    const taken=state.wires.filter(w=>!endpointAttached(w.from)&&!endpointAttached(w.to));
+    cy=clamp(120+(taken.length%4)*95,80,BOARD.h-60);
+  }
+  const w={id:'w'+(state.seq++),from:{x:cx-55,y:cy},to:{x:cx+55,y:cy},via:null};
+  state.wires.push(w);state.sel=null;state.selWire=w.id;state.wireStart=null;
+  recalc();return w;
+}
+function delSel(){
+  if(state.selWire){
+    // 挂在被删导线上的端点退回自由点，留在原地，不要变成指向不存在的线
+    const gone=state.wires.find(w=>w.id===state.selWire);
+    if(gone)state.wires.forEach(w=>['from','to'].forEach(side=>{
+      const ep=w[side];
+      if(ep&&ep.wid===gone.id){const p=pointOnWire(gone,ep.t);w[side]={x:p.x,y:p.y}}
+    }));
+    state.wires=state.wires.filter(w=>w.id!==state.selWire);state.selWire=null;recalc();return;
+  }
+  if(state.sel){
+    const id=state.sel;
+    state.comps=state.comps.filter(c=>c.id!==id);
+    state.wires=state.wires.filter(w=>w.from.cid!==id&&w.to.cid!==id);
+    state.sel=null;recalc();
+  }
+}
+document.addEventListener('keydown',e=>{
+  const typing=e.target.tagName==='INPUT'||e.target.tagName==='SELECT'||e.target.tagName==='TEXTAREA';
+  if(!typing&&(e.key==='Delete'||e.key==='Backspace')){e.preventDefault();delSel();return}
+  if(!typing&&(e.key==='r'||e.key==='R')){
+    const c=state.comps.find(x=>x.id===state.sel);
+    if(c){e.preventDefault();rotateComp(c,e.shiftKey?-90:90)}
+  }
+});
+$('#board').addEventListener('pointerdown',e=>{if(e.target.id==='board'){state.wireStart=null;state.wireMode=false;state.sel=null;state.selWire=null;render();updateInspector()}});
+
+/* ===================== 数据记录 ===================== */
+// U-I 关系图：横轴电流、纵轴电压，点来自记录表。仪器读数只取大小，负号不参与作图。
+function drawCurve(rec){
+  const W=264,H=150,x0=40,y0=124,pw=W-x0-14,ph=y0-24;
+  const maxI=Math.max(0.1,...rec.map(r=>Math.abs(r.I)))*1.15;
+  const maxU=Math.max(1,...rec.map(r=>Math.abs(r.U)))*1.15;
+  const X=i=>x0+Math.abs(i)/maxI*pw,Y=u=>y0-Math.abs(u)/maxU*ph;
+  const pts=rec.map(r=>({x:X(r.I),y:Y(r.U)}));
+  const line=pts.length>1?`<polyline id="curveLine" points="${pts.map(p=>p.x.toFixed(1)+','+p.y.toFixed(1)).join(' ')}" fill="none" stroke="#2563eb" stroke-width="2"/>`:'';
+  const dots=pts.map((p,i)=>`<circle class="curve-pt" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4" fill="#fff" stroke="#c62828" stroke-width="2"/><text x="${(p.x+6).toFixed(1)}" y="${(p.y-6).toFixed(1)}" font-size="9" fill="#61708f">${i+1}</text>`).join('');
+  const grid=[0.25,0.5,0.75,1].map(t=>`<line x1="${x0}" y1="${(y0-t*ph).toFixed(1)}" x2="${(x0+pw).toFixed(1)}" y2="${(y0-t*ph).toFixed(1)}" stroke="#e8edf5" stroke-width="1"/><line x1="${(x0+t*pw).toFixed(1)}" y1="${y0-ph}" x2="${(x0+t*pw).toFixed(1)}" y2="${y0}" stroke="#e8edf5" stroke-width="1"/>`).join('');
+  return `<div style="margin-top:10px"><div class="tip-small">U–I 关系图（横轴 I/A，纵轴 U/V，数字对应上表次数）</div>
+    <svg id="curveSvg" viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;background:#fff;border:1px solid var(--line);border-radius:6px">
+      ${grid}
+      <line x1="${x0}" y1="${y0}" x2="${x0+pw}" y2="${y0}" stroke="#17233d" stroke-width="1.4"/>
+      <line x1="${x0}" y1="${y0}" x2="${x0}" y2="${y0-ph}" stroke="#17233d" stroke-width="1.4"/>
+      <text x="${x0-9}" y="${y0-ph/2}" font-size="10" fill="#61708f" text-anchor="middle" transform="rotate(-90 ${x0-9} ${y0-ph/2})">U / V</text>
+      <text x="${x0+pw/2}" y="${y0+17}" font-size="10" fill="#61708f" text-anchor="middle">I / A</text>
+      <text x="${x0-5}" y="${y0+11}" font-size="9" fill="#61708f" text-anchor="end">0</text>
+      <text x="${x0+pw}" y="${y0+11}" font-size="9" fill="#61708f" text-anchor="end">${maxI.toFixed(2)}</text>
+      <text x="${x0-5}" y="${y0-ph+8}" font-size="9" fill="#61708f" text-anchor="end">${maxU.toFixed(1)}</text>
+      ${line}${dots}
+    </svg></div>`;
+}
+// 把当前电路和记录拼成一份可以直接交的文本报告
+/* ===================== 实验目的与记录列 ===================== */
+// 一次实验只做一种，列的显示跟着实验目的走：测电阻看 U/I/R，测功率看 U/I/P，
+// 探究三因素还要把当时的材料、长度、截面一起记下来，之后改参数不影响历史记录。
+const EXP_KINDS={
+  resistance:{name:'伏安法测电阻',cols:[
+    {t:'U/V',v:r=>r.U.toFixed(2)},{t:'I/A',v:r=>r.I.toFixed(3)},{t:'R/Ω',v:r=>r.R.toFixed(2)}]},
+  power:{name:'测小灯泡电功率',cols:[
+    {t:'U/V',v:r=>r.U.toFixed(2)},{t:'I/A',v:r=>r.I.toFixed(3)},{t:'P/W',v:r=>(r.P??r.U*r.I).toFixed(2)}]},
+  factors:{name:'探究影响导体电阻大小的因素',cols:[
+    {t:'材料',v:r=>r.material||'—'},{t:'长/cm',v:r=>r.length||'—'},{t:'截面/mm²',v:r=>r.area||'—'},
+    {t:'U/V',v:r=>r.U.toFixed(2)},{t:'I/A',v:r=>r.I.toFixed(3)},{t:'R/Ω',v:r=>r.R.toFixed(2)}]},
+  generic:{name:'电路测量',cols:[
+    {t:'U/V',v:r=>r.U.toFixed(2)},{t:'I/A',v:r=>r.I.toFixed(3)},{t:'R/Ω',v:r=>r.R.toFixed(2)},{t:'P/W',v:r=>(r.P??r.U*r.I).toFixed(2)}]}
+};
+function currentExperiment(){
+  const resistor=state.comps.find(c=>c.type==='resistor');
+  const lamp=state.comps.find(c=>c.type==='lamp');
+  const hasV=state.comps.some(c=>c.type==='voltmeter');
+  const hasA=state.comps.some(c=>c.type==='ammeter');
+  if(resistor&&resistor.props.wireMode)return 'factors';
+  if(lamp&&hasV&&hasA)return 'power';
+  if(resistor&&hasV&&hasA)return 'resistance';
+  return 'generic';
+}
+function recordKind(rec){return (rec[0]&&rec[0].kind)||'generic'}
+function recordSummary(rec,kind){
+  if(!rec.length)return '';
+  if(kind==='power'){
+    const mx=Math.max(...rec.map(r=>r.P??r.U*r.I));
+    return '最大功率约 '+mx.toFixed(2)+' W（取接近额定电压的那组）';
+  }
+  if(kind==='factors')return '三次电阻：'+rec.map(r=>r.R.toFixed(2)).join(' / ')+' Ω，数值不同说明材料、长度或截面积确实影响电阻';
+  const avg=rec.reduce((s,r)=>s+r.R,0)/rec.length;
+  return '电阻平均值：'+avg.toFixed(2)+' Ω';
+}
+function buildReport(){
+  const rec=state.records||[],L=[];
+  L.push('初中电路基础实验 · 实验报告');
+  L.push('生成时间：'+new Date().toLocaleString('zh-CN'));
+  L.push('');
+  L.push('一、电路与器材');
+  state.comps.forEach(c=>{
+    const t=TYPES[c.type];if(!t)return;
+    let extra='';
+    if(c.type==='battery')extra=' 电压 '+fmtV(c.props.voltage)+' V';
+    else if(c.type==='rheostat')extra=' 最大阻值 '+(Number(c.props.maxR)||20)+' Ω，滑片 '+Math.round((Number(c.props.pos)||0)*100)+'%';
+    else if(c.type==='resistor')extra=' 阻值 '+wireResistance(c).toFixed(2)+' Ω'+(c.props.wireMode?'（'+((RESISTIVITY[c.props.material]||{}).name||'')+'，长 '+c.props.length+' cm，截面 '+c.props.area+' mm²）':'');
+    else if(c.type==='lamp')extra=' 额定 '+c.props.ratedV+' V / '+c.props.ratedP+' W';
+    else if(c.type==='ammeter'||c.type==='voltmeter')extra=' 接 '+(c.props.terminal===2?(c.type==='ammeter'?'3 A':'15 V'):(c.type==='ammeter'?'0.6 A':'3 V'))+' 档';
+    L.push('· '+t.name+extra);
+  });
+  L.push('导线 '+state.wires.length+' 根');
+  L.push('电路状态：'+(lastStatus?.text||'尚未分析'));
+  // 只列跟当前实验匹配的猜想，不把之前别的任务猜的也搬进来
+  const kind=recordKind(rec);
+  const kindGuess={resistance:'q7',power:'q8',factors:'q9'}[kind];
+  const allPicked=Object.keys(state.guesses||{}).filter(k=>state.guesses[k]!=null&&GUESSES[k]);
+  const picked=kindGuess?(allPicked.includes(kindGuess)?[kindGuess]:[]):allPicked.slice(-1);
+  if(picked.length){
+    L.push('');
+    L.push('实验前的猜想：');
+    picked.forEach(k=>{
+      const g=GUESSES[k],q=QUESTS.find(x=>x.id===k);
+      L.push('· ['+(q?q.title:k)+'] 我猜：'+g.options[state.guesses[k]]);
+    });
+  }
+  L.push('');
+  L.push('二、测量数据（'+(EXP_KINDS[kind]?.name||'电路测量')+'）');
+  if(!rec.length)L.push('（还没有记录。用画布上方的「记录这组读数」记录。）');
+  else{
+    const cols=EXP_KINDS[kind].cols;
+    L.push('次数    '+cols.map(c=>c.t.padEnd(9)).join(''));
+    rec.forEach((r,i)=>L.push(String(i+1).padEnd(6)+' '+cols.map(c=>String(c.v(r)).padEnd(9)).join('')));
+    L.push(recordSummary(rec,kind));
+  }
+  L.push('');
+  L.push('三、结论（学生填写）');
+  L.push('【提示】'+conclusionPrompt(kind,rec));
+  L.push('我的结论：'+(state.conclusion&&state.conclusion.trim()?state.conclusion.trim():'（请在这里写下你的结论）'));
+  return L.join('\n');
+}
+// 按实验目的给不同的引导问题，学生照着问题写结论，而不是抄一句公式
+function conclusionPrompt(kind,rec){
+  if(kind==='resistance')return rec.length>=3
+    ? '三组 U/I 算出的 R 接近相等吗？电阻平均值是多少？为什么取平均值能减小误差？'
+    : '伏安法测电阻 R=U/I。请调滑片记满三组，再看三组 R 是否接近。';
+  if(kind==='power')return rec.length
+    ? '灯泡两端电压越接近额定 2.5 V 时，实际功率是多少？比低于额定电压时大还是小？亮度跟着怎么变？'
+    : '测小灯泡电功率 P=UI。请调滑片让电压接近 2.5 V 再记录一组。';
+  if(kind==='factors')return rec.length>=3
+    ? '三次分别改变了材料、长度还是横截面积？对应的 R 怎么变？哪次电阻最大？'
+    : '探究 R 与材料/长度/横截面积的关系。请每次只改一个因素，记满三组。';
+  return '这次连接是串联还是并联？你依据什么现象判断的？';
+}
+function recordsHTML(){
+  const rec=state.records||[];
+  if(!rec.length)return '<p class="tip-small">还没有记录。调好滑片后点「记录这组读数」，测三组取平均值。</p>';
+  const td='padding:2px 4px;border-bottom:1px solid var(--line);text-align:center';
+  const kind=recordKind(rec),cols=EXP_KINDS[kind].cols;
+  const rows=rec.map((r,i)=>`<tr><td style="${td}">${i+1}</td>${cols.map(c=>`<td style="${td}">${c.v(r)}</td>`).join('')}</tr>`).join('');
+  const summary=recordSummary(rec,kind);
+  return `<div class="tip-small" style="margin:0 0 2px">实验：${EXP_KINDS[kind].name}</div>
+    <table style="width:100%;border-collapse:collapse;font-size:12px;margin-top:6px"><tr style="color:#61708f"><th>次</th>${cols.map(c=>`<th>${c.t}</th>`).join('')}</tr>${rows}</table>
+    <div class="kv"><span>结果</span><b>${summary}</b></div>${drawCurve(rec)}`;
+}
+function recordReading(c){
+  const am=state.comps.find(x=>x.type==='ammeter');
+  const vm=state.comps.find(x=>x.type==='voltmeter');
+  // 没有选中元件时退回电路里第一个用电器，保证「数据记录」常驻也能读
+  const source=c||state.comps.find(x=>x.id===state.sel)||state.comps.find(x=>LOAD_TYPES.includes(x.type));
+  const U=vm?Math.abs(meterValue(vm))
+    :(source&&source.type!=='rheostat'?Math.abs(solution.volt(nodePos(source,0),nodePos(source,1))||0):0);
+  const I=am?Math.abs(meterValue(am)):(source?Math.abs(solution.currents[source.id]||0):0);
+  if(U<0.01||I<0.001){showToast('暂时没有读数，先接通电路再记录。');return}
+  state.records=state.records||[];
+  const kind=currentExperiment(),row={U,I,R:U/I,P:U*I,kind};
+  // 探究三因素：记下这一组当时的条件，后面改参数不会把旧数据改掉
+  if(kind==='factors'){
+    const r=state.comps.find(x=>x.type==='resistor');
+    if(r){row.material=(RESISTIVITY[r.props.material]||{}).name||r.props.material||'—';row.length=r.props.length;row.area=r.props.area}
+  }
+  state.records.push(row);
+  recalc();
+}
+
+/* ===================== 属性面板 ===================== */
+// 设置块在画布下方、数据记录在右栏，两块常驻，不再互斥切换
+function updateInspector(){
+  const box=$('#inspector');
+  const c=state.comps.find(x=>x.id===state.sel);
+  if(state.selWire){
+    const w=state.wires.find(x=>x.id===state.selWire);
+    const loose=!endpointAttached(w?.from)||!endpointAttached(w?.to);
+    const bent=!!(w&&w.via&&w.via.length);
+    const hooks=!w?[]:['from','to'].filter(side=>w[side]?.wid!==undefined);
+    box.innerHTML=`<p>已选中一根导线。</p><p class="tip-small">拖动导线两端的小圆点可以改接：靠近接线柱或另一根导线都会自动吸附，放到空处就断开并留在那里。${loose?'<b style="color:#b45309">当前有一端悬空，这根导线不导电。</b>':''}${bent?'<br>这根线中间折了一道，点「拉直导线」就变成两点之间的直线。':''}${hooks.length?'<br>这根线有一端挂在另一根导线上。点「断开挂点」可原地拆开。':''}</p>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        ${bent?'<button class="btn" id="straightBtn">拉直导线</button>':''}
+        ${hooks.length?'<button class="btn" id="unhookBtn">断开挂点</button>':''}
+        <button class="btn danger" id="delBtn">删除这根导线</button>
+      </div>`;
+    $('#delBtn').onclick=delSel;
+    if($('#straightBtn'))$('#straightBtn').onclick=()=>{
+      const wire=state.wires.find(x=>x.id===state.selWire);
+      if(!wire)return;
+      wire.via=null;recalc();showToast('导线已拉直。');
+    };
+    if($('#unhookBtn'))$('#unhookBtn').onclick=()=>{
+      const wire=state.wires.find(x=>x.id===state.selWire);
+      if(!wire)return;
+      ['from','to'].forEach(side=>{
+        const ep=wire[side];
+        if(ep?.wid!==undefined){const p=endpointPos(ep);wire[side]={x:p.x,y:p.y}}
+      });
+      recalc();showToast('挂点已断开，导线留在原地。');
+    };
+    return;
+  }
+  if(!c){box.innerHTML='<div class="empty">在画布上点一个元件，这里就能改它的参数。</div>';return}
+  const t=TYPES[c.type],rot=c.rot||0;let h=`<b style="font-size:16px">${t.name}</b><p class="tip-small">${t.desc}</p>`;
+  if(c.type==='battery'){
+    const v=Number(c.props.voltage)||0,mn=Number(c.props.minV)||0,mx=Number(c.props.maxV)||12,st=Number(c.props.stepV)||0.1;
+    h+=`<div class="field"><label id="pvLabel">输出电压 ${fmtV(v)} V</label><input type="range" id="pvRange" min="${mn}" max="${mx}" step="${st}" value="${v}"></div>
+      <div class="kv"><span>当前电压</span><b id="pvNow">${fmtV(v)} V</b></div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        ${[1.5,3,4.5,6,9].map(x=>`<button class="btn ${Math.abs(v-x)<0.05?'on':''}" data-v="${x}">${x} V</button>`).join('')}
+      </div>
+      <p class="tip-small">实验室的学生电源可以在一定范围内连续调节。拖滑条细调，点按钮快速回到常用电压；调到 0 V 相当于没有电源。</p>`;
+  }else if(c.type==='switch'){
+    h+=`<div class="field"><label>开关状态</label><button class="btn ${c.props.closed?'on':''}" id="ps" style="width:100%">${c.props.closed?'● 闭合（电路通）':'○ 断开（电路断）'}</button></div>`;
+  }else if(c.type==='lamp'){
+    h+=`<div class="field"><label>灯泡规格</label><select id="pv">${[[2.5,0.75,8.33],[3.8,1.14,12.67]].map(v=>`<option value="${v[2]}" ${Math.abs(Number(c.props.res)-v[2])<0.1?'selected':''}>${v[0]} V / ${(v[1]/v[0]).toFixed(1)} A</option>`).join('')}</select></div>
+      <div class="kv"><span>电阻</span><b>${Number(c.props.res).toFixed(2)} Ω</b></div><div class="kv"><span>额定功率</span><b>${Number(c.props.ratedP).toFixed(2)} W</b></div>
+      <div class="kv"><span>实际功率</span><b>${(Math.abs(solution.currents[c.id]||0)**2*Number(c.props.res)).toFixed(2)} W</b></div>`;
+  }else if(c.type==='resistor'){
+    const m=RESISTIVITY[c.props.material]||RESISTIVITY.nichrome;
+    h+=`<div class="kv"><span>当前阻值</span><b>${wireResistance(c).toFixed(2)} Ω</b></div>
+      <div class="field"><label>材料（电阻率 ${m.rho} Ω·mm²/m）</label><select id="pm">
+        ${Object.entries(RESISTIVITY).map(([k,v])=>`<option value="${k}" ${c.props.material===k?'selected':''}>${v.name}</option>`).join('')}
+      </select></div>
+      <div class="field"><label>长度 ${Number(c.props.length)||100} cm</label><input type="range" id="pl" min="20" max="200" step="10" value="${c.props.length||100}"></div>
+      <div class="field"><label>横截面积 ${Number(c.props.area)||0.11} mm²</label><input type="range" id="pa" min="5" max="50" step="1" value="${Math.round((Number(c.props.area)||0.11)*100)}"></div>
+      <p class="tip-small">电阻 R = ρ × L / S。换材料、加长、变粗都会改变阻值：长度变长电阻变大，横截面积变大电阻变小。</p>`;
+  }else if(c.type==='rheostat'){
+    const maxR=Number(c.props.maxR)||20,pos=clamp(Number(c.props.pos)||0,0,1);
+    h+=`<div class="kv"><span>最大阻值</span><b>${maxR} Ω</b></div>
+      <div class="field"><label>滑片位置 ${Math.round(pos*100)}%（按 A+C 接法接入 ${(maxR*pos).toFixed(1)} Ω）</label><input type="range" id="ppos" min="0" max="100" step="1" value="${Math.round(pos*100)}"></div>
+      <p class="tip-small">下面 A、B 接电阻丝两端，上面 C、D 都连滑片。接「一上一下」才能调节：A+C 或 A+D 左移电阻变小；B+C 或 B+D 左移电阻变大。接 A+B 是定值最大阻值，接 C+D 近似一根导线。</p>`;
+  }else if(c.type==='ammeter'||c.type==='voltmeter'){
+    const isA=c.type==='ammeter',pairs=isA?[[1,'− 和 0.6 A'],[2,'− 和 3 A']]:[[1,'− 和 3 V'],[2,'− 和 15 V']];
+    const raw=meterRaw(c),rv=meterValue(c),rng=meterRange(c),z=Number(c.props.zero)||0;
+    h+=`<div class="field"><label>接哪两个接线柱</label><select id="pterm">
+      ${pairs.map(([v,nm])=>`<option value="${v}" ${c.props.terminal===v?'selected':''}>${nm}</option>`).join('')}
+      </select></div>
+      <div class="field"><label>机械调零 ${z>=0?'+':''}${z.toFixed(3)}（满量程的 ${(z*100).toFixed(1)}%）</label><input type="range" id="pzero" min="-5" max="5" step="0.5" value="${z*100}"></div>
+      <div style="display:flex;gap:6px"><button class="btn" id="pzeroReset">指针归零</button></div>
+      <div class="kv"><span>表盘读数</span><b>${rv.toFixed(isA?3:2)} ${isA?'A':'V'}</b></div>
+      <div class="kv"><span>量程</span><b>0 ~ ${rng} ${isA?'A':'V'}</b></div>
+      <p class="tip-small">用前先看指针是否指零，不指零就调「机械调零」。接线时电流要从正接线柱流进去；超量程要换大档。</p>`;
+    if(raw<-(isA?0.003:0.05))h+=`<p style="color:#c62828">现在接反了：指针往左偏，把两根线对调。</p>`;
+    if(Math.abs(raw)>rng+1e-9)h+=`<p style="color:#c62828">现在超过量程了，换大档或先断开开关。</p>`;
+  }else if(c.type==='led'){
+    const vf=Number(c.props.vf)||2,iF=Math.max(0.001,Number(c.props.iF)||0.02),cur=solution.currents[c.id]||0;
+    const p=Math.max(0,cur)*vf,lamp=state.comps.find(x=>x.type==='lamp');
+    const lp=lamp?Math.abs(solution.currents[lamp.id]||0)**2*Number(lamp.props.res):null;
+    h+=`<div class="kv"><span>正向压降</span><b>${vf.toFixed(1)} V</b></div>
+      <div class="kv"><span>正常工作电流</span><b>${(iF*1000).toFixed(0)} mA</b></div>
+      <div class="kv"><span>当前电流</span><b>${(cur*1000).toFixed(1)} mA</b></div>
+      <div class="kv"><span>实际功率</span><b>${p.toFixed(3)} W</b></div>
+      ${lp!==null?`<div class="kv"><span>同电路灯泡功率</span><b>${lp.toFixed(3)} W</b></div><p class="tip-small">同样通电，LED 的功率通常比小灯泡小得多，这就是它省电的原因。</p>`:''}
+      <div class="field"><label>正向压降 ${vf.toFixed(1)} V</label><input type="range" id="pvf" min="10" max="40" step="1" value="${Math.round(vf*10)}"></div>
+      <p class="tip-small">长脚 A 在左侧，接靠近电源正极的一侧才会亮；反过来接不亮也不导电。</p>`;
+  }
+  h+=`<div style="margin-top:14px;border-top:1px solid var(--line);padding-top:10px">
+    <div class="tip-small" style="margin-bottom:6px">旋转方向（当前 ${rot||0}°）：接线柱跟着转，已接的导线自动跟随</div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap">
+      <button class="btn" id="rotCCW" title="Shift+R">↺ 左转90°</button>
+      <button class="btn" id="rotCW" title="R">↻ 右转90°</button>
+      <button class="btn" id="rot180">翻转180°</button>
+      <button class="btn" id="rot0">归正</button>
+    </div>
+    <div style="display:flex;gap:6px;margin-top:10px"><button class="btn danger" id="delBtn">删除元件</button></div>
+    <p class="tip-small">提示：选中元件后也可以按 R 顺时针转、Shift+R 逆时针转；画布右上角有个旋转把手。选中灯泡按 Delete 相当于把它从电路中取下。</p>
+  </div>`;
+  box.innerHTML=h;
+  if($('#pv')&&c.type==='lamp')$('#pv').onchange=e=>{
+    const v=Number(e.target.value);c.props.res=v;c.props.ratedP=Math.abs(v-8.33)<0.1?0.75:1.14;recalc();
+  };
+  if(c.type==='battery'){
+    // 拖滑条时只重算画布、不重建属性面板，否则滑条会被自己重绘打断，拖不动
+    const applyV=v=>{
+      c.props.voltage=clamp(v,Number(c.props.minV)||0,Number(c.props.maxV)||12);
+      analyze();render();checkQuests();
+      const lab=$('#pvLabel'),now=$('#pvNow');
+      if(lab)lab.textContent='输出电压 '+fmtV(c.props.voltage)+' V';
+      if(now)now.textContent=fmtV(c.props.voltage)+' V';
+      document.querySelectorAll('#inspector [data-v]').forEach(b=>b.classList.toggle('on',Math.abs(c.props.voltage-Number(b.dataset.v))<0.05));
+    };
+    if($('#pvRange')){
+      $('#pvRange').oninput=e=>applyV(Number(e.target.value));
+      $('#pvRange').onchange=()=>updateInspector();
+    }
+    document.querySelectorAll('#inspector [data-v]').forEach(b=>b.onclick=()=>{applyV(Number(b.dataset.v));updateInspector()});
+  }
+  if($('#pterm'))$('#pterm').onchange=e=>{
+    const next=Number(e.target.value),old=c.props.terminal===2?2:0,np=next===2?2:0;
+    if(next!==c.props.terminal){
+      // 仿真里顺手把线挪过去，免得换档后读数归零莫名其妙；提示里说清真实实验要换柱
+      state.wires.forEach(w=>{
+        if(w.from.cid===c.id&&w.from.pi===old)w.from.pi=np;
+        if(w.to.cid===c.id&&w.to.pi===old)w.to.pi=np;
+      });
+      const label=v=>c.type==='ammeter'?(v===0?'0.6 A':'3 A'):(v===0?'3 V':'15 V');
+      showToast('已把导线从 '+label(old)+' 柱换到 '+label(np)+' 柱。真实实验里也要换接线柱。');
+    }
+    c.props.terminal=next;c.props.range=meterRange(c);recalc();
+  };
+  if($('#pzero'))$('#pzero').oninput=e=>{c.props.zero=Number(e.target.value)/100;recalc()};
+  if($('#pzeroReset'))$('#pzeroReset').onclick=()=>{c.props.zero=0;recalc()};
+  if($('#pvf'))$('#pvf').oninput=e=>{c.props.vf=Number(e.target.value)/10;recalc()};
+  if($('#pm'))$('#pm').onchange=e=>{c.props.material=e.target.value;c.props.wireMode=true;c.props.res=wireResistance(c);recalc()};
+  if($('#pl'))$('#pl').oninput=e=>{c.props.length=Number(e.target.value);c.props.wireMode=true;c.props.res=wireResistance(c);recalc()};
+  if($('#pa'))$('#pa').oninput=e=>{c.props.area=Number(e.target.value)/100;c.props.wireMode=true;c.props.res=wireResistance(c);recalc()};
+  if($('#ppos'))$('#ppos').oninput=e=>{c.props.pos=Number(e.target.value)/100;recalc()};
+  if($('#ps'))$('#ps').onclick=()=>{c.props.closed=!c.props.closed;recalc()};
+  $('#delBtn').onclick=delSel;
+  if($('#rotCW'))$('#rotCW').onclick=()=>rotateComp(c,90);
+  if($('#rotCCW'))$('#rotCCW').onclick=()=>rotateComp(c,-90);
+  if($('#rot180'))$('#rot180').onclick=()=>rotateComp(c,180);
+  if($('#rot0'))$('#rot0').onclick=()=>rotateComp(c,-rot);
+}
+// 数据记录常驻面板：跟「元件设置」分开，不选中元件也能记录和出报告
+function renderDataPanel(){
+  const host=$('#dataPanel');if(!host)return;
+  host.innerHTML=`<div class="tip-small" style="margin-bottom:6px">记录、清空、生成报告都在画布上方的工具栏里，不用选中元件就能用。读数优先取电流表和电压表，没有表时用第一个用电器自身的。</div>
+    ${recordsHTML()}
+    <div id="reportHost"></div>`;
+}
+// 工具栏按钮固定不重建，事件只绑定一次
+function bindRecordButtons(){
+  $('#recBtn').onclick=()=>recordReading();
+  $('#recClear').onclick=()=>{state.records=[];state.conclusion='';recalc()};
+  $('#reportBtn').onclick=()=>{
+    const box=$('#reportHost');if(!box)return;
+    box.innerHTML='';
+    const kind=recordKind(state.records||[]);
+    const hint=document.createElement('div');hint.className='tip-small';hint.style.cssText='margin:8px 0 4px';
+    hint.innerHTML='<b>先写你的结论</b>（'+EXP_KINDS[kind].name+'）：'+conclusionPrompt(kind,state.records||[]);
+    const ct=document.createElement('textarea');
+    ct.id='conclusionText';ct.value=state.conclusion||'';
+    ct.placeholder='例如：三组电阻分别是 9.8 Ω、10.1 Ω、10.0 Ω，很接近，平均约 10.0 Ω。多组取平均可以减小读数误差。';
+    ct.style.cssText='width:100%;box-sizing:border-box;min-height:88px;padding:8px;font:13px/1.6 inherit;color:#17233d;background:#fff;border:1px solid var(--line);border-radius:6px;resize:vertical';
+    const ta=document.createElement('textarea');
+    ta.id='reportText';ta.readOnly=true;ta.value=buildReport();
+    ta.style.cssText='width:100%;box-sizing:border-box;margin-top:8px;padding:8px;font:12px/1.6 monospace;color:#17233d;background:#fff;border:1px solid var(--line);border-radius:6px';
+    // 按折行后的行数撑开：右侧面板窄，中文会折行，只数 \n 会漏算
+    const fit=()=>{const lines=ta.value.split('\n').reduce((n,s)=>n+Math.max(1,Math.ceil(s.length/24)),0);ta.style.height=Math.min(760,Math.max(260,lines*19+24))+'px'};
+    fit();
+    // 学生写结论时只更新报告文本和闯关状态，不重绘整个面板（否则输入框会失焦）
+    ct.oninput=()=>{
+      state.conclusion=ct.value;
+      ta.value=buildReport();fit();
+      checkQuests();
+    };
+    const bar=document.createElement('div');bar.style.cssText='display:flex;gap:6px;flex-wrap:wrap;margin-top:6px';
+    const cb=document.createElement('button');cb.className='btn';cb.id='reportCopy';cb.textContent='复制报告';
+    cb.onclick=async()=>{
+      let done=false;
+      try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(ta.value);done=true}}catch(e){}
+      if(!done){ta.focus();ta.select();done=document.execCommand('copy')}
+      showToast(done?'实验报告已复制到剪贴板。':'复制失败，请手动选中文本复制。');
+    };
+    const db=document.createElement('button');db.className='btn';db.id='reportDl';db.textContent='下载 .txt';
+    db.onclick=()=>{
+      const blob=new Blob([ta.value],{type:'text/plain;charset=utf-8'}),url=URL.createObjectURL(blob);
+      const a=document.createElement('a');a.href=url;a.download='电路实验报告.txt';document.body.appendChild(a);a.click();a.remove();
+      setTimeout(()=>URL.revokeObjectURL(url),2000);
+      showToast('实验报告已下载为文本文件。');
+    };
+    bar.append(cb,db);box.append(hint,ct,ta,bar);
+  };
+}
+
+/* ===================== 分析与状态 ===================== */
+function classify(){
+  const loads=state.comps.filter(c=>LOAD_TYPES.includes(c.type));
+  if(loads.length<2)return loads.length?'单个用电器':'无负载';
+  const base=solve();
+  // LED 正常工作只有几毫安，不能用灯泡的 10 mA 门槛判它「没在工作」
+  const working=(c,I)=>Math.abs(I||0)>(c.type==='led'?0.0005:0.01);
+  const active=loads.filter(c=>working(c,base.currents[c.id]));
+  if(active.length<2)return '未形成通路';
+  const otherOn=(u,s)=>active.filter(c=>c.id!==u.id).some(c=>working(c,s.currents[c.id]));
+  let anyPara=false,anySeries=false;
+  active.forEach(u=>{const s=solve({[u.id]:{open:true}});if(otherOn(u,s))anyPara=true;else anySeries=true});
+  if(anyPara&&anySeries)return '混联（既有串联又有并联）';
+  return anyPara?'并联':'串联';
+}
+function analyze(){
+  solution=solve();
+  const bat=state.comps.find(c=>c.type==='battery');
+  const lamps=state.comps.filter(c=>c.type==='lamp');
+  const Vbat=bat?Number(bat.props.voltage):0;
+  const Req=solution.sourceI>1e-6?Vbat/solution.sourceI:Infinity;
+  const short=!!bat&&Vbat>0&&Req<1.2&&solution.sourceI>0.2;
+  const lit=lamps.filter(c=>Math.abs(solution.currents[c.id]||0)**2*Number(c.props.res)>0.03).length;
+  const ledLit=state.comps.filter(c=>c.type==='led'&&(solution.currents[c.id]||0)>0.0005).length;
+  const openSw=state.comps.some(c=>c.type==='switch'&&!c.props.closed);
+  const info={bat,lamps,lit,ledLit,short,Req,sourceI:solution.sourceI,Vbat,type:classify(),openSw};
+  let kind='',text='';
+  if(!bat){text='先在左边放一个电池，电路要有电源才有电流。'}
+  else if(!lamps.length&&!state.comps.some(c=>LOAD_TYPES.includes(c.type))){text='再放一个灯泡或电阻，让电流有东西经过。'}
+  else if(short){kind='bad';text='短路警报：电池两端几乎被导线直接连上了，电流过大，灯泡不亮。请删除那根「绕过」灯泡的导线。'}
+  else if(openSw&&solution.sourceI<0.005){kind='warn';text='电路是完整的，但开关断着。点开关，把它闭合。'}
+  else if(solution.sourceI<0.005){kind='warn';text=bat&&Vbat<0.01?'电源电压为 0 V，把电池电压调高，电路里才会有电流。':'没有电流——电路某处没连上，或者没有形成回到电池负极的闭合回路。检查每根导线的两端。'}
+  else {kind='ok';text=`通路已接通：电流 ${solution.sourceI.toFixed(2)} A，${lit} 只灯泡发光${ledLit?'、'+ledLit+' 只 LED 亮':''}。当前连接是「${info.type}」。`}
+  state.comps.filter(c=>c.type==='ammeter'||c.type==='voltmeter').forEach(m=>{
+    const raw=meterRaw(m),rng=meterRange(m),isA=m.type==='ammeter';
+    if(Math.abs(raw)>rng+1e-6){
+      kind=isA?'bad':'warn';
+      text+=isA?' 电流表超过量程，请换到 3 A 档或减小电压。':' 电压表超过量程，请换到 15 V 档。';
+    }
+    if(raw<-(isA?0.003:0.05)){
+      if(kind!=='bad')kind='warn';
+      text+=' '+(isA?'电流':'电压')+'表接反了：把两根线对调，否则指针会反偏。';
+    }
+  });
+  info.kind=kind;info.text=text;
+  lastStatus=info;
+  const badge=$('#badgeCircuit'),btype=$('#badgeType');
+  badge.className='badge'+(kind==='ok'?' ok':kind==='bad'?' bad':kind==='warn'?' warn':'');
+  badge.textContent=short?'短路':solution.sourceI<0.005?'未通路':'通路';
+  btype.textContent=info.type;btype.className='badge '+(info.type.includes('并联')?'ok':'gray');
+  const st=$('#status');st.className='status'+(kind?' '+kind:'');st.textContent=text;
+  $('#roI').textContent=solution.sourceI.toFixed(2)+' A';
+  $('#roU').textContent=Vbat?Vbat.toFixed(1)+' V':'0.0 V';
+  const an=$('#analysis');
+  an.innerHTML=bat?`<div class="kv"><span>估算总电阻</span><b>${isFinite(Req)?Req.toFixed(1)+' Ω':'断路'}</b></div>
+    <div class="kv"><span>连接方式</span><b>${info.type}</b></div>
+    <div class="kv"><span>发光灯泡</span><b>${lit} / ${lamps.length}</b></div>
+    <p style="margin-top:9px">判断方法：选中一只灯泡按 Delete（相当于取下它），另一只还亮就是并联，一起灭就是串联。</p>`:'搭好电路后，这里会告诉你电流怎么走、属于哪种连接。';
+  return info;
+}
+function recalc(){analyze();render();updateInspector();renderDataPanel();checkQuests()}
+
+/* ===================== 预设电路 ===================== */
+function loadPreset(name){
+  state.comps=[];state.wires=[];state.sel=null;state.selWire=null;state.wireStart=null;state.records=[];state.conclusion='';
+  const add=(type,x,y,props={})=>{
+    const c={id:'c'+(state.seq++),type,x,y,rot:0,props:{...JSON.parse(JSON.stringify(TYPES[type].def)),...props}};
+    state.comps.push(c);
+    return c;
+  };
+  const wire=(a,pa,b,pb,via=null)=>state.wires.push({id:'w'+(state.seq++),from:{cid:a.id,pi:pa},to:{cid:b.id,pi:pb},via});
+  let bat,sw,l1,l2,am,vm,rh,r;
+  // 电池正极在右(pin0)、负极在左(pin1)。预设全部画成教材式方正回路：
+  // 主电路在上边一条水平线，并联支路在中间上下分开、右端竖直汇合，
+  // 回程沿底部外框绕回左侧负极。所有拐点用绝对坐标，保证横平竖直。
+  if(name==='series'||name==='broken'){
+    bat=add('battery',150,160,{voltage:3});sw=add('switch',330,160,{closed:name!=='broken'});
+    l1=add('lamp',550,160);l2=add('lamp',770,160);
+    wire(bat,0,sw,0);wire(sw,1,l1,0);wire(l1,1,l2,0);
+    wire(l2,1,bat,1,[{x:880,y:160},{x:880,y:460},{x:102,y:460}]);
+  }else if(name==='parallel'){
+    bat=add('battery',140,300,{voltage:3});sw=add('switch',340,300);
+    l1=add('lamp',700,170);l2=add('lamp',700,430);
+    wire(bat,0,sw,0);
+    wire(sw,1,l1,0,[{x:470,y:300},{x:470,y:170}]);
+    wire(sw,1,l2,0,[{x:470,y:300},{x:470,y:430}]);
+    wire(l1,1,l2,1);                                        // 右端竖直汇合母线
+    wire(l2,1,bat,1,[{x:840,y:430},{x:840,y:540},{x:92,y:540}]);
+  }else if(name==='short'){
+    bat=add('battery',200,300,{voltage:3});sw=add('switch',420,300);l1=add('lamp',700,300);
+    wire(bat,0,sw,0);wire(sw,1,l1,0);
+    wire(l1,1,bat,1,[{x:840,y:300},{x:840,y:540},{x:152,y:540}]); // 正常回程走底部
+    wire(bat,0,l1,1,[{x:248,y:100},{x:742,y:100}]);               // 短路导线走顶部，绕过灯泡
+    state.shortLoaded=true;
+  }else if(name==='measureI'){
+    bat=add('battery',140,300,{voltage:3});sw=add('switch',300,300);am=add('ammeter',450,300);
+    l1=add('lamp',700,170);l2=add('lamp',700,430);
+    wire(bat,0,sw,0);wire(sw,1,am,0);
+    wire(am,1,l1,0,[{x:540,y:300},{x:540,y:170}]);
+    wire(am,1,l2,0,[{x:540,y:300},{x:540,y:430}]);
+    wire(l1,1,l2,1);
+    wire(l2,1,bat,1,[{x:840,y:430},{x:840,y:540},{x:92,y:540}]);
+  }else if(name==='measureU'){
+    bat=add('battery',140,300,{voltage:3});sw=add('switch',300,300);
+    l1=add('lamp',660,180);l2=add('lamp',660,430);vm=add('voltmeter',660,80);
+    wire(bat,0,sw,0);
+    wire(sw,1,l1,0,[{x:470,y:300},{x:470,y:180}]);
+    wire(sw,1,l2,0,[{x:470,y:300},{x:470,y:430}]);
+    wire(l1,1,l2,1);
+    wire(l2,1,bat,1,[{x:820,y:430},{x:820,y:540},{x:92,y:540}]);
+    wire(vm,0,l1,0);wire(vm,1,l1,1); // 电压表在灯泡正上方，两根竖线并在灯两端
+  }else if(name==='measureR'){
+    // 伏安法测电阻：电池 6V → 开关 → 电流表 → 滑变(A、C 一上一下) → 待测电阻，
+    // 电压表并在电阻两端。调滑片可改变电阻两端电压，记录三组 U/I。
+    bat=add('battery',130,300,{voltage:6});sw=add('switch',270,300);
+    am=add('ammeter',400,300,{range:0.6});
+    rh=add('rheostat',570,300,{maxR:20,pos:0.5});
+    r=add('resistor',760,300,{res:10});
+    vm=add('voltmeter',760,150,{range:3});
+    wire(bat,0,sw,0);wire(sw,1,am,0);
+    wire(am,1,rh,2,[{x:490,y:300},{x:490,y:282}]); // 接 C（上，连滑片）
+    wire(rh,0,r,0,[{x:660,y:318},{x:660,y:300}]);  // 接 A（下，电阻丝左端）
+    wire(r,1,bat,1,[{x:860,y:300},{x:860,y:500},{x:82,y:500}]);
+    wire(vm,0,r,0);wire(vm,1,r,1);
+  }else if(name==='measureP'){
+    // 测小灯泡电功率：6V 电源 → 开关 → 电流表 → 滑变(A、C) → 灯泡，
+    // 电压表并在灯泡两端；调滑片使电压表示数达到灯泡额定电压 2.5V。
+    bat=add('battery',130,300,{voltage:6});sw=add('switch',270,300);
+    am=add('ammeter',400,300,{range:0.6});
+    rh=add('rheostat',570,300,{maxR:20,pos:0.5});
+    l1=add('lamp',760,300,{ratedV:2.5,ratedP:0.75,res:8.33});
+    vm=add('voltmeter',760,150,{range:3});
+    wire(bat,0,sw,0);wire(sw,1,am,0);
+    wire(am,1,rh,2,[{x:490,y:300},{x:490,y:282}]);
+    wire(rh,0,l1,0,[{x:660,y:318},{x:660,y:300}]);
+    wire(l1,1,bat,1,[{x:860,y:300},{x:860,y:500},{x:82,y:500}]);
+    wire(vm,0,l1,0);wire(vm,1,l1,1);
+  }else if(name==='compareP'){
+    // 功率比较：灯泡与「电阻+LED」并联在同一电压下。
+    // 灯支路约 0.36 A、1 W；LED 支路约 10 mA、0.02 W，差别一眼看得出。
+    bat=add('battery',140,300,{voltage:3});sw=add('switch',330,300);
+    l1=add('lamp',700,170,{ratedV:2.5,ratedP:0.75,res:8.33});
+    r=add('resistor',560,430,{res:100});
+    const ld=add('led',700,430);
+    wire(bat,0,sw,0);
+    wire(sw,1,l1,0,[{x:470,y:300},{x:470,y:170}]);
+    wire(sw,1,r,0,[{x:470,y:300},{x:470,y:430}]);
+    wire(r,1,ld,0);                                          // 限流电阻接 LED 阴极
+    wire(l1,1,ld,1,[{x:820,y:170},{x:820,y:430}]);            // 右侧汇合母线
+    wire(ld,1,bat,1,[{x:820,y:430},{x:820,y:540},{x:92,y:540}]);
+  }
+  state.comps.forEach(c=>state.comps);
+  recalc();
+  switch(name){
+    case 'series':showToast('串联电路已载入：电流只有一条路。点开关试试。');break;
+    case 'parallel':showToast('并联电路已载入：电流在开关后分成两路。');break;
+    case 'short':showToast('这是一条有短路隐患的电路，请找出并拆除多余导线。');break;
+    case 'broken':showToast('开关断开，电路不通。闭合开关看看。');break;
+    case 'measureI':showToast('电流表已串在干路上，读数等于两条支路电流之和。');break;
+    case 'measureU':showToast('电压表已并联在第一只灯泡两端。');break;
+    case 'measureR':showToast('伏安法测电阻：选中滑变调滑片，用上方「记录这组读数」记三组 U/I。');break;
+    case 'measureP':showToast('测小灯泡电功率：调滑片让电压表示数接近 2.5 V，再记录一组读数。');break;
+    case 'compareP':showToast('功率比较：灯泡和 LED 并联，点 LED 看它和小灯泡的功率差多少。');break;
+  }
+  switchView('lab');
+}
+let toastT=null;
+function showToast(msg){
+  const s=$('#status');s.textContent=msg;s.className='status warn';
+  clearTimeout(toastT);toastT=setTimeout(()=>{analyze();$('#status').textContent=lastStatus.text;$('#status').className='status'+(lastStatus.kind?' '+lastStatus.kind:'')},2600);
+}
+
+/* ===================== 任务开始前的猜想 ===================== */
+// 学生先选再动手。选项不判对错惩罚——猜错是探究的一部分，报告里会拿猜想和实测对照。
+const GUESSES={
+ q1:{q:'电路要接通，灯泡才会亮。你觉得下面哪种接法能让灯亮？',options:['只要导线碰到灯泡就行','电池、开关、灯泡首尾连成一圈','导线接在电池任意一端就行'],answer:1},
+ q2:{q:'两只灯泡串成一条路，取下其中一只，另一只会怎样？',options:['还亮，因为各走各的','也灭，因为只剩一条路','更亮，因为电流集中了'],answer:1},
+ q3:{q:'两只灯泡各走一条路，取下其中一只，另一只会怎样？',options:['还亮，因为另一条路是通的','也灭，因为共用电池','变暗，因为分走了一半电流'],answer:0},
+ q4:{q:'电流表要量干路电流，应该怎么接？',options:['跨接在灯泡两端','串在电流经过的地方','随便接哪里都行'],answer:1},
+ q5:{q:'电压表要量灯泡两端的电压，应该怎么接？',options:['跨接在灯泡两端','串在灯泡前面','接在电池正极就行'],answer:0},
+ q6:{q:'如果用导线直接把电池两端连起来，会发生什么？',options:['灯泡更亮','电流过大、灯泡不亮（短路）','和没接导线一样'],answer:1},
+ q7:{q:'调滑片改变灯泡/电阻两端电压，测出来的电阻 R=U/I 会怎么变？',options:['跟着电压一起变大','三次基本一样，因为还是同一个电阻','电压越大 R 越小'],answer:1},
+ q8:{q:'灯泡两端电压从低于 2.5 V 升到 2.5 V，实际功率 P=UI 会怎样？',options:['变大，灯泡更亮','变小，灯泡更暗','和电压没关系'],answer:0},
+ q9:{q:'导线越长、横截面积越小，电阻会怎样？',options:['越长越大、越细越大','越长越小、越细越大','长短粗细都不影响电阻'],answer:0},
+ q10:{q:'LED 和小灯泡都发光时，谁用的电流更小？',options:['小灯泡','LED','两个一样大'],answer:1}
+};
+/* ===================== 闯关任务 ===================== */
+const QUESTS=[
+ {id:'q1',title:'让灯泡亮起来',desc:'用电池、开关、灯泡和导线接成一个闭合回路，使灯泡发光。',preset:'series',test:a=>a.lit>=1&&!a.short},
+ {id:'q2',title:'搭一个串联电路',desc:'两只灯泡串成一条路：闭合时都亮，断开开关时都灭。',preset:'series',test:a=>a.lamps.length>=2&&a.type==='串联'&&a.lit===2&&!a.short&&!a.openSw},
+ {id:'q3',title:'搭一个并联电路',desc:'两只灯泡各走一条路。用断开法验证：取下一只，另一只仍亮。',preset:'parallel',test:a=>a.lamps.length>=2&&a.type==='并联'&&a.lit===2&&!a.short},
+ {id:'q4',title:'用电流表测干路电流',desc:'把电流表串在干路上，读数应接近电源总电流。',preset:'measureI',test:a=>{const am=state.comps.find(c=>c.type==='ammeter');return !!am&&a.lit>=2&&Math.abs(Math.abs(solution.currents[am.id]||0)-a.sourceI)<0.05&&!a.short}},
+ {id:'q5',title:'用电压表测支路电压',desc:'把电压表并联在灯泡两端，读数应接近那只灯泡的电压。',preset:'measureU',test:a=>{const vm=state.comps.find(c=>c.type==='voltmeter');if(!vm||a.lit<1||a.short)return false;const u=Math.abs(solution.volt(nodePos(vm,0),nodePos(vm,1)));return u>0.5&&a.lamps.some(l=>Math.abs(Math.abs(solution.volt(nodePos(l,0),nodePos(l,1)))-u)<0.2)}},
+ {id:'q6',title:'找出并修复短路',desc:'载入短路示例，删掉绕过灯泡的那根导线，让灯泡正常发光。',preset:'short',test:a=>!!state.shortLoaded&&!a.short&&a.lit>=1},
+ {id:'q7',title:'用伏安法测电阻',desc:'用电流表、电压表和滑动变阻器测电阻：调滑片取三组 U/I，算出接近待测电阻的平均值，并在实验报告里写出你的结论。',preset:'measureR',test:a=>{
+   const rec=state.records||[];
+   if(rec.length<3||a.short||a.sourceI<=0.05)return false;
+   if(!(state.conclusion||'').trim())return false; // 必须写出自己的结论才算完成
+   if(!state.comps.some(c=>c.type==='ammeter')||!state.comps.some(c=>c.type==='voltmeter'))return false;
+   const rs=rec.map(x=>x.R),avg=rs.reduce((s,v)=>s+v,0)/rs.length;
+   const spread=(Math.max(...rs)-Math.min(...rs))/avg;
+   const target=state.comps.find(c=>c.type==='resistor');
+   return rec.every(x=>x.U>0.1&&x.I>0.01)&&spread<0.2&&(!target||Math.abs(avg-Number(target.props.res))/Number(target.props.res)<0.25);
+ }},
+ {id:'q8',title:'测小灯泡的电功率',desc:'调滑片让灯泡两端电压接近额定电压 2.5 V，记录一组读数，算出此时的功率 P=UI，并在实验报告里写出你的结论。',preset:'measureP',test:a=>{
+   const lamp=a.lamps[0],rec=state.records||[];
+   if(!lamp||!rec.length||a.short||a.sourceI<=0.05)return false;
+   if(!(state.conclusion||'').trim())return false;
+   if(!state.comps.some(c=>c.type==='ammeter')||!state.comps.some(c=>c.type==='voltmeter'))return false;
+   const rated=Number(lamp.props.ratedV)||2.5;
+   return rec.some(x=>Math.abs(x.U-rated)<0.3&&x.I>0.01&&Math.abs(x.P-x.U*x.I)<1e-6);
+ }},
+ {id:'q9',title:'探究影响导体电阻大小的因素',desc:'换材料、改长度、改横截面积，各记一组 U/I，看电阻怎么变，并在实验报告里写出你的结论。',preset:'measureR',test:a=>{
+   const rec=state.records||[],r=state.comps.find(c=>c.type==='resistor');
+   if(!r||!r.props.wireMode||rec.length<3||a.short||a.sourceI<=0.05)return false;
+   if(!(state.conclusion||'').trim())return false;
+   // 三组数据的电阻值应有明显差别，说明确实动了三因素
+   const rs=rec.map(x=>x.R);
+   return Math.max(...rs)-Math.min(...rs)>0.5;
+ }},
+ {id:'q10',title:'比较 LED 与小灯泡的功率',desc:'让 LED 和小灯泡同时发光，点 LED 看功率：小电流就能亮的才是 LED。',preset:'compareP',test:a=>{
+   const led=state.comps.find(c=>c.type==='led'),lamp=a.lamps[0];
+   if(!led||!lamp||a.short||a.sourceI<=0.05)return false;
+   const iL=solution.currents[led.id]||0,iP=Math.abs(solution.currents[lamp.id]||0);
+   const pLed=Math.max(0,iL)*(Number(led.props.vf)||2),pLamp=iP*iP*Number(lamp.props.res);
+   return iL>0.001&&pLamp>0.01&&pLed<pLamp;
+ }}
+];
+function renderQuests(){
+  $('#quests').innerHTML=QUESTS.map((q,i)=>{
+    const g=GUESSES[q.id],picked=state.guesses?.[q.id];
+    const guessHTML=g?`<div class="guess-box" data-guess-for="${q.id}">
+      <div class="guess-q"><b>先猜一下：</b>${g.q}</div>
+      ${g.options.map((o,j)=>`<label class="guess-opt ${picked===j?'on':''}"><input type="radio" name="g-${q.id}" value="${j}" ${picked===j?'checked':''}>${o}</label>`).join('')}
+      <div class="guess-note">${picked==null?'选一个再载入电路；猜错没关系，实验后看对不对。':(picked===g.answer?'✓ 你猜的符合规律，等实验验证。':'你选了一个猜想，等实验用数据检验它。')}</div>
+    </div>`:'';
+    return `<div class="quest ${state.done?.[q.id]?'done':''}" id="q-${q.id}">
+    <div class="qnum">${i+1}</div><div style="flex:1"><h4>${q.title}</h4><p>${q.desc}</p>
+    ${guessHTML}
+    <div class="qtools"><button class="btn" data-load="${q.preset}" data-quest="${q.id}">载入起始电路</button></div></div>
+    <div class="state">${state.done?.[q.id]?'✓ 已完成':'未完成'}</div></div>`;
+  }).join('');
+  document.querySelectorAll('[name^="g-"]').forEach(r=>r.onchange=()=>{
+    state.guesses[r.name.slice(2)]=Number(r.value);
+    renderQuests();
+  });
+  document.querySelectorAll('[data-load]').forEach(b=>b.onclick=()=>{
+    const qid=b.dataset.quest;
+    if(GUESSES[qid]&&state.guesses?.[qid]==null){
+      const box=b.closest('.quest').querySelector('.guess-box');
+      if(box){box.classList.remove('shake');void box.offsetWidth;box.classList.add('shake')}
+      showToast('先选一个猜想，再载入电路。');
+      return;
+    }
+    const g=GUESSES[qid];
+    loadPreset(b.dataset.load);
+    if(g)setTimeout(()=>showToast('先猜了「'+g.options[state.guesses[qid]]+'」，现在用实验数据检验它。'),60);
+  });
+}
+function checkQuests(){
+  if(!lastStatus.kind)return;
+  state.done=state.done||{};
+  QUESTS.forEach(q=>{if(!state.done[q.id]&&q.test(lastStatus))state.done[q.id]=true});
+  renderQuests();
+}
+
+/* ===================== 讲解页小图 ===================== */
+function drawMinis(){
+  $('#miniSeries').innerHTML=`<rect x="24" y="70" width="60" height="40" rx="6" fill="#eef3fb" stroke="#17233d" stroke-width="2"/>
+    <line x1="84" y1="90" x2="120" y2="90" stroke="#2563eb" stroke-width="3"/>
+    <path d="M120 90 L120 40 L250 40" stroke="#2563eb" stroke-width="3" fill="none"/>
+    <circle cx="275" cy="40" r="24" fill="#fff8dc" stroke="#17233d" stroke-width="2"/><path d="M262 27 L288 53 M288 27 L262 53" stroke="#d97706" stroke-width="2"/>
+    <path d="M299 40 L340 40 L340 130 L120 130 L120 90" stroke="#2563eb" stroke-width="3" fill="none"/>
+    <circle cx="275" cy="130" r="24" fill="#fff8dc" stroke="#17233d" stroke-width="2"/><path d="M262 117 L288 143 M288 117 L262 143" stroke="#d97706" stroke-width="2"/>
+    <circle cx="120" cy="40" r="5" fill="#f59e0b"/><text x="120" y="28" font-size="14" fill="#b45309" text-anchor="middle">分岔? 没有</text>
+    <text x="200" y="170" font-size="14" fill="#15803d" text-anchor="middle">电流只有一条路</text>`;
+  $('#miniParallel').innerHTML=`<rect x="24" y="80" width="58" height="40" rx="6" fill="#eef3fb" stroke="#17233d" stroke-width="2"/>
+    <path d="M82 100 L120 100 L120 45 L230 45" stroke="#2563eb" stroke-width="3" fill="none"/>
+    <path d="M120 100 L120 155 L230 155" stroke="#2563eb" stroke-width="3" fill="none"/>
+    <circle cx="255" cy="45" r="22" fill="#fff8dc" stroke="#17233d" stroke-width="2"/><path d="M243 33 L267 57 M267 33 L243 57" stroke="#d97706" stroke-width="2"/>
+    <circle cx="255" cy="155" r="22" fill="#fff8dc" stroke="#17233d" stroke-width="2"/><path d="M243 143 L267 167 M267 143 L243 167" stroke="#d97706" stroke-width="2"/>
+    <path d="M277 45 L330 45 L330 100 L82 100" stroke="#2563eb" stroke-width="3" fill="none"/>
+    <path d="M277 155 L330 155 L330 100" stroke="#2563eb" stroke-width="3" fill="none"/>
+    <circle cx="120" cy="100" r="6" fill="#f59e0b"/><circle cx="330" cy="100" r="6" fill="#f59e0b"/>
+    <text x="120" y="24" font-size="13" fill="#b45309" text-anchor="middle">分开</text><text x="334" y="24" font-size="13" fill="#b45309" text-anchor="middle">汇合</text>
+    <text x="200" y="185" font-size="14" fill="#15803d" text-anchor="middle">两条支路互不影响</text>`;
+}
+
+/* ===================== 初始化 ===================== */
+function switchView(v){
+  document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.view===v));
+  document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='view-'+v));
+  if(v==='lab')setTimeout(()=>{render()},0);
+}
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>switchView(b.dataset.view));
+// 讲解页每条规律旁的「去验证」：切到实验台、载入对应电路、给出具体验证动作
+const VERIFY={
+ seriesI:{preset:'series',tip:'串联验证电流：电路里串一个电流表，分别在电池旁和两只灯之间各测一次，三次读数应该相同。'},
+ seriesU:{preset:'series',tip:'串联验证电压：把电压表分别跨接在两只灯两端，两次读数相加应等于电源电压（顶部读数）。'},
+ seriesBreak:{preset:'series',tip:'串联验证断开法：点亮两灯后，选中其中一只灯泡按 Delete 取下，另一只也应熄灭。'},
+ parallelI:{preset:'measureI',tip:'并联验证电流：电流表已在干路，读出 I；再把它移到两条支路各测一次，I₁+I₂ 应等于 I。'},
+ parallelU:{preset:'measureU',tip:'并联验证电压：电压表已跨在第一只灯两端；再把它移到第二只灯两端，两次读数应相同。'},
+ parallelBreak:{preset:'parallel',tip:'并联验证断开法：点亮两灯后，选中上面那只灯泡按 Delete 取下，下面那只应继续亮。'},
+ introSeries:{preset:'series',tip:'看这条电路：电流从电池正极出发，沿导线依次经过两只灯泡回到负极，中途没有分岔，所以是串联。选中一只灯按 Delete 取下，另一只也灭。'},
+ introParallel:{preset:'parallel',tip:'看这条电路：电流在开关后分成上下两路，各走一只灯泡再汇合，所以是并联。选中上面那只灯按 Delete，下面那只仍亮。'},
+ meterHook:{preset:'measureI',tip:'电流表已串在干路上（电流必须经过它），电压表要跨接在灯泡两端才对。选中电压表看它的接线，再想想怎么挪到灯泡两端。'},
+ howBreak:{preset:'series',tip:'断开法：现在两灯都亮。选中其中一只灯泡按 Delete 取下，看另一只是不是也灭；再载入并联电路试一次，对比结果。'},
+ howCurrent:{preset:'measureI',tip:'测电流：电流表已在干路，读出 I；再从元件库拖一个电流表分别串进两条支路读 I₁、I₂，比较 I 和 I₁+I₂。'},
+ howVoltage:{preset:'measureU',tip:'测电压：电压表已跨在第一只灯两端，读出 U₁；再把它挪到第二只灯两端读 U₂。串联时 U₁+U₂ 应等于电源电压。'},
+ howShort:{preset:'short',tip:'查短路：这条电路顶部那根导线绕过了灯泡。看状态栏的短路警报和异常大的电流，找到并删除那根导线。'}
+};
+document.querySelectorAll('[data-verify]').forEach(b=>b.onclick=()=>{
+  const v=VERIFY[b.dataset.verify];if(!v)return;
+  loadPreset(v.preset);
+  setTimeout(()=>showToast(v.tip),80);
+});
+const PALETTE_ICON={
+  lamp:'<circle r="15" fill="#fff8dc" stroke="#17233d" stroke-width="2"/><path d="M-9 -9 L9 9 M9 -9 L-9 9" stroke="#d97706" stroke-width="2"/>',
+  battery:'<rect x="-22" y="-14" width="44" height="28" rx="3" fill="#eef3fb" stroke="#17233d" stroke-width="2"/><path d="M7 -10 L7 10 M-7 -6 L-7 6" stroke="#17233d" stroke-width="3"/>',
+  switch:'<circle cx="-15" r="4" fill="#fff" stroke="#17233d" stroke-width="2"/><circle cx="15" r="4" fill="#fff" stroke="#17233d" stroke-width="2"/><path d="M-15 0 L13 -12" stroke="#17233d" stroke-width="2"/>',
+  ammeter:'<circle r="16" fill="#fff" stroke="#17233d" stroke-width="2"/><text y="6" font-size="16" text-anchor="middle" fill="#17233d">A</text>',
+  voltmeter:'<circle r="16" fill="#fff" stroke="#17233d" stroke-width="2"/><text y="6" font-size="16" text-anchor="middle" fill="#17233d">V</text>',
+  led:'<path d="M-12 -11 L-12 11 L6 0 Z" fill="#e8f7ef" stroke="#17233d" stroke-width="2"/><path d="M6 -11 L6 11 M12 -8 L19 -15 M12 0 L20 0 M12 8 L19 15" stroke="#17233d" stroke-width="2"/>',
+  rheostat:'<line x1="-20" y1="-10" x2="20" y2="-10" stroke="#2563eb" stroke-width="2"/><rect x="-20" y="4" width="40" height="8" rx="2" fill="#eef3fb" stroke="#17233d" stroke-width="2"/><path d="M0 -10 L0 4" stroke="#2563eb" stroke-width="2"/>',
+  wire:'<line x1="-22" y1="0" x2="22" y2="0" stroke="#2563eb" stroke-width="3"/><circle cx="-22" cy="0" r="4" fill="#fff" stroke="#2563eb" stroke-width="2"/><circle cx="22" cy="0" r="4" fill="#fff" stroke="#2563eb" stroke-width="2"/>'
+};
+const paletteItems=[...Object.keys(TYPES).map(k=>({type:k,name:TYPES[k].name})),{type:'wire',name:'导线'}];
+$('#palette').innerHTML=paletteItems.map(it=>`<div class="pcell" data-type="${it.type}" title="按住拖到画布"><svg width="46" height="30" viewBox="-50 -25 100 50"><g>${PALETTE_ICON[it.type]||'<rect x="-22" y="-9" width="44" height="18" rx="2" fill="#eef3fb" stroke="#17233d" stroke-width="2"/>'}</g></svg><span>${it.name}</span></div>`).join('');
+function placeItem(type,x,y){
+  if(type==='wire'){addLooseWire(x,y);showToast('已放入一根导线，拖两端小圆点去接接线柱。');return}
+  addComp(type,x,y);showToast('已放入'+TYPES[type].name+'，拖动可改变位置。');
+}
+// 从元件库拖出放置：指针事件，鼠标和触屏通用
+let pick=null;
+function moveGhost(e){
+  if(!pick)return;
+  pick.ghost.style.left=e.clientX+'px';
+  pick.ghost.style.top=e.clientY+'px';
+  const r=$('#board').getBoundingClientRect();
+  const inside=e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom;
+  $('#board').classList.toggle('drop-active',inside);
+}
+document.querySelectorAll('.pcell').forEach(b=>{
+  b.addEventListener('pointerdown',e=>{
+    e.preventDefault();
+    const type=b.dataset.type;
+    const g=document.createElement('div');
+    g.className='palette-ghost';
+    g.innerHTML=`<svg width="46" height="30" viewBox="-50 -25 100 50"><g>${PALETTE_ICON[type]||'<rect x="-22" y="-9" width="44" height="18" rx="2" fill="#eef3fb" stroke="#17233d" stroke-width="2"/>'}</g></svg>`;
+    document.body.appendChild(g);
+    pick={type,ghost:g,startX:e.clientX,startY:e.clientY,moved:false};
+    moveGhost(e);
+  });
+});
+document.addEventListener('pointermove',e=>{
+  if(!pick)return;
+  if(Math.hypot(e.clientX-pick.startX,e.clientY-pick.startY)>5)pick.moved=true;
+  moveGhost(e);
+});
+document.addEventListener('pointerup',e=>{
+  if(!pick)return;
+  const type=pick.type,moved=pick.moved;
+  pick.ghost.remove();
+  $('#board').classList.remove('drop-active');
+  pick=null;
+  const r=$('#board').getBoundingClientRect();
+  const inside=e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom;
+  if(inside){
+    const p=toBoard(e);
+    placeItem(type,clamp(p.x,70,BOARD.w-70),clamp(p.y,50,BOARD.h-50));
+  }else if(!moved){
+    showToast('按住元件拖到画布上放置。');
+  }
+});
+$('#btnFlow').onclick=()=>{
+  state.flow=!state.flow;
+  $('#btnFlow').classList.toggle('on',state.flow);
+  render();
+  showToast(state.flow?(solution.sourceI>0.01?'橙色小点沿导线流动，方向就是电流方向。':'先接通电路，才有电流可以看。'):'已关闭电流显示。');
+};
+$('#btnClear').onclick=()=>{state.comps=[];state.wires=[];state.sel=null;state.selWire=null;state.wireStart=null;state.records=[];state.conclusion='';state.shortLoaded=false;recalc()};
+document.querySelectorAll('[data-preset]').forEach(b=>b.onclick=()=>loadPreset(b.dataset.preset));
+bindRecordButtons();drawMinis();renderQuests();recalc();
+
+</script>
+</body>
+</html>

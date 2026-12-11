@@ -1,0 +1,127 @@
+  /* ===== 第八十五节：五套教材验收实验（1.4／3.1／6.1／6.2／6.3） =====
+   * 配置表只写：器材、控件、交给内核哪种规则、取哪一组读数、摆哪套装置。
+   * 公式在 mechanics-engine.js，画法在 mechanics-elements.js，做中学仍是 InquiryCore。 */
+  speed:{
+    name:'测量物体运动的速度',
+    gear:['长木板','小木块（垫斜面）','小车','金属片','刻度尺','停表'],
+    solveKind:'speedMeasure',
+    defaults:{segment:'full',metal:'bottom',error:'none',s1:120,t1:5,s2:60,t2:3},
+    controls:[
+      {key:'segment',label:'测哪一段',options:[['full','全程 s1、t1'],['upper','上半段 s2、t2'],['lower','下半段 s3、t3']]},
+      {key:'metal',label:'金属片放哪儿',options:[['bottom','斜面底端'],['middle','斜面中部']]},
+      {key:'error',label:'计时操作',options:[['none','按教材步骤，正常计时'],['lateStop','✗ 过了中点才按停'],
+        ['lateStart','✗ 先放小车后按表'],['earlyStart','✗ 还没放小车就按表']]},
+      {key:'s1',label:'全程路程 s1 / cm（示意）',min:40,max:200,step:10},
+      {key:'t1',label:'全程时间 t1 / s（示意）',min:1,max:12,step:0.5},
+      {key:'s2',label:'上半段 s2 / cm（示意）',min:10,max:190,step:10},
+      {key:'t2',label:'上半段 t2 / s（示意）',min:0.4,max:11,step:0.2}
+    ],
+    solve:p=>E.solve('speedMeasure',p),
+    sample:(p,r)=>({kind:'speedMeasure',segment:r.values.segment,segmentShort:r.values.segmentShort,
+      metal:r.values.metal,error:r.values.error,errorName:r.values.errorName,
+      s:r.values.s,t:r.values.t,v:r.values.v,v1:r.values.v1,v2:r.values.v2,v3:r.values.v3,
+      s3:r.values.s3,t3:r.values.t3,recordOk:r.values.recordOk,biasText:r.values.biasText}),
+    scene:p=>[{id:'sr',type:'speedRig',x:0,y:0}],
+    viewOf:(p,sol)=>({sr:{frame:sol.values}}),
+    readoutValues:(p,r)=>({'全程 v1 / m·s⁻¹':r.values.v1,'上半段 v2 / m·s⁻¹':r.values.v2,
+      '下半段 v3 / m·s⁻¹':r.values.v3,'这一段 s / cm':r.values.s,'这一段 t / s':r.values.t}),
+    status:r=>`${r.values.metalName}；${r.values.segmentName}：s=${r.values.s} cm，t=${r.values.t} s，`
+      +`v=${r.values.v} m/s。下半段 s3=s1−s2、t3=t1−t2，不能用全程速度顶替。${r.values.biasText}。${r.values.demo}`
+  },
+  temperatureMeasure:{
+    name:'用温度计测量水的温度',
+    gear:['实验室用温度计','烧杯','冷水','温水','热水'],
+    solveKind:'temperatureMeasure',
+    defaults:{water:'cold',estimate:10,place:'ok',view:'level',wait:'stable',leave:'in',unit:'with'},
+    controls:[
+      {key:'water',label:'测哪杯水（教材：冷水／温水／热水）',options:[['cold','冷水'],['warm','温水'],['hot','热水']]},
+      {key:'estimate',label:'先估测温度 / ℃（示意）',min:-10,max:110,step:1},
+      {key:'place',label:'玻璃泡怎么放',options:[['ok','全部浸入、不碰底不碰壁'],['bottom','✗ 碰到容器底部'],
+        ['side','✗ 碰到容器侧壁'],['partial','✗ 未全部浸入液体']]},
+      {key:'view',label:'读数视线',options:[['level','与液柱液面相平'],['above','✗ 俯视'],['below','✗ 仰视']]},
+      {key:'wait',label:'什么时候读',options:[['stable','等示数稳定'],['rush','✗ 刚放进就读']]},
+      {key:'leave',label:'读数时玻璃泡',options:[['in','继续留在液体中'],['out','✗ 取出来再读']]},
+      {key:'unit',label:'记录格式',options:[['with','数值＋单位 ℃'],['without','✗ 漏写单位']]}
+    ],
+    solve:p=>E.solve('temperatureMeasure',p),
+    sample:(p,r)=>({kind:'temperatureMeasure',water:r.values.water,waterName:r.values.waterName,
+      estimate:r.values.estimate,readout:r.values.readout,estimateGap:r.values.estimateGap,
+      place:r.values.place,view:r.values.view,wait:r.values.wait,leave:r.values.leave,
+      unit:r.values.unit,errorKind:r.values.errorKind,recordOk:r.values.recordOk}),
+    scene:p=>[{id:'tr',type:'temperatureRig',x:0,y:0}],
+    viewOf:(p,sol)=>({tr:{frame:sol.values}}),
+    readoutValues:(p,r)=>({'估测 / ℃':r.values.estimate,'测量 / ℃':r.values.readout,
+      '估测与示意真值之差 / ℃':r.values.estimateGap,'分度值 / ℃':r.values.division}),
+    status:r=>`${r.values.statusText}${r.values.demo}`
+  },
+  balanceMeasure:{
+    name:'用天平测量固体和液体的质量',
+    gear:['托盘天平','砝码','镊子','橡皮','铅笔','烧杯','水'],
+    solveKind:'balanceMeasure',
+    defaults:{object:'eraser',step:'place',weights:10,rider:2.4,error:'none'},
+    controls:[
+      {key:'step',label:'教材这一步做什么',options:[['place','一放 水平'],['zero','二拨 游码归零'],
+        ['adjust','三调 平衡螺母'],['weigh','四称 左物右码'],['read','五读 砝码＋游码'],['tidy','六整 归盒']]},
+      {key:'object',label:'测什么（教材：橡皮／铅笔／空烧杯／烧杯和水）',
+        options:[['eraser','橡皮（固体）'],['pencil','铅笔（固体）'],['beaker','空烧杯 m1'],
+          ['beakerWater','烧杯和水 m2']]},
+      {key:'weights',label:'砝码总质量 / g（示意）',min:0,max:100,step:0.1},
+      {key:'rider',label:'游码左端对应质量 / g（示意）',min:0,max:5,step:0.1},
+      {key:'error',label:'操作是否规范',options:[['none','按教材规范'],['hand','✗ 用手拿砝码'],
+        ['nutAfter','✗ 称量中调平衡螺母'],['wet','✗ 潮湿物体直接放盘'],
+        ['overRange','✗ 超过称量 100 g'],['rightObject','✗ 右物左码']]}
+    ],
+    solve:p=>E.solve('balanceMeasure',p),
+    sample:(p,r)=>({kind:'balanceMeasure',object:r.values.object,objectName:r.values.objectName,
+      objectKind:r.values.objectKind,step:r.values.step,stepName:r.values.stepName,
+      weights:r.values.weights,rider:r.values.rider,measured:r.values.measured,
+      balanced:r.values.balanced,error:r.values.error,errorName:r.values.errorName,
+      badOp:r.values.badOp,recordOk:r.values.recordOk,liquidMass:r.values.liquidMass}),
+    scene:p=>[{id:'br',type:'balanceMeasureRig',x:0,y:0}],
+    viewOf:(p,sol)=>({br:{frame:sol.values}}),
+    readoutValues:(p,r)=>({'砝码 / g':r.values.weights,'游码 / g':r.values.rider,
+      '读数 / g':r.values.measured,'液体 m2−m1 / g':r.values.liquidMass}),
+    status:r=>`${r.values.statusText}${r.values.demo}`
+  },
+  massVolume:{
+    name:'探究同种物质的质量与体积的关系',
+    gear:['大小不同的规则铝块／铁块／木块','托盘天平','刻度尺'],
+    solveKind:'massVolume',
+    defaults:{material:'aluminum',piece:3},
+    controls:[
+      {key:'material',label:'换哪种物质',options:[['aluminum','铝块'],['iron','铁块'],['wood','干松木块']]},
+      {key:'piece',label:'第几块（教材：大小不同、外形规则）',min:0,max:5,step:1}
+    ],
+    solve:p=>E.solve('massVolume',p),
+    sample:(p,r)=>({kind:'massVolume',material:r.values.material,materialName:r.values.materialName,
+      piece:r.values.piece,v:r.values.v,m:r.values.m,ratio:r.values.ratio,rho:r.values.rho}),
+    scene:p=>[{id:'mr',type:'massVolumeRig',x:0,y:0}],
+    viewOf:(p,sol)=>({mr:{frame:sol.values}}),
+    readoutValues:(p,r)=>({'体积 V / cm³':r.values.v,'质量 m / g':r.values.m,
+      'm/V / g·cm⁻³':r.values.ratio==null?'—':r.values.ratio}),
+    status:r=>`${r.values.statusText}${r.values.demo}`
+  },
+  density:{
+    name:'测量液体和固体的密度',
+    gear:['托盘天平','量筒','烧杯','盐水','不吸水的小石块','水','细线'],
+    solveKind:'densityMeasure',
+    defaults:{sample:'brine',step:'m1',eye:'level',order:'correct'},
+    controls:[
+      {key:'sample',label:'测哪个样品（教材：盐水／小石块）',options:[['brine','盐水（液体）'],['stone','不吸水的小石块（固体）']]},
+      {key:'step',label:'教材这一步做什么',options:[['m1','① 称 m1'],['pour','② 倒出读 V'],['m2','③ 称 m2'],
+        ['m','① 称石块 m'],['V1','② 读 V1'],['V2','③ 浸没读 V2'],['calc','④ 算 ρ']]},
+      {key:'eye',label:'量筒读数视线',options:[['level','与凹液面最低处相平'],['above','✗ 俯视'],['below','✗ 仰视']]},
+      {key:'order',label:'测量顺序',options:[['correct','按教材顺序'],['emptyCupFirst','✗ 先测空杯再全倒入量筒'],
+        ['wetStoneFirst','✗ 先测体积再测质量']]}
+    ],
+    solve:p=>E.solve('densityMeasure',p),
+    sample:(p,r)=>({kind:'densityMeasure',sample:r.values.sample,sampleName:r.values.sampleName,
+      step:r.values.step,stepName:r.values.stepName,eye:r.values.eye,order:r.values.order,
+      m:r.values.m,V:r.values.V,rho:r.values.rho,base:r.values.base,
+      recordOk:r.values.recordOk,errorKind:r.values.errorKind}),
+    scene:p=>[{id:'dr',type:'densityRig',x:0,y:0}],
+    viewOf:(p,sol)=>({dr:{frame:sol.values}}),
+    readoutValues:(p,r)=>({'质量 m / g':r.values.m,'体积 V / cm³':r.values.V,
+      '密度 ρ / g·cm⁻³':r.values.rho,'按教材顺序 / g·cm⁻³':r.values.base}),
+    status:r=>`${r.values.statusText}${r.values.demo}`
+  },

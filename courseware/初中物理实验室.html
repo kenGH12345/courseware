@@ -1,0 +1,1181 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>初中物理实验室</title>
+<style>
+:root{
+  --bg:#f5f8fd; --card:#ffffff; --line:#dbe5f2; --ink:#16243b; --muted:#64748b;
+  --blue:#2563eb; --blue-soft:#eaf1ff; --green:#0f9d58; --green-soft:#e8f7ee;
+  --grey-soft:#f1f5f9; --amber:#b45309; --amber-soft:#fff5e6;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;font-size:14px;line-height:1.6}
+header{background:#fff;border-bottom:1px solid var(--line);padding:14px 22px 12px;position:sticky;top:0;z-index:20}
+h1{margin:0;font-size:19px;letter-spacing:.3px}
+.sub{color:var(--muted);font-size:12px;margin-top:2px}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff}
+.seg button{border:0;background:#fff;padding:8px 14px;font-size:13px;cursor:pointer;min-height:40px;color:var(--muted)}
+.seg button.on{background:var(--blue);color:#fff;font-weight:600}
+input[type=search]{flex:1;min-width:180px;max-width:340px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;font-size:13px;background:#fff;min-height:40px}
+.toggle{display:inline-flex;align-items:center;gap:7px;font-size:13px;color:var(--muted);cursor:pointer;min-height:40px}
+.toggle input{width:17px;height:17px;accent-color:var(--blue)}
+#resume{border:1px solid var(--blue);background:var(--blue-soft);color:var(--blue);border-radius:10px;padding:8px 12px;font-size:13px;cursor:pointer;min-height:40px}
+#resume[hidden]{display:none}
+.stats{display:flex;gap:10px;flex-wrap:wrap;padding:10px 22px 0;font-size:12px;color:var(--muted)}
+.pill{background:#fff;border:1px solid var(--line);border-radius:999px;padding:4px 11px}
+.notice{margin:10px 22px 0;background:var(--amber-soft);border:1px solid #f6d9a8;color:var(--amber);border-radius:10px;padding:9px 12px;font-size:12px}
+/* 主从视图：左边常驻「本册章目录」，右边显示选中那一章的节。
+ * 宽屏默认就选中第一章，不让右栏停在一个「还没选」的占位上。 */
+.wrap{display:grid;grid-template-columns:300px minmax(0,1fr);gap:16px;padding:14px 22px 30px;align-items:start}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 2px 10px rgba(22,36,59,.04)}
+#toc{padding:12px;max-height:calc(100vh - 190px);overflow-y:auto}
+.pane-h{font-size:12px;color:var(--muted);font-weight:700;margin:2px 2px 9px;letter-spacing:.3px}
+#chapters{display:grid;gap:7px}
+#chapters>.chapter{margin-bottom:0}
+.chapter.on{border-color:#9cbcf7;background:var(--blue-soft)}
+.chapter.on .ch-head{background:var(--blue-soft)}
+.chapter.on .ch-name{color:var(--blue)}
+/* 右侧节列表：节是一张卡，卡里直接是这一节的实验／待补／实践。
+ * 右栏 1000px 时单列会把卡拉成 1000px 长条，两列铺开更好读。 */
+#sections{max-height:calc(100vh - 190px);overflow-y:auto;padding-right:2px;
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;align-content:start}
+#sections>.ch-title,#sections>.ch-sub,#sections>.empty,#sections>#backToChapters{grid-column:1/-1}
+.ch-title{font-size:19px;font-weight:800;margin:0 0 3px}
+.ch-sub{color:var(--muted);font-size:12px;margin:0 0 12px}
+.sec-card{border:1px solid var(--line);border-radius:11px;padding:10px 12px;margin-bottom:0;background:#fff}
+/* 点整张节卡就进这一节的实验；标题与「进入」提示同一行，别把卡撑高 */
+.sec-card[data-sec-open]{cursor:pointer}
+.sec-card[data-sec-open]:hover{border-color:#9cbcf7;background:#fbfdff}
+.sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:0 0 7px}
+.sec-go{white-space:nowrap;font-size:11px;color:var(--blue);font-weight:600}
+.sec-go b{font-weight:600;color:var(--muted);font-size:10px;background:var(--grey-soft);border-radius:5px;padding:1px 5px;margin-left:5px}
+#backToChapters{display:none;width:auto;justify-self:start;margin-bottom:6px}
+@media(min-width:901px){#backToChapters{display:none!important}}
+.sec-card .sec-t{font-size:13px;color:var(--ink);font-weight:700;padding:0;min-width:0}
+.sec-note{font-size:12px;color:var(--muted);padding:3px 2px}
+/* 一节里有 2–4 个实验时，进实验后给一行切换，不把其它课藏掉 */
+.sec-switch{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 12px;font-size:12px;color:var(--muted)}
+.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 11px;cursor:pointer;font-size:12px;color:var(--ink);min-height:32px}
+.chip:hover{border-color:#9cbcf7;background:var(--blue-soft)}
+.chip.on{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:700}
+.sec-empty-title{font-size:15px;color:var(--amber);font-weight:700;margin:0 0 6px}
+[hidden]{display:none!important}
+.booktabs{display:flex;gap:6px;margin-bottom:10px}
+.booktabs button{flex:1;border:1px solid var(--line);background:#fff;border-radius:9px;padding:8px 4px;font-size:13px;cursor:pointer;min-height:40px;color:var(--muted)}
+.booktabs button.on{background:var(--blue-soft);border-color:#b9d0ff;color:var(--blue);font-weight:700}
+.mini{width:100%;border:1px dashed var(--line);background:#fff;border-radius:8px;padding:6px;font-size:12px;color:var(--muted);cursor:pointer;min-height:34px;margin-bottom:8px}
+.mini:hover{border-color:#9cbcf7;color:var(--blue)}
+/* 不能用 overflow:hidden：滚动容器里它会把 grid 项的自动最小高度变成 0，
+ * 章卡被压扁、内容溢出互相叠。圆角交给章头自己处理。 */
+.chapter{border:1px solid var(--line);border-radius:11px;margin-bottom:8px}
+.chapter>.ch-head{border-radius:10px 10px 0 0}
+/* 左栏只有 300px：章名和「已做／待补」挤在一行会互相压，改成两行 */
+.ch-head{width:100%;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:2px 9px;background:#fbfdff;border:0;padding:10px 12px;cursor:pointer;text-align:left;min-height:56px}
+.ch-head:hover{background:var(--blue-soft)}
+.ch-no{font-weight:800;color:var(--blue);white-space:nowrap;font-size:13px}
+.ch-name{font-weight:600;min-width:0}
+.ch-count{grid-column:2;font-size:11px;color:var(--muted);white-space:nowrap}
+.ch-body{padding:4px 10px 10px;display:none;border-top:1px solid var(--line)}
+.chapter.open .ch-body{display:block}
+.sec{margin-top:9px}
+.sec-t{font-size:12px;color:var(--muted);font-weight:600;padding:2px 2px 5px}
+.items{display:grid;gap:5px}
+.item{width:100%;text-align:left;border:1px solid var(--line);border-radius:9px;background:#fff;padding:8px 10px;cursor:pointer;min-height:42px;font-size:13px}
+.item:hover{border-color:#9cbcf7;background:#f7faff}
+.item .nm{font-weight:600}
+.item .meta{display:block;color:var(--muted);font-size:11px;font-weight:400;margin-top:1px}
+.item.todo{background:var(--grey-soft);border-style:dashed;color:#8b98aa;cursor:pointer}
+.item.todo .nm{font-weight:500}
+.item.todo:hover{border-color:#c3cedd;background:#eef2f7}
+/* 跨学科实践不是「没做的演示」，单独一种卡，别混进待补演示数里 */
+.item.prac{background:var(--amber-soft);border-color:#f3d9ad;color:var(--amber)}
+.item.prac .nm{font-weight:600}
+.item.prac .meta{color:#a06a26}
+.item.prac:hover{border-color:#e6b96c;background:#ffefd6}
+.badge{display:inline-block;font-size:10px;border-radius:5px;padding:1px 6px;margin-left:6px;vertical-align:1px}
+.badge.ok{background:var(--green-soft);color:var(--green)}
+.badge.no{background:#e8edf3;color:#7b8798}
+.badge.warn{background:var(--amber-soft);color:var(--amber)}
+.badge.prac{background:#fbe3b9;color:#8a5a12}
+#stage{padding:20px;min-height:520px}
+.empty{color:var(--muted);padding:40px 10px;text-align:center}
+.empty b{display:block;color:var(--ink);font-size:16px;margin-bottom:8px}
+.crumb{font-size:12px;color:var(--muted);margin-bottom:10px}
+.crumb span{color:var(--blue)}
+.ttl{font-size:21px;font-weight:800;margin:0 0 6px}
+.tagline{color:var(--muted);font-size:12px;margin-bottom:14px}
+.box{background:#fbfdff;border:1px solid var(--line);border-radius:11px;padding:12px 14px;margin-bottom:11px}
+.box h3{margin:0 0 6px;font-size:13px;color:var(--blue)}
+.box p{margin:0;font-size:13px}
+.kv{display:grid;grid-template-columns:88px 1fr;gap:5px 10px;font-size:13px}
+.kv b{color:var(--muted);font-weight:500}
+.btnrow{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
+.btn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:10px 15px;font-size:13px;cursor:pointer;min-height:44px}
+.btn.pri{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:700}
+.btn.pri:hover{background:#1d4fd7}
+.btn.ghost{color:var(--muted)}
+.honest{background:var(--amber-soft);border:1px solid #f6d9a8;color:var(--amber);border-radius:10px;padding:10px 12px;font-size:12px;margin-top:13px}
+.gaplist{margin:0;padding-left:19px;font-size:13px}
+.gaplist li{margin-bottom:5px}
+/* 右侧默认「本册速览」：不预选实验、不放假数据，只列当前册真实统计与可直接点的入口 */
+.ov-title{font-size:20px;font-weight:800;margin:0 0 5px}
+.ov-lead{color:var(--muted);font-size:12px;margin:0 0 12px}
+.ov-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.ov-stat{background:#fbfdff;border:1px solid var(--line);border-radius:10px;padding:9px 10px}
+.ov-stat b{display:block;font-size:20px;line-height:1.2;color:var(--blue)}
+.ov-stat span{font-size:11px;color:var(--muted)}
+.ov-h{font-size:12px;font-weight:700;color:var(--blue);margin:0 0 6px}
+.ov-rows{display:grid;gap:5px}
+.ov-row{width:100%;display:flex;align-items:center;gap:8px;text-align:left;border:1px solid var(--line);background:#fff;border-radius:9px;padding:8px 10px;font-size:12px;cursor:pointer;min-height:38px}
+.ov-row:hover{border-color:#9cbcf7;background:#f7faff}
+.ov-row .no{font-weight:700;color:var(--blue);white-space:nowrap}
+.ov-row .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ov-row .ct{color:var(--muted);font-size:11px;white-space:nowrap}
+.ov-row.gap .nm{white-space:normal;overflow:visible}
+.ov-stat span{display:block;line-height:1.35}
+.ov-foot{margin-top:12px;font-size:11px;color:var(--muted);line-height:1.55}
+.footer{color:var(--muted);font-size:11px;padding:0 22px 24px}
+@media(max-width:900px){
+  /* 主从视图在手机上退化成堆叠：章列表限高，节列表单列往下排 */
+  .wrap{grid-template-columns:1fr;padding:12px}
+  /* 40vh 能同时露出 3 张以上章卡，换章不必在小框里反复滚 */
+  #toc{max-height:40vh}
+  #sections{max-height:none;grid-template-columns:1fr}
+  #backToChapters{display:inline-block}
+  header{padding:12px}
+  /* 390px 的吸顶栏原本 357px（说明文字占 4 行），把课件挤出首屏。
+   * 手机上收起这段长说明，正式入口标识、版本、开始、搜索仍留在顶栏，
+   * 完整说明在页脚与速览里都能看到。 */
+  .sub{display:none}
+  .stats,.notice{margin-left:12px;margin-right:12px}
+  #stage{min-height:320px}
+  .footer{padding:0 12px 20px}
+}
+/* 点实验卡后，右栏直接是可操作的正式课件本身（不是截图、不是示意） */
+.deepbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:12px}
+.deepbar .act{display:flex;gap:8px;flex-wrap:wrap}
+.deepbar .crumb{margin-bottom:0}
+.deepgoal{margin:0 0 10px;font-size:13px;color:var(--muted);line-height:1.6}
+.deepgoal b{color:var(--ink)}
+.expinfo{border:1px solid var(--line);border-radius:10px;background:#fbfdff;padding:8px 12px;margin:0 0 12px;font-size:12px}
+.expinfo summary{cursor:pointer;font-weight:700;color:var(--blue);padding:2px 0}
+.expinfo[open] summary{margin-bottom:6px}
+#expFrame{display:block;width:100%;height:min(72vh,760px);border:1px solid var(--line);border-radius:10px;background:#fff}
+@media(max-width:900px){
+  #expFrame{height:min(70vh,620px)}
+  .deepbar{justify-content:flex-start}
+}
+/* ===== 全屏实验态 =====
+ * ken哥 拍板「进来就直接实验界面全屏，不要再显示章节了」：
+ * 点目录项进实验后，本页的顶栏、左栏章目录、面包屑、这一课要观察／器材说明、
+ * 出处页脚全部收起，整页只剩可操作的实验台。依据与改动记录仍留在源码的
+ * hidden 页脚里可追溯，但不再占学生做实验的屏幕。 */
+body.full-exp{overflow:hidden}
+body.full-exp>header,body.full-exp>.stats,body.full-exp>.notice,
+body.full-exp>.wrap>#toc,body.full-exp>.footer{display:none}
+body.full-exp>.wrap{display:block;padding:0;margin:0;gap:0}
+body.full-exp #stage{border:0;border-radius:0;box-shadow:none;padding:0}
+body.full-exp #sections{display:none}
+body.full-exp #detail{padding:0}
+body.full-exp #detail>*:not(#expFrame){display:none}
+body.full-exp #expFrame{position:fixed;inset:0;width:100vw;height:100vh;
+  border:0;border-radius:0;z-index:1;display:block}
+/* 全屏时唯一的一颗本页按钮：只是「收起全屏」，不列章节、不列别的实验。
+ * 🔴 别放左下角：课件实验台底部那排「重置实验／记录这组读数／生成实验报告／自己搭一套」
+ * 就在左栏 x≈31 起，学生滚到它们时这颗固定按钮正好压住「重置实验」（1280×800 实测
+ * 相交 2013 px²，顶层 elementFromPoint 返回 fullBack 而不是 btnReset，点了会把实验收起）。
+ * 逐档滚动实测 11 档、四角对照：宽屏右下角与课件内所有可点控件全程零相交；
+ * 390px 窄屏右下会压「③ 写结论」，改到右上角同样全程零相交；但贴顶（top:12）会
+ * 把蓝条里「当前这一课：…」的课名文字截掉（文字矩形相交 1477 px²），下移到
+ * top:60 后控件与文字都是 0。按屏宽分流，不动课件源码。 */
+#fullBack{position:fixed;right:12px;bottom:12px;z-index:30;border:1px solid var(--line);
+  background:rgba(255,255,255,.94);color:var(--blue);border-radius:999px;padding:7px 14px;
+  font-size:12px;font-weight:700;cursor:pointer;box-shadow:0 2px 10px rgba(22,36,59,.18)}
+/* 第八十二节：1.1 补成真实验页后，「从这里开始」按教材顺序落到新实验，
+ * 课件控件变多，390px 窄屏里任何悬浮在 iframe 之上的按钮都会被滚动的控件经过
+ * （实测第 9 档「测量对象」下拉右端的选择箭头被 top:60 的返回键盖住 2183 px²）。
+ * 窄屏改成外层独立返回条：iframe 从 44px 起，按钮放条内，两者空间彻底分开；
+ * 宽屏全屏态仍是铺满视口的 iframe，第六十三节几何判据不变。 */
+@media(max-width:600px){body.full-exp #expFrame{inset:44px 0 0 0;height:calc(100vh - 44px)}
+  body.full-exp::before{content:'';position:fixed;left:0;right:0;top:0;height:44px;
+    background:#eff6ff;border-bottom:1px solid var(--line);z-index:2}
+  #fullBack{right:10px;top:7px;bottom:auto}}
+#fullBack[hidden]{display:none}
+</style>
+</head>
+<body>
+<header>
+  <h1>初中物理实验室 <span id="entryBadge" style="display:inline-block;vertical-align:2px;font-size:11px;font-weight:700;color:#0f9d58;background:#e8f7ee;border:1px solid #bfe6cd;border-radius:999px;padding:2px 9px;letter-spacing:0">102 个实验 · 点目录直接进实验台</span></h1>
+  <div class="sub">按课本选章、点节，就整页进入那一课的实验台；进来以后不再显示章节和说明，做实验占满整个窗口。点课件里的「← 回初中物理实验室」换课，或点实验界面左下角「← 收起全屏」看这一课的其它实验（实验不会关掉）。</div>
+  <div class="bar">
+    <div class="seg" id="verSeg">
+      <button data-v="2024" class="on">人教版 2024 新版</button>
+      <button data-v="old">人教版旧版</button>
+    </div>
+    <button id="startBtn" class="btn pri" style="padding:8px 14px;min-height:40px">从这里开始 →</button>
+    <input type="search" id="q" placeholder="搜实验、器材或教材演示名…" aria-label="搜索实验">
+    <label class="toggle"><input type="checkbox" id="onlyDone"> 只看已做</label>
+    <button id="resume" hidden>继续上次</button>
+  </div>
+</header>
+<div class="stats" id="stats"></div>
+<div class="notice" id="verNote"></div>
+<div class="wrap">
+  <aside class="panel" id="toc">
+    <div class="booktabs" id="bookTabs">
+      <button data-b="8a" class="on">八年级上册</button>
+      <button data-b="8b">八年级下册</button>
+      <button data-b="9">九年级全一册</button>
+    </div>
+    <h2 class="pane-h" id="tocTitle">本册章目录</h2>
+    <button class="mini" id="toggleAll">看本册速览</button>
+    <div id="chapters"></div>
+  </aside>
+  <section class="panel" id="stage">
+    <div id="sections"></div>
+    <div id="detail" hidden></div>
+  </section>
+</div>
+<div class="footer" hidden aria-hidden="true">证据分级：〔教材规范性·出版社官方〕人教社官网八上／八下／九全旧版目录；〔教材目录·多来源一致，非出版社官网原文〕2024 新版目录由学科网电子课本目录、教习网、教师之家、中学课本网四处互证，含 2.5／3.5／10.4／14.4／16.5／18.3／19.3／20.5／22.3 九个跨学科实践节，以及 18.3、20.6 的节号变动；〔外部经验总结〕PhET 按主题分类 → 详情页（学习目标／教师提示）→ 一键运行，只借「点进去先看清要观察什么」；〔本项目实测〕47 个已做实验逐个对过四套课件源码的 EXPS / QUESTS 键名，四份正式课件已各加一段读 ?exp= 的深链定位（不带参数时行为与原来完全一致）。〔可用性专家指南·NN/g，非规范性文件、非对照实验〕右侧未选中时不留纯空白，要说明这里会显示什么、怎么让它出现并给能直接点的入口；〔组件库／框架文档·经验总结〕「未选择」与「已选择」分两种状态，返回目录时占位自然回来；〔交互设计模式库·经验总结，非对照实验〕主从／分屏视图：左栏常驻列表，选中一项右栏立刻显示它的内容，宽屏默认状态就是「列表＋选中项＋内容同时在场」，选中态要一直高亮；窄屏放不下两栏时退化成堆叠并给明确的「返回列表」；〔平台设计规范·厂商文档〕Microsoft 列表／详情与 Material 规范布局都要求保留选中项、列表位置与返回路径。所以这一版把默认首屏改成「第一章已选中＋右边是这一章的节」，速览降为按需打开，并补了窄屏「← 换一章」；〔课程平台经验总结〕目录首页给「从这里开始」与「继续上次」；〔社区讨论·证据最弱，仅作反例〕「没东西就别显示」且反对用假数据填白——所以速览只列真实统计与真实待补条目，不编推荐实验或进度百分比。本版已把 47 个已做实验逐条接到四套正式课件；还没做的演示与实践项目仍只有说明页，不假装有实验。〔厂商官方教师指南·官方文档，非对照实验〕PhET 教师指南写明查询参数 `initialScreen=N` 会「跳过首页、直接打开指定那一屏」，所以目录带 `?exp=` 进来时课件跳过选课首页、直接落在那一课；〔国际规范性标准·教育平台规范，不是教材〕1EdTech LTI Deep Linking 2.0 的做法是「目录里挑具体内容 → 回一个带稳定标识参数的启动网址 → 学生点链接直落那一项」，并要求给回平台的路径，我们据此把网址键做成 `speed`／`c7` 这类稳定短键（不把中文「第 7 关」塞进网址）、给课件加「← 回课本目录」，但**不照搬它的签名 JWT／POST／账号体系**——那是平台间对接，本地单文件不需要；〔平台 API 文档·官方文档〕MDN 的 `replaceState` 曾用来在手动换课后同步网址、让刷新不回到目录指定的那一课；**第六十六节起页内点课不再写顶层网址**（见下条实测）；〔本项目实测·第七十节〕此后连「显式清 hash」也撤掉：`setHash()` 整个删除，四处清 hash 与课件侧 `tocSyncUrl()` 的网址写入全部归零，外部 `#exp=` 深链仍读不回写，实测多路径 `replaceState`／`pushState`／hash 赋值 0 次。〔厂商源码·本机 app.asar〕依据是 `syncUrlFromFrame` 把标签页网址同步成子页面当前网址、该网址又变回 iframe 的 src，改一次网址面板就重载一次（详见讲稿第六十九／七十节）；普通打开一律不写网址；〔本项目实测〕47 条深链逐条打开、无效参数完全回退默认、按课时发的主题单文件只认本主题实验、电路不替学生跳过「先选猜想」。〔可用性专家指南·NN/g 原文，非规范性教材、非对照实验〕渐进披露「超过 2 层通常不好用，用户会在层与层之间迷路」，所以章与节压在同一页（左章右节），点节是第 2 层，不再做「章页 → 节页 → 实验页」三层；〔平台官方文档／大学教学支持指南·经验总结〕Canvas 课程模块里一个模块可装多个内容项，学生点第一项后能用 Previous／Next 在模块内换，不必退回目录，据此给「一节 2–4 个实验」加一行切换键，**不照搬它的前置条件／锁定／按日期解锁**；〔可用性专家指南转述·二手来源，证据弱于原文〕NN/g 空状态要做三件事「说清状态／给一点线索／给一条能直接点的路」，据此给 0 实验节补了「去本章能做的实验」按钮，而不是只写一句解释。〔本项目实测〕2024 新版 92 节／旧版 82 节逐册点开清点：47 个实验一个没丢、59／49 节如实标「暂无实验页」、点节与点具体实验卡两条路都通。**本页是正式课本目录入口**：47 个已做实验都从这里点节进入，四套课件顶栏各有「← 课本目录」可回到本页；没做的演示与实践项目仍只有说明页，不假装有实验。〔课程平台经验总结〕目录首页给「从这里开始」与「继续上次」，本页两颗按钮都接了真实跳转，不是印一行字。**本轮正式化（此处的「交互原型」文件名已在第六十三节正式改为「初中物理实验室.html」）**：交互沿用 ken哥 已确认的那一版，内容已按正式入口接线、不再停留在待确认阶段——顶栏加了「正式入口 · 47 课可直接进」标识与常驻「从这里开始」按钮；四套课件顶栏各加一颗常驻「← 课本目录」（不带 ?exp= 单独打开课件时也看得见），从目录带参数进来时这颗链接移进「课本目录带你到…」那条横条并带上 #exp=，全站始终只有一颗回目录链接，不重复也不消失。〔可用性著作·经验总结，非实验研究、非规范性文件〕Steve Krug《Don't Make Me Think》把「A way to Home」列为常驻导航必须常在的五件东西之一，并写明从外部链接直接落到内层页最容易让人迷路；据此给每份课件补常驻回目录入口，而不是只在「从目录进来」时才临时显示。〔可用性专家指南·NN/g 面包屑 11 条，非教材〕面包屑展示的是层级不是历史、当前页不做自链、且不能用面包屑替代页签导航；所以保留课件原有四个页签，只补一颗回目录链接，不另造一层导航。〔国际规范性标准·WCAG 3.2.3 一致导航，非教材〕重复出现的导航在各页保持相同相对顺序，据此四套正式课件与另外 6 份按课时发的单文件（打包脚本共产出 7 份力学交付，其中总复习版就是四套之一）用同一段代码、同一个位置、同一个文案。〔本项目实测〕这 10 份交付 HTML 逐份回读，常驻链接都在 `.top` 内、不带参数时没有临时横条、带参数时链接带 #exp= 且只有一颗。**审核修正（ken哥 截图「已有的实验点不进去实验」）**：在 `sandbox="allow-scripts"`（无 `allow-same-origin`）的隔离环境里实测，`localStorage` 一读就抛 `SecurityError`，旧版 `showExp()` 第一行就中断，节列表看得见、但点「已做」实验卡页面完全没反应；此前 101 条判据全在正常环境跑，全绿却漏了这一格。现在「记住上次」和「同步网址」都走带兜底的安全包装：能存就存、不能存退到内存，能改网址就改、改不了安静留在当前页，**打开实验这件事不再依赖浏览器存储权限**；另把宽屏矮窗口（1080×600／700）点卡后自动滚到课件上沿，旧版课件 iframe 首屏只剩 63／163px，看着也像没进。〔平台 API 文档·官方文档〕MDN 关于 iframe 元素的 `allow-same-origin` 条目写明「不给这个 token 时，资源被当作一个总是通不过同源策略的特殊 origin，可能挡掉 data storage／cookies 和一些 JS API」；〔本项目实测〕Chrome 下具体表现就是读 `localStorage` 抛 `SecurityError`。据此反例测试用真实 sandbox iframe 与三档受限环境复验，不只靠模拟；MDN 原文只说「可能」，抛哪种错是本项目实测补上的，不冒充官方文档结论。**本轮单课模式（ken哥 截图「不要列这么多了，只显示当前的实验」）**：从目录点哪一课，课件里就只留哪一课，实验切换区、主题分组、讲解页卡片、闯关关卡、自由搭建示例与元件库都从同一份单课配置收拢；其它实验仍在目录里各自的入口可进，直接双击课件（不带参数）也仍是完整实验台。〔厂商官方文档·经验总结，非对照实验〕LifterLMS 的 Focus Mode 把课程页的站点导航、页眉页脚撤掉，让学生「一节课之外什么都看不到」，同时保留「返回课程」这条路，依据是「用减法而不是加法提高完成率」；〔平台教学支持文档·经验总结，非教材〕Moodle 的 Stealth Mode 把活动设成「可用但不在课程页显示」，只能从 Book 里那条链接进去，正是「其它实验在对应入口进入时再显示」；〔可用性专家指南·NN/g 原文，非规范性教材、非对照实验〕渐进／分步披露要求「属于别的步骤的功能先藏起来」，但也提醒需要来回对照的内容不能拆开——所以凸透镜那一课自己的 3 个任务仍一起留着，滑轮组那一课自己的 3 套教材装置也没被收掉，课件原有的四个功能页签也没撤（它们是同一课的操作／讲解／闯关／搭建，不是别的实验）。只借这些动作，不照搬 LMS 的账号、选课与进度体系。〔本项目实测〕47 条深链逐条复验、不带参数与无效参数反例、逐页真点击，页面错误 0。**本轮（第六十三节）ken哥 三张截图**：① 点目录进实验后直接全屏，不再显示章／节／面包屑／这一课要观察／器材说明——页面加 full-exp 状态，收掉顶栏、左栏章目录、右栏详情与出处页脚，课件 iframe 用固定定位铺满整个窗口；左下角只留一颗「← 收起全屏」露出左栏章目录，实验不关（Esc 同效），课件内「← 回初中物理实验室」带 #toc=1&exp=键 回目录，不会被重新全屏拽回课件。② 这一整段证据分级不再出现在学生界面：页脚加 hidden，依据与改动记录仍留在源码里可追溯，不删证据、只挪出学生视野。③ 文件与页面标题由「课本目录-实验入口-交互原型.html」正式改名为「初中物理实验室.html」，四套正式课件与 7 份打包交付的回目录链接、判据脚本、SKILL 索引同步；历史章节里的旧名保留以便追溯。〔课程平台经验总结·非对照实验〕LifterLMS Focus Mode 撤掉站点页眉页脚、让学生「一节课之外什么都看不到」，但保留「返回课程」这条路，据此全屏态只留课件与返回路径，不把整章目录、证据说明塞回实验界面；〔国际规范性标准·WCAG 2.4.1／3.2.3，非教材〕跳过区块与一致导航要求返回路径可预期，故「← 收起全屏」／Esc／课件内回实验室三条路同时可用，且不做成需要登录后才能用的平台功能。**〔第六十六节·本项目实测，证据强度分级〕**ken哥 反馈「第一次点进实验页面会自动跳回章节页」。〔本项目实测·最强〕在真实预览地址上点「从这里开始」，主框架从 `…html` 同文档导航到 `…html#exp=speed`，这是宿主唯一能感知的变化；冷启动 `showSections()` 写 `#` 也产生一次导航。〔本项目实测·反证〕正常／禁存储／禁改网址／真实 sandbox 四档环境逐帧采样 2–3 秒都稳定停在全屏实验，人为把 hashchange 延后 0／30／80ms 仍不跳回 ⇒ 页面自己的点卡逻辑没有跳回动作。〔本项目推断·不是厂商文档〕宿主第一次见到地址变化时把面板重新打开成初始地址，页面重新初始化落到章节列表，这一条是据实测现象反推的宿主行为，当时写成「没有面板源码可查」是错的：已在讲稿第六十九节读到本机 app.asar 的渲染层源码，`document-save-routing-ud6Ihl50.js` 的 `syncUrlFromFrame` 把标签页记住的网址同步成子页面当前网址，该网址在 `src-D4uay8ID.js` 里下一次又作为 `browserUrl` 传回 iframe 的 `src`，地址一变面板就重载、页面初始化落回章节列表；不当成官方文档结论。据此不从宿主侧猜修法，而是消掉触发条件：页内点课与冷启动都不写顶层网址，只把稳定键放进课件 iframe 的 `?exp=` 与「记住上次」；外部 `#exp=` 深链与课件内「← 回初中物理实验室」的 `#toc=1&exp=` 原样保留。〔本项目实测〕修后同源 http 服务里第一次点进实验 0 次同文档导航、1.8 秒逐帧全屏，显式收起全屏网址仍不变；外部深链直接打开与刷新仍落那一课；页内点课后刷新回目录首屏，「继续上次」一键回那一课。仿真不替代动手实验。〔本项目实测·第七十一节〕ken哥 反馈「还是会出现进入实验页面自动回到实验章节页」：实证发现宿主把预览面板重载到**完全相同的网址**也会让页面重新初始化，实验态只在内存里就会掉回章节页；上轮撤掉写网址只解决「自己制造地址变化」，这一轮给当前课加了跨重载的落脚点（`window.name` 带本项目前缀，只在同源重载后恢复，明确回目录时清掉），不写网址、不用被沙箱禁掉的存储；重载后仍停刚才那一课，连重载三次稳定，19 条专项逐格验过。仿真不替代动手实验。**〔教材规范性·人教版八上 2.3《声的利用》教案，多来源一致〕**演示实验原文「在发声的扬声器前放一支点燃的蜡烛，调大扬声器的音量，观察火焰的情况」，现象「火焰会摇动」，说明「声波传递了能量」；〔教材教案·人教版新教材八上 2.3 教学设计〕明确把「乒乓球的弹起、烛焰的晃动、泡沫小球的跳动」归为**转换法**，并要求「扬声器对准烛焰时距离要适当、播放音乐时音量要足够大」，现象可到「甚至熄灭」。据此把原先挂在 2.1 的「发声扬声器旁的蜡烛」订正到 2.3，并做成第 48 个已做实验：内核 `soundEnergyFrame()` 只复用 ∝A² 与 ∝1/r² 两条已验证定性关系，烛焰摆幅如实标「课堂示意量、不是测量值」，不伪造「音量到某值就熄灭」的阈值。〔本项目实测〕待补演示由 77 条减到 76 条，节卡与实验卡两条入口都能进这一课。**〔教材规范性·人教版 2024 八上 2.2《声音的特性》导学案，多来源一致，强〕**演示原文「将音叉、钢琴与长笛发出的声音分别输送到计算机（或示波器）中，观察声音的波形图，比较他们的波形有何异同」，分析给出三者疏密程度相同（频率相同、音调相同）、振幅相同（响度相同）、波的形状不同（音色不同），并写明音色由发声体的材料与结构决定、乐音波形有规则、乐器分打击／弦／管三类；据此把原先挂在 2.2 待补清单里的《探究乐器声音的波形图》做成第 49 个已做实验，**教材点名的演示优先做**，不用已有「信号源四种数学波形」那页顶替。〔实验研究·期刊论文，中〕人教版 2.2 教学实践指出教材方案「敲击不同固有频率音叉」会因响度衰减破坏控制变量单一变量，并主张用示波软件采集真实波形、用大屏给全班看；本课件据此固定频率与振幅、只换发声体，画大示波器屏，但波形是按典型谐波成分构造的课堂示意、不是真实采样，这一条如实标在画面与内核里。〔教学设计·多来源，中〕同频同幅的四种标准波形做先预测再验证、乐器波形是「非标准正弦的周期性复杂波形」，与谐波叠加方向一致；不照搬频谱瀑布图、双通道采集与音频库。〔本项目实测〕待补演示由 76 条减到 75 条，2.2 节已有 5 个已做实验，节卡与实验卡两条入口都能进这一课。**〔教材规范性·人教版 2024 八上 1.1《长度和时间的测量》两个「实验」栏目，教材批注逐字转录与多来源一致，强〕**「实验 用刻度尺测量长度」：正确使用刻度尺，零刻度线对准被测物体的一端，有刻度线的一边要紧靠被测物体且与被测边保持平行，不能歪斜；读数时视线要正对刻度线；记录时不但要记录数值，还必须注明测量单位，没有单位的记录是没有意义的；使用刻度尺测量长度，测量作业本和课本的长度、宽度及厚度，将测量结果填入下表。「实验 用秒表测量时间」：练习使用秒表，按动秒表上的按钮观察指针变化；使用秒表测量脉搏跳动 10 次所用时间与正常行走每迈一步所用时间。〔教材配套课件／教案·中〕刻度尺「选、放、看、读、记」五步、估读到分度值下一位、结果由准确值＋估读值＋单位组成、零刻线磨损用末端读数减起始端读数；机械停表大圈 30 s／每小格 0.1 s、小圈 15 min／每小格 0.5 min，先读小盘再读大盘，分针过半分钟秒针读 30～60 s，不需要估读，一按二停三读四归零；误差不是错误，多次测量求平均值只能减小误差。〔人教社《探究实践 报告册》活动 1·中〕测量正常行走时迈 20 步所用的时间，然后除以 20 就是每迈一步所用的时间（累积法）。〔本项目工程判断·弱〕被测物的示意真值、视差与倾斜偏差、重复测量抖动、按停时刻、画面像素都是课堂示意量，不是教材数据、不是实测；教材只给分度值、读数规则与测量对象，画面底部、控件区与状态栏均如实标注。〔本项目实测〕本轮把 1.1 两条待补课本演示做成第 59–60 个已做实验，待补演示由 67 条减到 65 条，节卡与实验卡两条入口都能进这两课；力学内核新增两份一帧同源的测量规则、元件表一行注册两套教材装置、按课时交付由 8 份增到 9 份。仿真不替代动手实验。 **〔教材规范性·人教版 2024 八上 4.1《光的直线传播》想想做做与演示、4.2《光的反射》「镜面反射和漫反射」、4.4《光的折射》节前问题，电子教材逐字转录与多来源一致，强〕**4.1 想想做做「探究光的直线传播」：向盛水的玻璃水槽内滴几滴牛奶，搅拌均匀后，用激光笔将一束光射到水中，观察光在水中的传播径迹；再用激光笔将一束光射到玻璃砖中，观察光在玻璃中的传播径迹；结论「光在同种均匀介质中沿直线传播」。4.2 教材原文：阳光射到镜子上，迎着反射光的方向可以看到刺眼的光，而在其他方向却看不到反射的阳光；如果阳光射到白纸上，则无论在哪个方向看，都能看到纸被照亮了，但不会感到刺眼。镜面很平整、光滑，一束平行光照射到镜面上后会被平行地反射，这种反射叫镜面反射；看上去很平的白纸在显微镜下凹凸不平，会把一束平行光向着四面八方反射，这种反射叫漫反射。想想议议：黑板反射的光会「晃」着一些同学的眼睛。4.4 节前问题：在一个空碗中放一枚硬币，慢慢蹲下，当低至某一个观察位置时，就无法看到硬币了；但慢慢往碗中倒水，在同一个观察位置就又能看到碗中的硬币了；教材解释「逆着折射光看去，就会感觉这点的位置升高了」。〔配套教案／课件／教师用书·中〕浓糖水不搅匀的梯度演示、玻璃砖磨砂面、喷雾水雾；「漫反射的每一条光线仍遵守反射定律」、白纸上平放小平面镜从侧面看的小实验；旧版想想议议「茶碗藏硬币」。〔本项目工程判断·弱〕三束／五束平行光、浓度梯度、微面斜率、碗形眼位水位与像素折算都是课堂示意量，不是教材给的实测数据；折射率取水 1.33、玻璃 1.50，光路按 Snell 定律与射线方程逐段推进，画面底部与控件区如实标注。〔本项目实测〕本轮把 4.1／4.2／4.4 三条待补演示做成第 61–63 个已做实验，待补演示由 65 条减到 62 条；光学内核新增三份一帧同源的教材规则、元件层三行注册三套教材装置，光学实验台由 9 课 18 关扩到 12 课 27 关。仿真不替代动手实验。 **〔教材规范性·人教版 2024 八上 4.1／4.2／4.3／4.4 教材原文与配套教师用书，强〕**4.1 演示「光在水中的传播」：在盛水的玻璃水槽内滴几滴牛奶，用激光笔将一束光射到水中，观察光在水中的传播径迹；想想做做「小孔成像」：在一个空罐的底部中央打一个小孔，再用一片半透明的塑料膜蒙在空罐的口上并用橡皮筋固定，将小孔对着烛焰，观察烛焰在薄膜上所成的像，改变烛焰到小孔的距离，观察烛焰成像的情况，描述小孔成像的特点。4.2 实验「探究光的反射定律」：把一个平面镜放在水平桌面上，使一束光贴着纸板沿某一个角度射到 O 点，再把一张纸板 ENF 竖直地立在平面镜上，纸板上的直线 ON 垂直于镜面；在纸板上用笔描出入射光 EO 和反射光 OF，改变光束入射的角度多做几次、换用不同颜色的笔记录每次光的径迹，取下纸板用量角器测量 ON 两侧的 ∠i 和 ∠r；把纸板 NOF 向前折或向后折，纸板上就看不到反射光了；结论为三线共面、两线分居法线两侧、反射角等于入射角，并给出光路可逆。4.3 实验「探究平面镜成像的特点」：调节玻璃板后面未点燃的蜡烛直到与前面蜡烛的像完全重合，用笔标记像点和物点、用刻度尺分别量像点和物点到镜面的距离，移动点燃的蜡烛多做几次，换用长度不同的蜡烛多做几次，将玻璃板后方的蜡烛取走、把光屏放在同一位置观察能否看到像；报告册给「薄玻璃板、玻璃板要竖直、较暗环境」。〔配套教案／实验研究·中〕滴牛奶是让看不见的光路用微粒散射显形（转换法，丁达尔效应），短波更易被散射（瑞利散射，散射强度与波长四次方成反比，只作定性示意）；小孔成像像的形状由物体决定、与孔的形状无关，孔太大只成光斑；厚玻璃前后表面各成一个像，间距为玻璃厚度的 2 倍。〔本项目工程判断·弱〕微粒数量与种子、颜色深浅、多色笔迹、蜡烛高度、物距像距与孔到膜的像素折算、两个像的间距都是课堂示意量，不是教材给的实测数据；画面底部与控件区如实标注。〔本项目实测〕本轮把《光的散射》做成第 64 个已做实验（待补演示仍 62 条，这一课原不在待补卡里），并把《探究光的反射定律》《探究平面镜成像的特点》《小孔成像》按教材装置重做、接进公共做中学骨架；光学内核新增四份一帧同源的教材规则、元件层四行注册四套装置，光学实验台由 12 课 27 关扩到 13 课 33 关 **〔教材配套课件／教案／同步练习·中，多来源一致，非出版社官网原文〕**人教版 2024 八下 12.3《滑轮》「探究定滑轮和动滑轮的特点」：器材铁架台、定滑轮、动滑轮、细线、钩码、刻度尺、弹簧测力计；先测钩码重力 G，再分别通过定滑轮、动滑轮竖直匀速拉动，记 F 的大小与方向、测力计移动距离 s 与钩码上升高度 h，换钩码个数重复；结论为定滑轮不省力（F=G）、能改变力方向、s=h，动滑轮省力（F≈G/2）、不改变方向、s=2h。12.4《机械效率》「使用动滑轮是否省功」：甲 W1=Gh、乙 W2=Fs（s=2h），比较两次拉力做功得「使用动滑轮不但不省功反而多做功」，原因是动滑轮自重与绳轮摩擦，进而给出有用功／额外功／总功与 η=W有/W总；样例 G=2 N、h=0.1 m、F=1.2 N、s=0.2 m。〔本项目工程判断·弱〕摩擦、动滑轮自重、像素与轮转角是课堂示意量，不是教材实测数据；画面与状态栏均如实标注。〔本项目实测〕本轮把这两条待补课本演示做成第 70–71 个已做实验，待补演示由 56 条减到 54 条，力学内核新增两份一帧同源的教材规则与过程帧、元件表两行注册两套装置，节卡与实验卡两条入口都能进这两课。仿真不替代动手实验。，观察页由 3 个收成 2 个（`refract`／`disperse`），小孔成像不再是「只观察不记录」的页。仿真不替代动手实验。 **〔教材规范性·人教版 2024 九全 14.2《热机》图 14.2-2、四冲程汽油机与柴油机模型，教材配套课件／教案／学案多来源一致，强〕**演示原文「在试管内装些水，用橡胶塞塞住管口，将水加热一段时间，观察现象」，现象为塞子冲出、管口出现「白气」，讨论不同形式能量之间转化的情况；能量链「燃料的化学能→水和水蒸气的内能→塞子的机械能」，白气是水蒸气遇冷液化成的小水滴、不是水蒸气；教材给出热机定义与蒸汽机／内燃机／汽轮机／喷气发动机四类。四冲程模型按「气阀开闭—活塞方向—能量变化」记录：压缩冲程机械能→内能、做功冲程内能→机械能且唯一对外做功，其余三冲程靠飞轮惯性；一个循环 4 个冲程、活塞往复 2 次、飞轮转 2 圈、对外做功 1 次；汽油机顶部火花塞、吸入汽油和空气的混合物、点燃式，柴油机顶部喷油嘴、只吸入空气、压燃式。〔厂商作品源码·seesciencelab.com/heat-engine，经验总结，中〕只借「机型切换」「暂停／下一冲程」「曲轴转角与飞轮转速」「四冲程表与机型对比表」「转速换算」「剖面与能量比例为示意说明」这些动作，不照搬 Canvas 单文件、判断冲程小测、效率实验室与网址分享；其页面自述「剖面图为示意，尺寸、气门升程不按比例；按教材的理想情况画；能量流向比例是典型示意值」。〔本项目工程判断·弱〕加热档、水量档、气泡／白雾粒子数、塞子飞行距离、气门升程、活塞与曲轴像素、缸内温度／压强条、效率典型值均为课堂示意量，不是教材给的实测数据，画面、控件与状态栏均如实标注。〔本项目实测〕本轮把这两条待补课本演示做成第 72–73 个已做实验，待补演示由 54 条减到 52 条；力学内核新增两份一帧同源的教材规则帧与过程帧，元件表两行注册两套装置，宿主新增两条宽记录表、两个结论闸门与逐帧运动层，按课时交付由 10 份增到 11 份（新增《物理-热机.html》）。仿真不替代动手实验。 **〔教材规范性·人教版 2024 九全 15.1／15.2／15.5 教材原文与配套课件／教案，多来源一致，强〕**15.1 演示「电荷间的相互作用」（图 15.1-1）：用丝绸摩擦两根玻璃棒，手持一根靠近另一根被吊起的玻璃棒；手持用毛皮摩擦过的橡胶棒，靠近被吊起的用丝绸摩擦过的玻璃棒；由此得同种电荷互相排斥、异种电荷互相吸引，自然界只有两种电荷。15.1 演示「电荷在金属棒中的定向移动」：使验电器 A 带电、B 不带电，用带绝缘柄的橡胶棒连接时 A、B 金属箔张角没有变化，换金属棒连接时 A 张角减小、B 由闭合变张开，一部分电荷通过金属棒从 A 移到 B。15.2 想想做做「利用发光二极管判断电流的方向」：LED 长脚为正极、短脚为负极，电流由正极经 LED 流向负极时发光（导通）、反之不发光，具有单向导电性；同节演示「发光的小灯泡会熄灭吗」：小灯泡与 LED、两节干电池、开关串联，用一根导线接在小灯泡两端，小灯泡熄灭而 LED 仍发光，说明电流经外加导线绕过了小灯泡。15.5 两个「实验」栏目：分别在 A、B、C 三点接入电流表测量、把数据记进表格、换上另外两个规格不同的小灯泡再次测量，得串联 IA=IB=IC 与并联 IA=IB+IC，并明确换规格多做几次是为了结论具有普遍性。〔厂商作品页面·seesciencelab.com/series-parallel-circuit，经验总结，中〕只借「三只电流表读 A／B／C 三点」「换不同规格灯泡多次测量」「沿导线流动／自由电子／不显示三种电流显示」「模型把灯丝电阻当作不变、电表看成理想、实际灯丝电阻随温度变大」这些动作与免责说法，不照搬它的八个预设电路页、自由搭建工具、题库与网址分享；其页面注明「金属导线中定向移动的是带负电的自由电子，它的移动方向与电流方向相反」。〔本项目工程判断·弱〕悬线偏角、电子小点密度、验电器电荷均分与张角、LED 恒压降 2 V＋动态电阻 2Ω、灯丝 2.5 V≈8.33Ω／3.8 V≈12.67Ω、电源内阻 0.1Ω、电流表指针角度全部是课堂示意量，不是教材给的实测数据、也不是真实测量读数；画面底部、状态栏与控件区三处如实标注。〔本项目实测〕本轮把第十五章五条待补课本演示做成第 74–78 个已做实验，待补演示由 52 条减到 47 条；电路课件新增独立内核 circuit-engine.js、元件层 circuit-elements.js 与「课本实验」页，五课共用一份 EXPS94 配置化调度、公共做中学骨架与逐帧运动层，节卡与实验卡两条入口都能进这五课。仿真不替代动手实验。 **〔教材规范性·人教版 2024 九全 16.1 图 16.1-2 想想做做／16.2 两个实验／16.3 图 16.3-1 演示／16.4 想想做做图 16.4-1 与「实验 练习使用滑动变阻器」，电子课本原文、教材配套课件／教案／学案多来源一致，强〕**一节干电池灯暗、两节串联灯亮，电源提供电压、电压使自由电荷定向移动形成电流、电压表并联使用；16.2 电压表分别并在 L1、L2、电源两端，得串联 U=U1+U2、并联 U=U1=U2，并换不同规格灯泡、改变电源电压多次测量；16.3 长短粗细相同的铜丝与镍铬合金丝分别接入，铜丝电流大灯亮、镍铬合金丝电流小灯暗，用电阻表示导体对电流阻碍作用的大小，用灯亮度／电流判断电阻是转换法；16.4 铅笔芯越短电阻越小灯越亮且亮度连续变化，滑动变阻器靠改变接入电阻丝长度改变电阻、一上一下串联接入、闭合前滑片放阻值最大处，并可控制定值电阻两端电压。〔厂商作品页面·seesciencelab.com/series-parallel-circuit、/ohms-law、/electric-power，经验总结，中〕只借三只电压表读 U1／U2／U、换规格与换电源多次测量、电压表并联与大量程试触、滑片连续调节与「一上一下」接法、理想电表与灯丝电阻不变而实际灯丝随温度变大的免责写法；不照搬自由搭建工具、电路故障判断页、I-U 图像实验室与题库。〔本项目工程判断·弱〕电池内阻 0.1Ω、灯丝 2.5 V≈8.33Ω、铜丝 0.5Ω／镍铬合金丝 10Ω／铅笔芯最大 12Ω／变阻器 20Ω、电表指针角、小点密度、每阶段连播 1.8 s 全是课堂示意量，画面、状态栏与控件区如实标注。〔本项目实测〕本轮把第十六章六条待补课本演示做成第 79–84 个已做实验，待补演示由 47 条减到 41 条；电路课件按同一份内核／元件／宿主调度补齐六套规则帧、六套器材画法与「连播全部阶段」逐帧时间轴，各阶段的参数、控件、步骤条、状态栏与读数同源，跑完与最后一阶段的静止帧同态。仿真不替代动手实验。 **〔教材规范性·人教版 2024 九全 16.3《电阻》教材配套课件／教案／教学设计多来源一致，强〕**探究影响导体电阻大小的因素：器材电源、开关、电流表、小灯泡、导线与规格不同的镍铬合金丝、锰铜合金丝；用同一个电源保持导体两端电压不变，通过电流表示数（或小灯泡亮度）间接比较电阻属转换法，采用控制变量法分三组——长度与横截面积相同只换材料、材料与横截面积相同只换长度、材料与长度相同只换横截面积；记录表列导线、长度、横截面积与电流，结论由学生分析论证得出，教材只给定性结论、不给电阻定律公式。〔教材配套课件／教案·中〕四段合金丝 A 锰铜、B/C/D 镍铬，长度与横截面积按相对倍数标注，电流数据属教材配套材料里的示例，不冒充教材原文实测。〔本项目工程判断·弱〕四段丝阻值按 R∝L/S 的示意模型算、电表指针角与亮度比例是课堂示意量，画面、状态栏与控件区如实标注；不把示意模型写成教材公式。〔第九十六节·本项目实测〕原目录键 c9 的「第 9 关」旧闯关页改为发新课本实验的稳定键 resistanceFactors，点 16.3 节直接进这一课、单课模式只留这一课；串并联电路课件直接以 ?exp=c9 打开仍是原来的闯关页（旧行为零退化），而 ?exp=resistanceFactors 落「课本实验」页；这一课按同一份电路内核／元件／宿主调度补一套规则帧、一套教材装置画法、一行元件注册、一行宿主配置、一个猜想、一张教材四列宽表、一道结论闸门与五阶段连播，所以「按当前产品交互调整」「加做中学」「章节直接进入实验」三件事在同一条链上落实。仿真不替代动手实验。 **〔教材规范性·人教版 2024 九全 20.1／20.2／20.3／20.4／20.6 电子课本原文、教材配套课件教案多来源一致，强〕**20.1 想想做做「在条形磁体周围的不同地方，小磁针静止时指示着不同的方向。物理学中把小磁针静止时北极所指的方向规定为该点磁场的方向」、磁极间相互作用规律「同名磁极相互排斥，异名磁极相互吸引」；20.2 奥斯特实验「在静止的小磁针上方放一根与小磁针平行的直导线…把电源的正负极位置对调…再次观察小磁针的偏转情况」，配套教材划重点给「触接」短时通电的注意事项；20.2 实验「探究通电螺线管外部的磁场分布」给器材（螺线管、电源、开关、导线、有机玻璃板、铁屑、小磁针）与四步操作，结论「通电螺线管外部的磁场和条形磁体的磁场相似」「两端的极性跟螺线管中电流的方向有关」与安培定则；20.3 教材「用导线在塑料管上绕成一个螺线管…分别将木棒、铜棒和铁棒插入塑料管内，通过吸引小铁钉（或大头针）的数量判断螺线管磁性强弱的变化情况」，配套实验用转换法与控制变量法；20.4 演示图 20.4-1「把导线 ab 放在磁场里…把电源的正负极对调…把蹄形磁体上下磁极调换」与结论「力的方向跟电流的方向、磁感线的方向都有关系」；图 20.4-2「通电线框在磁场中可以转过一个角度，但不能持续转动」与图 20.4-5 甲乙丙三位置、平衡位置；想想做做「让线圈转起来」刮半周漆皮、图 20.4-6 换向器（两个彼此绝缘的铜半环与电刷）、转子与定子；20.6 实验「探究什么情况下磁可以生电」用导线 AB、灵敏电流计与开关按表格做九种情况，结论「闭合电路的一部分导体在磁场中做切割磁感线运动时，导体中就产生电流」；发电机演示「把手摇发电机和小灯泡用导线连接起来…转动速度越快，灯泡越亮」「两个发光二极管极性相反的并联起来…两个二极管交替发光」。〔厂商作品页面·seesciencelab.com/magnetic-field、/oersted-solenoid、/electric-motor、/electromagnetic-induction，经验总结，中〕只借「拖动小磁针探测方向／对调磁极／铁屑朝向与小磁针阵列分开显示」「反接电源看磁针偏转、改变匝数」「只对调电源或只对调磁极、平衡位置与换向器、拨一下、调电流和磁场改变转速」「导体切割磁感线时电流计偏转、断开开关、磁体运动、实验表自动填写」这些动作与模型边界自述；其页面明确写出「等效磁极是数学表示，不表示存在孤立磁荷」「磁感线疏密不作为场强定量标尺」「铁屑没有 N/S 标记、不能分辨正反方向」「数值是理想模型计算，非实验实测」「适用课程：人教版初中物理电与磁，偶极场公式与积分是拓展内容、不要求初中学生掌握」。不照搬 3D 电动机、Φ-t/e-t 图像、楞次定律、E=BLv 与变压器等高中内容，也不照搬它的记录表自动填写与网址分享。〔本项目工程判断·弱〕方向角、偏角、匝数、吸起大头针数、指针偏角、转速、相位、像素与逐帧时长全是课堂示意量；教材只给定性结论，不把这些写成教材公式或实测数据。〔第九十七节·本项目实测〕第二十章 11 条「还没做」灰卡按教材顺序做成第 85–95 个已做实验，待补演示由 41 条减到 30 条；力学内核新增一份 emFrame 时间轴与 11 份规则、元件层 11 行一行注册 11 套教材装置、宿主一份 em97MakeExp 装配器＋11 行配置表接 11 课，公共做中学骨架给每课一道猜想、一张中文宽记录表、一道教材结论闸门与「跑完才让记」闸门；按课时交付由 11 份增到 12 份（新增《物理-电与磁.html》）；点 20.1／20.2／20.3／20.4／20.6 节直接进本节第一个实验，同节其它实验一键换。仿真不替代动手实验。 **〔教材规范性·人教版 2024 八下 10.1 演示／10.1 实验／10.2 实验，电子课本原文与配套课件教案多来源一致，强〕**10.1 演示「测量浸没在水中的铝块所受的浮力」按图 10.1-3 甲乙丙：甲在弹簧测力计下悬挂铝块、静止时读出示数即重力；乙把铝块浸没水中看示数变化、算变化了多少；丙改变浸没深度再看示数；教材由此给 F浮 = G − F拉 与「浸没在水中的铝块所受浮力跟深度没有关系」，并要求先测重力再浸水、顺序颠倒会因铝块沾水使测出的重力偏大。10.1 实验「探究浮力的大小与哪些因素有关」给空矿泉水瓶压入水中的猜想 1 与液体密度的猜想 2，写明「每次只探究与其中一个量的关系，其他量保持不变」的控制变量法，过程 1 逐渐增大浸在液体中的体积（图 10.1-5）、过程 2 把同一个物体浸没在不同液体中测量，结论与浸在液体中的体积、液体密度有关，与浸没深度、物体本身的密度无关。10.2 实验「探究浮力的大小与排开液体所受重力的关系」要求先想怎样用称重法测浮力、怎样测排开液体所受重力、怎样设计操作顺序减小误差；按图 10.2-2 甲测空桶重、乙测物重、丙浸没并用小桶收集排开的水（教材标注「水面与溢水口相平」「物体要浸没在液体中」）、丁称桶和水，把数据记进含「次数／G桶／G物／F1／G总／G排／F浮」的表格并多次测量避免偶然性；结论即阿基米德原理 F浮 = G排 = m排 g = ρ液 V排 g，V排 不一定等于物体体积。〔厂商作品页面·seesciencelab.com/buoyancy，经验总结，中〕页面自述适用课程为人教版八下第十章 10.1／10.2／10.3，只借「称重法三步、F-h 图像、控制变量、溢水杯没装满导致 G排 偏小、挂钩位置不随示数变化、运动过程放慢」这些动作与模型边界自述；不照搬它的 g=10 N/kg 以外数值、空桶重 0.4 N、溢水杯尺寸、浮沉条件实验室与题库，也不把它的示例读数印成教材数据。〔本项目工程判断·弱〕物块体积与密度、液体密度、空桶重、测力计示数、溢水杯尺寸、溢出水量、没装满时的 0.6 示意折扣、像素与逐帧时长全是课堂示意量；教材只给 F浮 = G − F拉 与 F浮 = G排 = ρ液 g V排 两条公式与三力平衡，不塞入高中内容。〔第九十九节·本项目实测〕本轮把第十章 10.1／10.2 三条「还没做」灰卡按教材顺序做成第 96–98 个已做实验，待补演示由 30 条减到 27 条；力学内核新增一份 b99Frame 时间轴与三份教材规则、元件层三行注册三套教材装置、宿主一份 b99MakeExp 装配器＋3 行配置表接三课，不新建主题单文件（浮力主题由 1 个实验变 4 个）；公共做中学骨架给每课一道猜想、一张中文宽记录表、一道按教材给的结论闸门与「能跑的步骤跑完才让记」闸门；点 10.1／10.2 节直接进本节第一个实验，同节其它实验一键换。仿真不替代动手实验。 **〔教材规范性·人教版 2024 九全 21.1《电磁波的海洋》、21.2《广播、电视和移动通信》扩展性实验、21.3《卫星通信和光纤通信》演示，电子课本原文与配套课件／教学设计多来源一致，强〕**21.1 探究电磁波的产生：收音机调到没有电台、音量开大，取一节旧干电池和一根导线，导线一端接负极、另一端与正极相连只听到一次「喀喀」声，之后就没有；把导线一端与电池一极反复摩擦时断时续接触，能不断听到「喀喀」声；刚接通电流从无到有、接通后电流稳定、摩擦时电流不断变化，结论是迅速变化的电流在周围产生电磁波；教材提示实验对电池有损害，最好用旧电池。21.1 探究电磁波的传播：手机放进真空罩，另一部手机呼叫，抽气前能听到铃声并看见屏幕闪烁，随着抽气铃声越来越小而屏幕仍闪烁、呼叫仍联通，得电磁波传播不需要介质、真空中波速约 3×10⁸ m/s；配套课件还给塑料袋密封放水槽、密闭木盒、金属网罩的对照。21.2 扩展性实验「电磁波的发射与接收」：发射器可发射不同频率的电磁波，接收器接收后经传感器、采集器输入计算机，在屏幕上观察波形；把发射器置于某一波形挡看波形，转动旋钮改频率看信号变化；同节还讲广播电台发射（话筒→调制器→天线）与收音机接收（天线→调谐器→解调→扬声器）。21.3 演示「水流导光」：塑料瓶一侧开小孔、瓶内盛水，激光从另一侧水平射向小孔，水流出时看到光随弯弯的水流照到地面并产生光斑；光在水流中反复反射前进，模拟激光在光导纤维内壁多次反射后从另一端射出。〔厂商作品页面·seesciencelab.com，经验总结，中〕物理 69 个模型里没有第二十一章初中对应页；只借 /mechanical-wave 的波前逐帧推进与分镜、/refraction 的光点沿路径前进及「全反射对应光纤」、/electromagnetic-induction 的波形屏画法；这些页面自述适用课程是高中选必一／选择性必修，v=λf、sin C=1/n、折射率与临界角数值都属高中内容，不搬进本课。〔本项目工程判断·弱〕电流变化档位、罩内空气量、铃声强弱、发射器频率档、屏上波形疏密、内壁反射次数、波纹圈数、像素与逐帧时长全是课堂示意量；教材这四条只给定性现象，不给实测数据，也不要求计算。〔第一百节·本项目实测〕本轮把第二十一章 21.1／21.2／21.3 四条「还没做」灰卡按教材顺序做成第 99–102 个已做实验，待补演示由 27 条减到 23 条；力学内核新增一份 i100Frame 时间轴与四份教材规则、元件层四行注册四套教材装置、宿主一份 i100MakeExp 装配器＋4 行配置表接四课，新建 infoTransmission 主题并新增第 13 份按课时交付《物理-电磁波与通信.html》；公共做中学骨架给每课一道猜想、一张中文宽记录表、一张专属关系图、一道按教材给的结论闸门与「能跑的步骤跑完才让记」闸门；点 21.1／21.2／21.3 节直接进本节第一个实验。仿真不替代动手实验。 **〔教材配套课件／教学设计·中，非教材原文；第一百节搭完后查外部证据的回补〕**21.2 扩展性实验的教材配套课件与教学设计进一步写明「把发射器置于载波挡，转动旋钮改变频率观察信号变化；再把发射器置于调制挡，观察调制后的波形」，并给出五件器材的作用（发射器发不同频率电磁波、接收器捕捉信号、传感器转成可采集电信号、数据采集器收集并传给计算机、计算机把信号转成直观波形）与注意事项（无明显强电磁干扰、线路连接牢固、多次调频率保证普遍性）。据此给这一课补「载波挡／调制挡」控件、调制挡的示意包络波形、宽表一列与结论闸门一组，不把配套课件说成教材原文，也不照搬它的故障排查题库。〔实验改进文章／配套习题·中〕21.3 水流导光的实验改进与习题一致提醒：小孔不宜过大或过小、瓶内加满水、激光笔水平正对小孔、在较暗环境观察、液面过高或孔形不规则会形成紊流导致失败；流出的水柱相当于光纤通信里的光导纤维。据此把操作要点写进观察提示与结论引导，并问学生「水柱相当于什么」，但**不把孔径、临界角、折射率做成控件或数值**（那是高中内容与本项目示意量，教材初中只要求定性观察『反复反射前进』）。</div>
+<button id="fullBack" hidden title="收起全屏，露出左栏章目录和这一课的其它实验入口；实验不会关掉">← 收起全屏</button>
+
+<script>
+/* 🔴 预览面板／隐私模式会把浏览器存储判成不安全：
+ * 实测在 sandbox="allow-scripts"（没有 allow-same-origin）的 iframe 里，
+ * localStorage 一读就抛 SecurityError，旧版 showExp() 第一行就中断，
+ * 结果「节列表看得见、已做实验卡点上去页面完全没反应」。
+ * 打开实验绝不依赖「能不能写存储／改网址」：能存就存，不能存退到内存；
+ * 能改网址就改，改不了就安静留在当前页。三颗包装是全站唯一入口。 */
+let memLast='';
+function readLast(){try{return localStorage.getItem('physics_toc_last')||memLast}catch(e){return memLast}}
+function storeLast(k){memLast=k||'';try{localStorage.setItem('physics_toc_last',k)}catch(e){}}
+/* 🔴 第七十一节：宿主重载预览面板时网址一个字不变，但页面会重新初始化，
+ * 「当前在哪一课」只活在内存里就丢了 → 自动回到章节页（实测复现）。
+ * window.name 在同一个 iframe 跨重载保留，且不像 localStorage 会被
+ * sandbox="allow-scripts" 判成不安全；它也不改网址、不动历史记录。
+ * 带前缀只为避免和别人的 window.name 撞车；读的时候先验前缀再验课名。 */
+const RESUME_TAG='wb-physics-lesson:';
+function readResume(){
+  try{const n=window.name||'';const k=n.indexOf(RESUME_TAG)===0?n.slice(RESUME_TAG.length):'';return E[k]?k:''}
+  catch(e){return ''}
+}
+function writeResume(k){
+  try{
+    if(k){window.name=RESUME_TAG+k;return}
+    /* 只清自己的标记，别把同一 iframe 里别人写在 window.name 的状态抹掉 */
+    if(String(window.name||'').indexOf(RESUME_TAG)===0)window.name='';
+  }catch(e){}
+}
+/* 🔴 第七十节：setHash() 整个撤掉，本页从此不写顶层网址。
+ * 宿主预览面板会把子页面当前网址记进标签页状态，那个网址下一次又变成 iframe 的 src
+ * （见讲稿第六十九节的 app.asar 源码实证），所以 replaceState／location.hash 赋值
+ * 都会让面板重载、页面初始化回章节页。当前这一课只放在内存 current 与 storeLast() 里，
+ * 外部贴进来的 #exp= 深链照旧由 openFromHash() 读，但读了也不回写。 */
+/* 🔴 预览面板第一次点进实验会「自动跳回章节页」：
+ * 实测在真实预览地址上，点「从这里开始」把面板地址从 …html 改成 …html#exp=speed，
+ * 这是宿主唯一能感知的变化；宿主第一次见到地址变化会把面板重新打开成初始地址，
+ * 页面重新初始化就落到 showSections()（章节页）。
+ * 浏览器里点卡那一刻的代码本身没有跳回：正常／禁存储／禁改网址／真实 sandbox
+ * 四档环境逐帧采样都稳定停在全屏，人为把 hashchange 延后 0／30／80ms 也一样。
+ * 🔴 第六十九节补正：宿主源码其实看得到（本机 app.asar）。`did-navigate-in-page` →
+ * `syncUrlFromFrame` 会把标签页网址改成本页当前网址，那个网址又反过来变成 iframe 的 src，
+ * 于是改网址＝面板重载＝页面重新初始化。所以「别猜宿主」这句结论仍成立，但理由换成源码实证。
+ * 🔴 第七十节已按 P0 档做掉：setHash() 整个撤掉，showSections()／showSectionEmpty()／
+ * showGap()／showPractice() 四处清 hash 也一并撤掉；课件侧 tocSyncUrl() 不再 replaceState，
+ * 回目录在 iframe 内只发消息、不再 900ms 兜底真换文件。
+ * 从触发条件上消掉：页内点课不再改顶层网址，冷启动也不再写 '#'
+ * 外部带 #exp= 的深链照旧由 openFromHash() 处理，视频率刷新仍停在那一课；
+ * 页内点课刷新后回目录首屏，用「继续上次」一键回那一课，不新增任何恢复魔法。 */
+/* ============ 一、四套课件的实验清单（同一份数据源，不另写第二套） ============ */
+const FILES = {
+  mech:{f:'力学实验台.html',n:'初中物理实验台（总复习版）'},
+  ac:  {f:'声学实验台.html',n:'初中声学实验台'},
+  op:  {f:'光学实验台.html',n:'初中光学实验台'},
+  cir: {f:'串并联电路-实验台.html',n:'串并联电路实验台'}
+};
+/* n=实验名 f=所在课件 k=课件里的实验键／关卡 g=器材 w=这一课要观察什么 tag=需要如实说明的特殊情况 */
+const E = {
+  magnetBall:{n:'小铁球受到磁体的作用',f:'mech',k:'magnetBall',g:'小铁球、条形磁体、水平桌面、斜面',w:'按图 7.1-4 把磁体靠近静止球、放在运动方向、放在路径侧旁各做一遍，再放一组「不放磁体」对照；先看快慢和方向怎么变，运动状态为什么算改变自己写'},
+  bottleDeform:{n:'挤压玻璃瓶看细管液柱',f:'mech',k:'bottleDeform',g:'厚玻璃瓶、带细玻璃管的橡胶塞、水',w:'装满水、塞严瓶口，用手挤压瓶壁看细管液柱；换更细的管、改挤压轻重、再试一组没塞严的对照，自己写细管液柱为什么能说明瓶子的形变'},
+  speed:{n:'测量物体运动的速度',f:'mech',k:'speed',g:'斜面、小车、金属片、刻度尺、停表',w:'金属片放在斜面中部和底端各做一遍，刻度尺量 s、停表量 t；下半段的路程和时间怎么从全程、上半段两组里算出来？故意早按或晚按停表，看结果偏到哪边'},
+  rulerMeasure:{n:'用刻度尺测量长度',f:'mech',k:'rulerMeasure',g:'刻度尺、铅笔、作业本、课本',w:'按选、放、看、读、记五步做一遍；故意放歪、斜视、漏单位各记一组，比较误差和错误'},
+  stopwatchMeasure:{n:'用秒表测量时间',f:'mech',k:'stopwatchMeasure',g:'机械停表（机械秒表）',w:'按一按、二停、三读、四归零练一遍；先读小盘再读大盘，注意分针有没有过半分钟'},
+  density:{n:'测量液体和固体的密度',f:'mech',k:'density',g:'天平、量筒、烧杯、盐水、小石块、水',w:'盐水按教材顺序先称杯和盐水、再倒进量筒看体积、最后称剩下的；小石块用排水法看 V2−V1。故意俯视量筒、把两步顺序倒过来，各记一组对照'},
+  temperatureMeasure:{n:'用温度计测量水的温度',f:'mech',k:'temperatureMeasure',g:'温度计、冷水／温水／热水、烧杯',w:'先估测再测量，冷水温水热水各做一遍；故意碰底碰壁、俯视仰视、没等示数稳定、取出液体读数、漏写单位，看看读数各偏到哪边'},
+  balanceMeasure:{n:'用天平测量固体和液体的质量',f:'mech',k:'balanceMeasure',g:'托盘天平、砝码、游码、橡皮／铅笔、空杯、杯和水',w:'固体测两种，液体用「杯和水 − 空杯」的差值法；故意在称量中调平衡螺母、手拿砝码、潮湿物体直接放盘，各记一组对照'},
+  massVolume:{n:'探究同种物质的质量与体积的关系',f:'mech',k:'massVolume',g:'大小不同的铝块、天平、刻度尺／量筒',w:'逐块量体积、称质量，每块都算一次 m/V；换一种物质再做一遍，然后以 V 为横轴、m 为纵轴描点连线，看两条线有什么不同'},
+  gravity:{n:'重力与质量',f:'mech',k:'gravity',g:'弹簧测力计、钩码',w:'逐次加挂钩码，看示数怎样随质量变'},
+  gravityLab:{n:'探究重力与质量的关系',f:'mech',k:'gravityLab',g:'重力实验架、钩码、测力计',w:'先猜再逐次加 50 g，自己写 G 与 m 的关系'},
+  measureForce:{n:'用弹簧测力计测量力',f:'mech',k:'measureForce',g:'弹簧测力计、钩码',w:'调零、看清量程与分度值、读数视线要平视'},
+  balance2:{n:'二力平衡的条件',f:'mech',k:'balance2',g:'小卡片、细线、钩码、滑轮',w:'两边钩码不等时卡片会动，自己归纳同体／等大／反向／共线'},
+  friction:{n:'探究滑动摩擦力',f:'mech',k:'friction',g:'木块、砝码、弹簧测力计、三种表面',w:'必须匀速拉动，拉力才等于摩擦力；换压力和粗糙程度各做一组'},
+  newton2:{n:'力与运动（牛顿第二定律）',f:'mech',k:'newton2',g:'小车、钩码、定滑轮',w:'同样的力，质量越大加速度越小〔拓展，不是初中课标要求〕'},
+  inertia:{n:'牛顿第一定律与惯性',f:'mech',k:'inertia',g:'斜面、小车、毛巾／棉布／木板',w:'同一高度滑下，水平面越光滑滑得越远；再看突然启动与急刹车'},
+  pressure:{n:'压力的作用效果',f:'mech',k:'pressure',g:'长方体物块、海绵、砝码',w:'砝码要真压在物块上才加力；换接触面积看凹陷深浅'},
+  liquidPressure:{n:'探究液体压强',f:'mech',k:'liquidPressure',g:'烧杯、U 形管压强计、刻度尺',w:'先查气密性；换深度、换方向、换液体密度各记一组，看清 h 是从液面量到探头'},
+  atmosPressure:{n:'大气压的测量',f:'mech',k:'atmosPressure',g:'1 m 玻璃管、水银槽、刻度尺',w:'倾斜玻璃管时柱长会变，管内外竖直高度差不变'},
+  waterTricks:{n:'连通器 · 虹吸 · 覆杯',f:'mech',k:'waterTricks',g:'两只透明杯、连通管／虹吸管、硬纸片',w:'同种液体静止时两边液面相平；管口要真的接进液体'},
+  fluidFlow:{n:'流体压强与流速的关系',f:'mech',k:'fluidFlow',g:'一只侧壁开孔的杯子、塞子、刻度尺',w:'孔离桌面高度始终不变，只调液面高度，拔塞后量水落在尺上哪里',tag:'课本这一节讲「流速大压强小」，本页已按上一轮要求换成 9.2 的单杯开孔装置，名与内容不一致'},
+  buoyancy:{n:'物体的浮沉条件',f:'mech',k:'buoyancy',g:'烧杯、物块、量筒',w:'浮力小于重力往下沉、大于重力往上浮；漂浮时 F浮=G，不是浮力一直大'},
+  kinetic:{n:'探究影响动能大小的因素',f:'mech',k:'kinetic',g:'斜槽、钢球、木块、高度尺',w:'同一钢球从不同高度滚下，看木块被推多远（转换法）'},
+  energySkate:{n:'机械能转化：能量滑板',f:'mech',k:'energySkate',g:'滑板轨道、滑板者、能量条',w:'高度越低动能越大；有摩擦时一部分机械能变成内能'},
+  springDrop:{n:'机械能转化：弹簧与小球',f:'mech',k:'springDrop',g:'竖直弹簧、托盘、小球',w:'小球压到最低点速度为零时，能量主要变成弹性势能'},
+  lever:{n:'杠杆的平衡条件',f:'mech',k:'lever',g:'带刻度杠杆、铁架台、钩码、平衡螺母',w:'先调水平平衡再挂钩码，自己写 F₁·l₁=F₂·l₂'},
+  steamPlug:{n:'加热橡胶塞封口的试管',f:'mech',k:'steamPlug',g:'试管、水、橡胶塞、铁架台、酒精灯',w:'按图 14.2-2 装些水、塞住管口、加热一段时间；看清塞子冲出与管口「白气」，改水量或火焰档做几组，沿「化学能→内能→机械能」讨论能量怎样转化'},
+  heatEngine:{n:'汽油机和柴油机模型',f:'mech',k:'heatEngine',g:'汽油机模型、柴油机模型、四冲程剖面图／动画',w:'按「气阀开闭—活塞方向—能量变化」把两种机型各自四个冲程记一轮；看火花塞与喷油嘴的区别，改飞轮转速练每秒冲程数与做功次数的换算'},
+  pulleyFeature:{n:'探究定滑轮和动滑轮的特点',f:'mech',k:'pulleyFeature',g:'铁架台、定滑轮、动滑轮、细线、钩码、刻度尺、弹簧测力计',w:'三组装置各记 G、F、拉力方向、h 与 s；换钩码个数重复，自己归纳三条特点'},
+  workPulley:{n:'使用动滑轮是否省功',f:'mech',k:'workPulley',g:'弹簧测力计、钩码、动滑轮、细线、刻度尺',w:'甲直接提升 W1=Gh、乙用动滑轮 W2=Fs，两次钩码升高相同，比较做功多少'},
+  pulley:{n:'滑轮组的机械效率',f:'mech',k:'pulley',g:'铁架台、定滑轮、动滑轮、钩码、测力计',w:'数承重绳段 n；加减滑轮时绳子要按剩下的器材重新绕好'},
+  inclineEff:{n:'测量斜面的机械效率',f:'mech',k:'inclineEff',g:'斜面、小车、测力计、刻度尺',w:'改倾角、铺棉布各做一组，看 η 怎么变'},
+  melting:{n:'探究固体熔化时温度的变化规律',f:'mech',k:'melting',g:'水浴、试管、海波／石蜡、温度计',w:'海波熔化那几分钟温度停在同一格，石蜡没有水平段；每分钟记一次'},
+  boiling:{n:'探究水沸腾时温度变化的特点',f:'mech',k:'boiling',g:'烧杯、温度计、酒精灯',w:'沸腾后继续加热温度不再升高；气泡沸腾前下大上小、沸腾时下小上大'},
+  evaporation:{n:'探究影响蒸发快慢的因素',f:'mech',k:'evaporation',g:'水盘、温度计、风扇',w:'温度、表面积、空气流动三个因素分别改，看剩水量'},
+  /* 人教版八上 3.3 想想做做／教案演示三条：w 只给「先猜 + 按哪几步看什么」，不印结论。 */
+  cupDrops:{n:'水杯上的小水珠（液化）',f:'mech',k:'cupDrops',g:'两个同样的玻璃杯、等量同温水、冷／热玻璃片、冰块',w:'先猜「盖更冷的玻璃片，片下表面会怎样」，再只换玻璃片冷热各做一组；盯住玻璃片下表面的小水珠，别把白气当水蒸气'},
+  paperPot:{n:'纸锅烧水',f:'mech',k:'paperPot',g:'光滑厚纸折的小纸锅、水、酒精灯、温度计',w:'先猜「纸锅会不会烧起来」，再改火苗位置、装不装水各做一组；教材提醒别让火苗烧到水面以上的纸，看水温与纸锅温度怎么变'},
+  alcoholCool:{n:'酒精蒸发吸热',f:'mech',k:'alcoholCool',g:'温度计、酒精、扇子、棉花',w:'先猜「涂酒精再扇，温度计读数会怎样」，再按涂／不涂、扇／不扇各做一组；教材还要留一组不涂酒精也扇的对照'},
+  specificHeat:{n:'比较不同物质吸热的情况',f:'mech',k:'specificHeat',g:'相同的两只烧杯、水、干沙、两支酒精炉与温度计',w:'先猜「等质量的水和干沙吸收一样多的热，哪杯温升大」，再按相同热量／相同温升／改变质量三种对照各做几组；每次只改一个条件，拖温度计到另一只杯子探测'},
+  thermalMotion:{n:'分子热运动与扩散',f:'mech',k:'thermalMotion',g:'两个相同的透明容器、可抽隔板、两组可区分粒子、恒温装置',w:'先猜「把 B 组调热，隔板移除后粒子会怎样」，再按隔板在不在、两组同温／只改 B 组温度各做几组；同体积同粒子数、相同随机初态，看右半区金色粒子数与粒子是不是还在动'},
+  /* 人教版八上 3.4 想想做做／图 3.4-1 碘锤：w 只给「先猜 + 按教材哪几步看什么」，不印结论。 */
+  sublimation:{n:'碘的升华和凝华（碘锤）',f:'mech',k:'sublimation',g:'密封碘锤（少量固态碘颗粒）、热水、凉水、两只烧杯、酒精灯（练习1对照）',w:'先猜「放进热水出现紫色碘蒸气时，底部会不会先出现紫色液体」，再按教材先把碘锤放进热水、拿出放进凉水各做一遍，盯住容器底部有没有液态碘、内壁上有没有固态碘；最后按教材练习 1 做一组酒精灯直接加热的对照，用碘熔点与火焰温度说清为什么教材不用酒精灯'},
+
+  /* 这两课在声学课件里已接「先猜 → 分步观察 → 自己写结论」闭环，目录详情就不许提前印答案。
+   * w 只写「先猜什么 + 按哪几步看什么」，结论留给学生做完自己写。 */
+  generate:{n:'声音的产生（音叉 + 乒乓球）',f:'ac',k:'generate',g:'音叉、橡胶锤、乒乓球、细线',w:'先猜「乒乓球为什么会被弹开」，再按轻敲、重敲、按住音叉三步各做一次，比较球被弹开的幅度与声音大小，拿三组和猜想对一对'},
+  medium:{n:'声音传播需要介质（真空罩）',f:'ac',k:'medium',g:'玻璃罩、闹钟、抽气机、耳朵',w:'先猜「声音靠什么传到耳朵」，再按有空气、抽气、放回空气、停声源四步各做一次，听声音并看罩内气压表盘，拿四组和猜想对一对'},
+  pitch:{n:'音调与频率',f:'ac',k:'pitch',g:'钢尺、刻度尺',w:'钢尺伸出越长振动越慢，音调越低'},
+  loudness:{n:'响度与振幅',f:'ac',k:'loudness',g:'音叉、橡胶锤、示波器',w:'拨得越重振幅越大，响度越大'},
+  timbre:{n:'音色与波形',f:'ac',k:'timbre',g:'示波器、信号源',w:'频率相同、波形形状不同，音色就不同（正弦／方波／锯齿／三角）'},
+  echo:{n:'回声测距',f:'ac',k:'echo',g:'声源、墙壁、停表',w:'回声时间随距离变；太近时人耳分不出原声与回声'},
+  hearing:{n:'听觉范围',f:'ac',k:'hearing',g:'信号源、耳朵',w:'20 Hz ~ 20000 Hz 之外人耳听不到'},
+  /* 人教版八上 2.3「声的利用」演示：发声的扬声器前放一支点燃的蜡烛、调大音量看火焰摇动。
+   * 详情只写「先猜 + 按哪几步看什么」，不先印「声波传递能量」这个结论。 */
+  soundEnergy:{n:'扬声器旁的烛焰',f:'ac',k:'soundEnergy',g:'扬声器、蜡烛、火柴',
+    w:'先猜「调大音量后烛焰会怎样」，再按关音乐、开音乐、调大音量、拉远距离四步各做一次，比较烛焰摆幅与相对声强，拿四组和猜想对一对'},
+  /* 人教版八上 2.2 演示：把音叉、钢琴与长笛的声音分别送到计算机／示波器，比较波形异同。
+   * 详情只写「先猜 + 按哪几步看什么」，不先印「形状不同 → 音色不同」这个结论。 */
+  instrumentWave:{n:'探究乐器声音的波形图',f:'ac',k:'instrumentWave',g:'音叉、钢琴、长笛、示波器',
+    w:'先猜「三种乐器发同一个音，示波器上的波形会怎样」，再按音叉、换钢琴、换长笛、只改频率四步各做一次，看波形的疏密、起伏和形状，拿四组和猜想对一对'},
+
+  pinhole:{n:'小孔成像（想想做做）',f:'op',k:'pinhole',g:'空罐、针、半透明塑料膜、橡皮筋、蜡烛',w:'按想想做做：空罐底部打小孔、罐口蒙半透明膜，对着烛焰看倒立实像；改烛焰到孔的距离看像的大小，换三角孔、方孔看像的形状，孔开大只剩光斑'},
+  scatter:{n:'光的散射（看见光路）',f:'op',k:'scatter',g:'玻璃水槽、清水、几滴牛奶、玻璃棒、激光笔；对照用烟雾与白纸',w:'按教材演示：清水里看不见光路，滴牛奶搅匀后微粒把光向四面八方散射才显形；换烟雾、贴白纸衬底，再从侧面与迎着光两个方向比较颜色'},
+  straightLine:{n:'光在水／均匀介质中沿直线传播',f:'op',k:'straightLine',g:'玻璃水槽、水、几滴牛奶、激光笔、玻璃砖、浓糖水、玻璃棒',w:'按想想做做与演示做五步：滴牛奶搅匀后把激光射入水中看径迹，换玻璃砖再看；沿缸壁注浓糖水不搅拌，水平照射看光路变弯，搅匀后重新变直'},
+  diffuse:{n:'镜面反射与漫反射',f:'op',k:'diffuse',g:'平行光源、平面镜、白纸、毛玻璃片、涂漆黑板',w:'换表面与观察方向：迎着反射光看镜面很刺眼、从侧面看比较暗；换白纸和毛玻璃，看平行光被凹凸不平的表面反射向四面八方，每个微面仍遵守反射定律'},
+  coinReappear:{n:'神奇的硬币（折射观察）',f:'op',k:'coinReappear',g:'茶碗（空碗）、一枚硬币、清水',w:'空碗放硬币，慢慢蹲下到刚好看不见；保持眼睛和杯子位置不变慢慢倒水，硬币又出现，按折射定律看水面出射点与变浅的虚像'},
+  reflect:{n:'探究光的反射定律',f:'op',k:'reflect',g:'平面镜、可折的纸板 ENF、激光笔、量角器、不同颜色的笔',w:'按教材实验：光贴纸板射到 O，描下 EO 与 OF，改角度多做几次并换颜色笔记径迹，量 ∠i 与 ∠r；把 NOF 向前／向后折，再让光逆着反射光射入'},
+  mirror:{n:'探究平面镜成像的特点',f:'op',k:'mirror',g:'薄玻璃板、两支完全相同的蜡烛、白纸、刻度尺、光屏、火柴',w:'按教材实验：玻璃板竖直立在白纸对折线上，移动未点燃的蜡烛 B 与像完全重合，标记物点像点量距离；换物距与长短蜡烛，取走 B 放光屏，再做一次玻璃板倾斜或厚玻璃的错误对照'},
+  refract:{n:'光的折射（观察）',f:'op',k:'refract',g:'光源、水槽、玻璃板',w:'从空气斜射入水时传播方向偏折'},
+  disperse:{n:'光的色散（观察）',f:'op',k:'disperse',g:'光源、三棱镜、光屏',w:'白光经三棱镜分成彩色光带'},
+  lens:{n:'探究凸透镜成像规律',f:'op',k:'lens',g:'光具座、凸透镜、蜡烛、光屏',w:'物距大于二倍焦距成倒立缩小实像；小于焦距光屏接不到像'},
+  /* 人教版八上 5.4《眼睛和眼镜》：教材讲的是成因、成像位置与矫正，不是必做测量实验；
+   * w 只给「按哪几步看什么」，不先印「近凹远凸」这个结论。 */
+  /* 5.1、5.2 的课本演示：w 只写按哪几步看什么，不先印结论。 */
+  lensAction:{n:'平行光射向凸透镜和凹透镜',f:'op',k:'lensAction',
+    g:'平行光源、凸透镜、凹透镜、光屏、光具座、刻度尺；想想做做另用太阳光与白纸',
+    w:'按课本演示的两步做：先让平行于主光轴的几束光射向凸透镜，再换成凹透镜，盯住光通过透镜后往哪边偏折；换鼓一些／扁一些的凸透镜看会聚强弱，再看课本的三条特殊光线，最后用太阳光和白纸找很小、很亮的光斑粗测焦距'},
+  projector:{n:'投影仪成像原理',f:'op',k:'projector',
+    g:'投影仪（凹面镜、螺纹透镜、平面镜、凸透镜镜头）、投影片、载物台、屏幕、天花板',
+    w:'先取下平面镜、把投影片放载物台上、调节镜头，在天花板上得到清晰的像并观察大小正倒；再装回平面镜看光怎么拐到屏幕上；把投影片倒放、上下伸缩镜头各做一组，最后自己写结论'},
+  eyeVision:{n:'眼睛和眼镜（近视远视的成因及矫正）',f:'op',k:'eyeVision',
+    g:'眼球剖面、晶状体、视网膜、E 字视力表、凹透镜、凸透镜',
+    w:'按课本顺序做：正常眼看远看近 → 近视眼看远 → 眼前加凹透镜 → 远视眼看近 → 加凸透镜；每组都盯住像在视网膜前／上／后，以及视网膜上是清晰的像还是一个模糊光斑，再自己写该戴哪种镜和为什么'},
+
+  /* 电路课件里没有「实验键」，只有十个闯关任务。k 留在页面上给人读「第 N 关」，
+   * d 才是发给课件的稳定网址键；别把中文「第 7 关」塞进 ?exp=。 */
+  c1:{n:'让灯泡亮起来',f:'cir',k:'第 1 关',d:'c1',g:'电池、开关、灯泡、导线',w:'接成闭合回路灯泡才亮，不能短路'},
+  c2:{n:'搭一个串联电路',f:'cir',k:'第 2 关',d:'c2',g:'电池、两只灯泡、开关、导线',w:'两只灯泡串成一条路，断开时一起灭'},
+  c3:{n:'搭一个并联电路',f:'cir',k:'第 3 关',d:'c3',g:'电池、两只灯泡、开关、导线',w:'取下一只另一只仍亮，用断开法验证'},
+  c4:{n:'用电流表测干路电流',f:'cir',k:'第 4 关',d:'c4',g:'电流表、电池、灯泡',w:'电流表串联接入，电流从正接线柱流进去'},
+  c5:{n:'用电压表测支路电压',f:'cir',k:'第 5 关',d:'c5',g:'电压表、电池、灯泡',w:'电压表并联在灯泡两端，正接线柱接高电势一端'},
+  c6:{n:'找出并修复短路',f:'cir',k:'第 6 关',d:'c6',g:'短路示例电路',w:'删掉绕过灯泡的那根导线'},
+  c7:{n:'伏安法测电阻',f:'cir',k:'第 7 关',d:'c7',g:'电流表、电压表、滑动变阻器、待测电阻',w:'调滑片取三组 U/I，算平均值，自己写结论'},
+  c8:{n:'测小灯泡的电功率',f:'cir',k:'第 8 关',d:'c8',g:'电压表、电流表、滑动变阻器、小灯泡',w:'把电压调到额定 2.5 V，用 P=UI 算功率'},
+  c9:{n:'探究影响导体电阻大小的因素',f:'cir',k:'16.3 实验',d:'resistanceFactors',
+    g:'规格不同的镍铬合金丝与锰铜合金丝、电流表、小灯泡、电源、开关、导线',
+    w:'用同一个电源，按材料／长度／横截面积三组控制变量分别接入合金丝，看电流表示数与灯的亮度，记进表格再自己写结论',
+    tag:'四段丝阻值按 L/S 示意模型算，教材只给定性结论、不给公式与实测数据；点 16.3 节直接进这一课'},
+  c10:{n:'比较 LED 与小灯泡的功率',f:'cir',k:'第 10 关',d:'c10',g:'发光二极管、小灯泡、电池',w:'LED 有方向，小电流就能亮'},
+
+  /* 第九十四节：九全第十五章五条待补课本演示，落在电路课件新增的「课本实验」页。
+   * d 是发给课件的 ?exp= 键，也是那一课 EXPS94 的键；不是中文「第 N 关」。 */
+  chargeInteraction:{n:'摩擦起电与电荷间相互作用',f:'cir',k:'15.1 演示 · 图 15.1-1',d:'chargeInteraction',
+    g:'玻璃棒两根、丝绸、毛皮、橡胶棒、细线、铁架台',
+    w:'用丝绸摩擦两根玻璃棒，手持一根靠近另一根被吊起的玻璃棒；再用毛皮摩擦过的橡胶棒靠近被吊起的玻璃棒，各看一次是排斥还是吸引，再自己归纳两种电荷',
+    tag:'悬线偏角、电子小点与棒间距是课堂示意量，不是教材给的实测数据'},
+  chargeInMetal:{n:'电荷在金属棒中的定向移动',f:'cir',k:'15.1 演示',d:'chargeInMetal',
+    g:'验电器 A、B，带绝缘柄的橡胶棒、金属棒',
+    w:'使 A 带电、B 不带电，分别用橡胶棒和金属棒连接 A、B，盯住两片金属箔的张角，再自己判断哪种棒能让电荷定向移动',
+    tag:'电荷量与张角按两个相同验电器均分的课堂示意，教材只写张角减小／由闭合变张开，不给数值'},
+  ledDirection:{n:'发光的小灯泡会熄灭吗（二极管判断电流方向）',f:'cir',k:'15.2 想想做做 · 演示',d:'ledDirection',
+    g:'小灯泡、LED、两节干电池、开关、导线',
+    w:'先把 LED 正接、反接各看一次发光与否，判断电路里有没有电流、电流往哪走；再用一根导线接在小灯泡两端，看小灯泡和 LED 各是什么状态',
+    tag:'电流小点与电流数值按恒压降＋理想电表的课堂示意模型算，不是教材给的实测数据，也不是真实测量读数'},
+  seriesCurrent:{n:'探究串联电路中各处电流的关系',f:'cir',k:'15.5 实验',d:'seriesCurrent',
+    g:'规格不同的小灯泡、电流表、电源、开关、导线',
+    w:'把电流表分别接在 A、B、C 三点，逐点读数记进教材表格；换用规格不同的灯泡再做几次，自己写结论',
+    tag:'灯丝电阻按额定值不变、电流表看成理想电表，读数是课堂示意量；不照搬参考站的题库与自由搭建面板'},
+  parallelCurrent:{n:'探究并联电路中干路电流与各支路电流的关系',f:'cir',k:'15.5 实验',d:'parallelCurrent',
+    g:'规格不同的小灯泡、电流表、电源、开关、导线',
+    w:'把电流表分别接在干路 A 点、两条支路 B／C 点，逐点读数；换用规格不同的灯泡多次测量，比一比 IB+IC 和 IA',
+    tag:'灯丝电阻按额定值不变、电流表看成理想电表，读数是课堂示意量；两支路电流相等只是相同规格灯泡的偶然情况'}
+  ,batteryCompare:{n:'接一节电池和两节电池，小灯泡亮度一样吗',f:'cir',k:'16.1 想想做做 · 图 16.1-2',d:'batteryCompare',
+    g:'两节干电池、小灯泡、开关、导线、电压表',
+    w:'第一次接一节干电池、第二次接两节串联干电池，盯住同一只小灯泡的亮度；再用电压表并联测电源两端电压',
+    tag:'电池内阻、灯丝电阻与灯泡功率按理想模型算，是课堂示意量，不是教材给的实测数据'},
+  seriesVoltage:{n:'探究串联电路用电器两端电压与电源电压的关系',f:'cir',k:'16.2 实验',d:'seriesVoltage',
+    g:'规格不同的小灯泡、电压表、电源、开关、导线',
+    w:'把电压表分别并联在 L1、L2 与电源两端，逐段读数记进表格；换不同规格灯泡再做几次，自己写结论',
+    tag:'电压表看成理想电表、灯丝电阻不变，读数是课堂示意量；不照搬参考站的自由搭建与题库'},
+  parallelVoltage:{n:'探究并联电路各支路电压与电源电压的关系',f:'cir',k:'16.2 实验',d:'parallelVoltage',
+    g:'规格不同的小灯泡、电压表、电源、开关、导线',
+    w:'把电压表分别并联在两条支路与电源两端，逐段读数；换规格、换电源电压多做几次，比一比 U1、U2 与 U',
+    tag:'电源电压可调是教材配套课件里「改变电源电压多次实验」的做法，电表按理想模型处理'},
+  compareBulb:{n:'比较小灯泡的亮度',f:'cir',k:'16.3 演示 · 图 16.3-1',d:'compareBulb',
+    g:'长短粗细相同的铜丝、镍铬合金丝、小灯泡、电流表、电源、开关',
+    w:'把两根金属丝分别接入 A、B 之间，闭合开关看灯的亮度与电流表示数；用亮度／电流判断电阻大小',
+    tag:'铜丝与镍铬合金丝的阻值、电表指针角是课堂示意量，教材只给现象与「阻碍作用不同」的结论'},
+  useRheostat:{n:'练习使用滑动变阻器',f:'cir',k:'16.4 实验',d:'useRheostat',
+    g:'滑动变阻器 20 Ω 1 A、小灯泡、定值电阻、电流表、电源、开关',
+    w:'观察结构 → 一上一下串联接入 → 移动滑片看电流与亮度 → 用滑片控制定值电阻两端电压；接通前滑片放在阻值最大处',
+    tag:'变阻器阻值与滑片位置按理想模型算，是课堂示意量；不照搬参考站的欧姆定律实验室与故障判断页'},
+  pencilDimmer:{n:'用铅笔芯控制小灯泡的亮度',f:'cir',k:'16.4 想想做做 · 图 16.4-1',d:'pencilDimmer',
+    g:'自动铅笔芯、两个夹子、小灯泡、电流表、电源、开关',
+    w:'一端夹子固定，移动另一端夹子，看小灯泡亮度怎样连续变化；想一想接入长度、电阻与电流各怎么变',
+    tag:'铅笔芯阻值按长度线性示意，亮度按实际功率比例画，不是教材给的实测数据'},
+  /* ===== 第九十七节·人教版 2024 九全第二十章《电与磁》11 条教材实验 =====
+   * f:'mech' 走力学分层源码（已新建 electricMagnetism 主题），d 是 ?exp= 稳定键；
+   * 20.5 是黄色跨学科实践卡，不冒充演示实验。 */
+  fieldDirection:{n:'研究磁场的方向',f:'mech',k:'20.1 想想做做',d:'fieldDirection',
+    g:'条形磁体、小磁针、玻璃板、铁屑',w:'在条形磁体周围不同地方放小磁针，看静止时 N 极指向哪；对调磁极再探一次，用磁感线／铁屑／小磁针阵列三种显示方式互相核对',tag:'方向角是课堂示意量；磁感线是假想曲线，铁屑没有 N/S 标记、定不了方向'},
+  poleInteraction:{n:'磁极间相互作用',f:'mech',k:'20.1 磁现象',d:'poleInteraction',
+    g:'两块条形磁体、悬线、支架',w:'悬挂一块磁体，用另一块的 N 或 S 极靠近，改一端、改距离各做一组，盯住往哪边偏',tag:'偏角与距离是课堂示意量，不是教材实测'},
+  oersted:{n:'奥斯特实验',f:'mech',k:'20.2 演示',d:'oersted',
+    g:'直导线、小磁针、电池、开关、导线',w:'在静止的小磁针上方放一根与它平行的直导线，断电、触接通电、对调电源正负极各做一组，看磁针偏不偏、往哪偏',tag:'教材要求「触接」短时通电以免烧坏电源；偏角是示意量'},
+  solenoidField:{n:'观察通电螺线管的磁场',f:'mech',k:'20.2 分组实验',d:'solenoidField',
+    g:'螺线管、小磁针、电源、开关、导线、铁棒',w:'把小磁针放到螺线管四周不同位置，通电看 N 极指向；在端部放小磁针判 N/S 极，改电流环绕方向、改匝数再各看一次',tag:'匝数只作强弱示意，不作场强定量标尺'},
+  solenoidDistribution:{n:'探究通电螺线管外部的磁场分布',f:'mech',k:'20.2 实验',d:'solenoidDistribution',
+    g:'螺线管、有机玻璃板、铁屑、小磁针、电源、开关、滑动变阻器、导线',w:'玻璃板上均匀撒铁屑，通电轻敲看排列；放小磁针看 N 极指向；改电流方向、改绕线方向各重复一次',tag:'铁屑只显分布形状、不能定方向；参考站明确这一模型边界'},
+  electromagnet:{n:'探究电磁铁磁性强弱与什么因素有关',f:'mech',k:'20.3 实验',d:'electromagnet',
+    g:'塑料管上绕的螺线管、木棒、铜棒、铁棒、大头针、电源、开关、滑动变阻器',w:'用吸起大头针多少比较磁性强弱（转换法），以基准组为准每次只改电流／匝数／插入的棒三者中的一个',tag:'教材只给定性结论；吸起针数是课堂示意量，不冒充实测数据'},
+  wireForce:{n:'通电导线在磁场中受力',f:'mech',k:'20.4 演示 · 图 20.4-1',d:'wireForce',
+    g:'蹄形磁体、导线 ab、两根金属导轨、电源、开关',w:'接通看导线 ab 沿导轨往哪边动；只对调电源、只对调磁极、两个同时改各做一组',tag:'受力大小与位移是课堂示意量；教材不给左手定则公式'},
+  coilTwist:{n:'通电线圈在磁场中扭转',f:'mech',k:'20.4 演示 · 图 20.4-2/20.4-5',d:'coilTwist',
+    g:'蹄形磁体、矩形线框、电源、开关',w:'按图 20.4-5 甲、乙、丙三个位置各闭合一次开关，盯住线圈转过多少角度、最后停在哪',tag:'转角是阻尼摆动示意；教材明确线框能转过一个角度但不能持续转动'},
+  motorContinuous:{n:'如何让通电线圈连续转动下去',f:'mech',k:'20.4 想想做做 · 换向器',d:'motorContinuous',
+    g:'粗漆包线矩形线圈、硬金属丝支架、强磁铁、电池、换向器、电刷、两个滑环',w:'把只刮半周漆皮、停在平衡位置、两个滑环、换向器四种办法各做一组，看能不能连续转、往哪边转',tag:'转速与相位是示意量；换向器在刚转过平衡位置时自动改变电流方向'},
+  inductionCondition:{n:'探究什么情况下磁可以生电',f:'mech',k:'20.6 实验',d:'inductionCondition',
+    g:'蹄形磁体、导线 AB、灵敏电流计、开关、多匝方形线圈',w:'按教材表格让导线静止、顺着磁感线动、切割磁感线动、斜着动、磁体动各做一组，再断开开关重复，看指针偏不偏、往哪偏',tag:'指针偏角是示意量；教材只给「闭合电路＋一部分导体切割磁感线」两个条件，不给 E=BLv'},
+  handGenerator:{n:'研究手摇发电机',f:'mech',k:'20.6 发电机',d:'handGenerator',
+    g:'手摇发电机模型、小灯泡、灵敏电流计、两个极性相反并联的发光二极管',w:'接小灯泡摇、换灵敏电流计、接两个反向二极管各做一组，再改摇动快慢看灯泡亮度与电流方向变化',tag:'电流相位、转速、亮度是课堂示意量；不冒充 50 Hz 实测与磁通量公式'},
+
+  /* ===== 第九十九节·人教版 2024 八下第十章《浮力》10.1／10.2 三条教材实验 =====
+   * f:'mech' 走力学分层源码已有的浮力主题，d 是 ?exp= 稳定键；三条按教材顺序接在 10.3 之前。 */
+  weighBuoyancy:{n:'测量铝块在水中所受浮力（称重法）',f:'mech',k:'10.1 演示',d:'weighBuoyancy',
+    g:'弹簧测力计、铝块、烧杯、水、细线',w:'按图 10.1-3 甲读空气中重力、乙浸没读示数、丙只改浸没深度再读；盯住示数变小多少，由 G 与 F拉 自己算浮力',tag:'教材要求先测重力再浸水，顺序颠倒会因铝块沾水使测出的重力偏大；示数是课堂示意量'},
+  buoyancyFactors:{n:'探究浮力大小跟哪些因素有关',f:'mech',k:'10.1 实验',d:'buoyancyFactors',
+    g:'弹簧测力计、铝块、铁块、铜块、水、浓盐水、酒精、烧杯',w:'用控制变量法：一次只改浸入体积、液体密度、物体材料或浸没深度中的一个，各记一组再自己写结论',tag:'教材只给定性结论；物块密度、液体密度与示数是课堂示意量，不冒充实测数据'},
+  archimedes:{n:'探究浮力大小跟排开液体所受重力的关系',f:'mech',k:'10.2 实验',d:'archimedes',
+    g:'弹簧测力计、物块、溢水杯、小桶、水、细线',w:'按图 10.2-2 甲测空桶、乙测物重、丙浸没并用小桶接排开的水、丁称桶和水，把教材表格那几列记齐，多测两次再自己写结论',tag:'教材要求水面与溢水口相平、物体要浸没；没装满的一组只作误差对照，不算有效组'},
+
+  /* ===== 第一百节·人教版 2024 九全第二十一章《电磁波及其应用》四条教材实验 =====
+   * f:'mech' 走力学分层源码新建的 infoTransmission 主题，d 是 ?exp= 稳定键。 */
+  emWaveGeneration:{n:'时断时续的电流能够产生电磁波',f:'mech',k:'21.1 探究',d:'emWaveGeneration',
+    g:'收音机、旧干电池、导线',w:'把收音机调到没有电台、音量开大，导线一端接负极，另一端碰一下／按住不动／反复摩擦正极，各记一组听到的声音，自己写迅速变化的电流与电磁波的关系',tag:'教材提示用旧电池；三次观察分别是刚接通响一次、稳定后不响、摩擦时连续响；课件里的电流变化档位是课堂示意量'},
+  emWaveVacuum:{n:'电磁波可以在真空中传播吗',f:'mech',k:'21.1 探究',d:'emWaveVacuum',
+    g:'手机两部、真空罩、抽气机、塑料袋、水槽、木盒',w:'把手机放进玻璃罩并呼叫，逐渐抽气后再呼叫，盯住铃声与屏幕闪烁是不是一起消失；另记水槽塑料袋、木盒或金属网罩中的一组作对照',tag:'教材只给定性现象、不给实测数据；罩内空气量与铃声强弱是课堂示意，金属网罩屏蔽来自配套习题'},
+  emWaveTxRx:{n:'电磁波的发射与接收',f:'mech',k:'21.2 扩展实验',d:'emWaveTxRx',
+    g:'电磁波发射器、接收器、传感器、采集器、计算机、天线',w:'把发射器置于载波挡看计算机屏幕上的波形，转动旋钮改频率再看信号变化，再置于调制挡看调制后的波形；调谐器调到与没调到同一档各记一组',tag:'教材扩展性实验只给不同频率／波形变化，不给频率数值；低中高档与波形疏密是课堂示意。载波挡／调制挡与线路接牢、避开强干扰来自教材配套课件与教学设计（中），不是课文原文'},
+  waterLightGuide:{n:'光沿水流传播',f:'mech',k:'21.3 演示',d:'waterLightGuide',
+    g:'塑料瓶、水、激光笔',w:'在塑料瓶一侧开小孔盛水，让激光从另一侧水平射向小孔；放水时看光随弯弯的水流照到地面产生光斑，再对照光纤内壁多次反射',tag:'教材说光在水流中反复反射前进、模拟激光在光纤内壁多次反射；反射次数是课堂示意，不塞高中临界角公式。小孔不宜过大过小、水要加满、激光正对小孔、较暗环境避紊流来自配套材料与实验改进文章（中）'}
+
+};
+
+/* ============ 二、课本目录：章 → 节 → 实验／还没做的演示 ============ */
+/* e=已做实验 id，gap=教材里写了但课件还没做的演示，fix=补它要改哪个文件 */
+const C = [
+ {b:'8a',no:'第一章',name:'机械运动',fix:'力学实验台-分层源码.html',s:[
+  {no:'1.1',n:'长度和时间的测量',e:['rulerMeasure','stopwatchMeasure'],gap:[]},
+  {no:'1.2',n:'运动的描述',e:[],gap:[]},
+  {no:'1.3',n:'运动的快慢',e:[],gap:[]},
+  {no:'1.4',n:'速度的测量',old:'测量平均速度',e:['speed'],gap:[]}
+ ]},
+ {b:'8a',no:'第二章',name:'声现象',fix:'声学实验台.html',s:[
+  /* 「发声扬声器旁的蜡烛」按人教版八上教案归 2.3「声的利用」的演示实验
+   * （演示：调大音量观察烛焰摇动 → 声波传递能量），原先挂在 2.1 是章节错位；
+   * 这一轮把它做成实验页，从待补清单移到 2.3 的已做实验里。 */
+  {no:'2.1',n:'声音的产生与传播',e:['generate','medium'],gap:[]},
+  {no:'2.2',n:'声音的特性',e:['pitch','loudness','timbre','instrumentWave','hearing'],gap:[]},
+  {no:'2.3',n:'声的利用',e:['echo','soundEnergy'],gap:[]},
+  {no:'2.4',n:'噪声的危害和控制',e:[],gap:['噪声的波形图']},
+  /* 2024 新增的第 5 节是动手做项目，不是演示实验，单独用 p 记，别混进 gap 待补数 */
+  {no:'2.5',n:'跨学科实践：制作隔音房间模型',newOnly:true,e:[],gap:[],p:['制作隔音房间模型']}
+ ]},
+ {b:'8a',no:'第三章',name:'物态变化',fix:'力学实验台-分层源码.html',s:[
+  {no:'3.1',n:'温度',e:['temperatureMeasure'],gap:[]},
+  {no:'3.2',n:'熔化和凝固',e:['melting'],gap:[]},
+  {no:'3.3',n:'汽化和液化',e:['boiling','evaporation','cupDrops','paperPot','alcoholCool'],gap:[]},
+  {no:'3.4',n:'升华和凝华',e:['sublimation'],gap:[]},
+  {no:'3.5',n:'跨学科实践：探索厨房中的物态变化问题',newOnly:true,e:[],gap:[],p:['探索厨房中的物态变化问题']}
+ ]},
+ {b:'8a',no:'第四章',name:'光现象',fix:'光学实验台.html',s:[
+  {no:'4.1',n:'光的直线传播',e:['pinhole','straightLine','scatter'],gap:[]},
+  {no:'4.2',n:'光的反射',e:['reflect','diffuse'],gap:[]},
+  {no:'4.3',n:'平面镜成像',e:['mirror'],gap:[]},
+  {no:'4.4',n:'光的折射',e:['refract','coinReappear'],gap:[]},
+  {no:'4.5',n:'光的色散',e:['disperse'],gap:[]}
+ ]},
+ {b:'8a',no:'第五章',name:'透镜及其应用',fix:'光学实验台.html',s:[
+  {no:'5.1',n:'透镜',e:['lensAction'],gap:[]},
+  {no:'5.2',n:'生活中的透镜',e:['projector'],gap:[]},
+  {no:'5.3',n:'凸透镜成像的规律',e:['lens'],gap:[]},
+   {no:'5.4',n:'眼睛和眼镜',e:['eyeVision'],gap:[]},
+  /* 旧版 5.5 是「显微镜和望远镜」，新版换成跨学科实践；节号相同、内容不同 */
+  {no:'5.5',n:'跨学科实践：制作望远镜',old:'显微镜和望远镜',e:[],gap:[],p:['制作望远镜'],pOld:[]}
+ ]},
+ {b:'8a',no:'第六章',name:'质量与密度',fix:'力学实验台-分层源码.html',s:[
+  {no:'6.1',n:'质量',e:['balanceMeasure'],gap:[]},
+  {no:'6.2',n:'密度',e:['massVolume'],gap:[]},
+  {no:'6.3',n:'测量液体和固体的密度',old:'测量物质的密度',e:['density'],gap:[]},
+  {no:'6.4',n:'密度的应用',old:'密度与社会生活',e:[],gap:[]}
+ ]},
+ {b:'8b',no:'第七章',name:'力',fix:'力学实验台-分层源码.html',s:[
+  {no:'7.1',n:'力',e:['magnetBall','bottleDeform'],gap:[]},
+  {no:'7.2',n:'弹力',e:['measureForce'],gap:[]},
+  {no:'7.3',n:'重力',e:['gravity','gravityLab'],gap:[]}
+ ]},
+ {b:'8b',no:'第八章',name:'运动和力',fix:'力学实验台-分层源码.html',s:[
+  {no:'8.1',n:'牛顿第一定律',e:['inertia','newton2'],gap:[]},
+  {no:'8.2',n:'二力平衡',e:['balance2'],gap:[]},
+  {no:'8.3',n:'摩擦力',e:['friction'],gap:[]},
+  {no:'8.4',n:'同一直线上二力的合成',newOnly:true,e:[],gap:[]}
+ ]},
+ {b:'8b',no:'第九章',name:'压强',fix:'力学实验台-分层源码.html',s:[
+  {no:'9.1',n:'压强',e:['pressure'],gap:[]},
+  {no:'9.2',n:'液体的压强',e:['liquidPressure','waterTricks','fluidFlow'],gap:['塑料袋装水会胀起来','侧壁不同高度小孔射程不同']},
+  {no:'9.3',n:'大气压强',e:['atmosPressure'],gap:['马德堡半球实验','吸盘扎孔后自动脱落','小试管在大试管里上升','热水瓶倒掉后旋紧瓶盖变瘪']},
+  {no:'9.4',n:'跨学科实践：制作简易活塞式抽水机',old:'流体压强与流速的关系',e:[],gap:['向竖直放置的两张纸中间吹气（上一轮按要求撤掉）']},
+  {no:'9.5',n:'流体压强与流速的关系',newOnly:true,e:[],gap:['漏斗吹乒乓球','机翼升力','两船中间喷水']}
+ ]},
+ {b:'8b',no:'第十章',name:'浮力',fix:'力学实验台-分层源码.html',s:[
+  {no:'10.1',n:'浮力',e:['weighBuoyancy','buoyancyFactors'],gap:[]},
+  {no:'10.2',n:'阿基米德原理',e:['archimedes'],gap:[]},
+  {no:'10.3',n:'物体的浮沉条件及应用',e:['buoyancy'],gap:[]},
+  {no:'10.4',n:'跨学科实践：制作微型密度计',newOnly:true,e:[],gap:[],p:['制作微型密度计']}
+ ]},
+ {b:'8b',no:'第十一章',name:'功和机械能',fix:'力学实验台-分层源码.html',s:[
+  {no:'11.1',n:'功',e:[],gap:[]},
+  {no:'11.2',n:'功率',e:[],gap:[]},
+  {no:'11.3',n:'动能和势能',e:['kinetic'],gap:[]},
+  {no:'11.4',n:'机械能及其转化',e:['energySkate','springDrop'],gap:[]}
+ ]},
+ {b:'8b',no:'第十二章',name:'简单机械',fix:'力学实验台-分层源码.html',s:[
+  {no:'12.1',n:'杠杆',e:['lever'],gap:[]},
+  {no:'12.2',n:'跨学科实践：制作简易杆秤',old:'滑轮',e:[],gap:[]},
+  {no:'12.3',n:'滑轮',old:'机械效率',e:['pulleyFeature','pulley','inclineEff'],gap:[]},
+  {no:'12.4',n:'机械效率',newOnly:true,e:['workPulley'],gap:[]}
+ ]},
+ {b:'9',no:'第十三章',name:'内能',fix:'力学实验台-分层源码.html（要新建主题）',s:[
+  {no:'13.1',n:'热量 比热容',old:'分子热运动',e:['specificHeat','thermalMotion'],gap:['墨水在不同温度的两杯水中的扩散速度','两块铅块自然结合']},
+  {no:'13.2',n:'分子动理论的初步知识',old:'内能',e:[],gap:['空气被压缩时内能增大（压缩点火）','空气推动塞子时内能减少']},
+  {no:'13.3',n:'内能',old:'比热容',e:[],gap:['用传感器比较不同物质的比热容']}
+ ]},
+ {b:'9',no:'第十四章',name:'内能的利用',fix:'力学实验台-分层源码.html（热机主题）',s:[
+  {no:'14.1',n:'能量的转化与守恒',old:'热机',e:[],gap:[]},
+  {no:'14.2',n:'热机',old:'热机的效率',e:['steamPlug','heatEngine'],gap:[]},
+  {no:'14.3',n:'热机的效率',old:'能量的转化和守恒',e:[],gap:[]},
+  {no:'14.4',n:'跨学科实践：制作简易热机模型',newOnly:true,e:[],gap:[],p:['制作简易热机模型']}
+ ]},
+ {b:'9',no:'第十五章',name:'电流和电路',fix:'串并联电路-实验台.html',s:[
+  {no:'15.1',n:'两种电荷',e:['chargeInteraction','chargeInMetal'],gap:[]},
+  {no:'15.2',n:'电流和电路',e:['c1','c6','c10','ledDirection'],gap:[]},
+  {no:'15.3',n:'串联电路和并联电路',old:'串联和并联',e:['c2','c3'],gap:[]},
+  {no:'15.4',n:'电流的测量',e:['c4'],gap:[]},
+  {no:'15.5',n:'串、并联电路中电流的规律',e:['seriesCurrent','parallelCurrent'],gap:[]}
+ ]},
+ {b:'9',no:'第十六章',name:'电压 电阻',fix:'串并联电路-实验台.html',s:[
+  {no:'16.1',n:'电压',e:['c5','batteryCompare'],gap:[]},
+  {no:'16.2',n:'串、并联电路中电压的规律',e:['seriesVoltage','parallelVoltage'],gap:[]},
+  {no:'16.3',n:'电阻',e:['c9','compareBulb'],gap:[]},
+  {no:'16.4',n:'变阻器',e:['useRheostat','pencilDimmer'],gap:[]},
+  {no:'16.5',n:'跨学科实践：制作简易调光台灯',newOnly:true,e:[],gap:[],p:['制作简易调光台灯']}
+ ]},
+ {b:'9',no:'第十七章',name:'欧姆定律',fix:'串并联电路-实验台.html',s:[
+  {no:'17.1',n:'电流与电压、电阻的关系',old:'电流与电压和电阻的关系',e:[],gap:['探究电流与电压的关系','探究电流与电阻的关系']},
+  {no:'17.2',n:'欧姆定律',e:[],gap:[]},
+  {no:'17.3',n:'电阻的测量',e:['c7'],gap:[]},
+  {no:'17.4',n:'欧姆定律在串、并联电路中的应用',e:[],gap:[]}
+ ]},
+ {b:'9',no:'第十八章',name:'电功率',fix:'串并联电路-实验台.html',s:[
+  {no:'18.1',n:'电能 电功',e:[],gap:['节能灯与电吹风接同一电路，比较电能表铝盘转动快慢']},
+  {no:'18.2',n:'电功率',e:['c8'],eOld:[],gap:['比较灯泡在不同电压下的发光情况']},
+  /* 同一个 18.3：旧版是「测量小灯泡的电功率」（课件第 8 关在这一节），
+   * 2024 新版改成跨学科实践，所以实验卡要按版本换，不能两套都印。 */
+  {no:'18.3',n:'跨学科实践：为家庭节约用电提建议',old:'测量小灯泡的电功率',e:[],eOld:['c8'],gap:[],p:['为家庭节约用电提建议'],pOld:[]},
+  {no:'18.4',n:'焦耳定律',e:[],gap:['两个密闭容器中空气温度变化的快慢一样吗','电流大小不同，产生热量的多少相同吗']}
+ ]},
+ /* 旧版第十九章也叫「生活用电」，只是三节内容不同；别把节名写成章名 */
+ {b:'9',no:'第十九章',name:'生活用电',fix:'串并联电路-实验台.html',s:[
+  {no:'19.1',n:'安全用电',old:'家庭电路',e:[],gap:['观察保险丝的作用']},
+  {no:'19.2',n:'家庭电路的基本组成',old:'家庭电路中电流过大的原因',e:[],gap:[]},
+  {no:'19.3',n:'跨学科实践：为家庭电路做设计',old:'安全用电',e:[],gap:[],p:['为家庭电路做设计'],pOld:[]}
+ ]},
+ {b:'9',no:'第二十章',name:'电与磁',fix:'力学实验台-分层源码.html',s:[
+  {no:'20.1',n:'磁现象 磁场',e:['fieldDirection','poleInteraction'],gap:[]},
+  {no:'20.2',n:'电生磁',e:['oersted','solenoidField','solenoidDistribution'],gap:[]},
+  {no:'20.3',n:'电磁铁 电磁继电器',e:['electromagnet'],gap:[]},
+  {no:'20.4',n:'电动机',e:['wireForce','coilTwist','motorContinuous'],gap:[]},
+  {no:'20.5',n:'跨学科实践：制作简易直流电动机',newOnly:true,e:[],gap:[],p:['制作简易直流电动机']},
+  /* 新版把它挪到 20.6，旧版是 20.5；同一节两版只换编号，不换内容 */
+  {no:'20.6',noOld:'20.5',n:'磁生电',e:['inductionCondition','handGenerator'],gap:[]}
+ ]},
+ {b:'9',no:'第二十一章',name:'电磁波及其应用',oldName:'信息的传递',fix:'力学实验台-分层源码.html',s:[
+  {no:'21.1',n:'电磁波的海洋',old:'现代顺风耳──电话',e:['emWaveGeneration','emWaveVacuum'],gap:[]},
+  {no:'21.2',n:'广播、电视和移动通信',e:['emWaveTxRx'],gap:[]},
+  {no:'21.3',n:'卫星通信和光纤通信',old:'越来越宽的信息之路',e:['waterLightGuide'],gap:[]}
+ ]},
+ {b:'9',no:'第二十二章',name:'能源与可持续发展',fix:'力学实验台-分层源码.html（要新建主题）',s:[
+  {no:'22.1',n:'能源利用的现状和面临的挑战',old:'能源',e:[],gap:[]},
+  {no:'22.2',n:'新能源的发展',old:'核能',e:[],gap:[]},
+  {no:'22.3',n:'跨学科实践：为节约能源设计方案',newOnly:true,e:[],gap:[],p:['为节约能源设计方案']}
+ ]}
+];
+/* 2024 新版与旧版的差异提示（教材规范性依据，见页脚） */
+const VER_NOTE = {
+ '2024':'当前按人教版（2024）目录：1.4 叫「速度的测量」、9.4 是跨学科实践、流体压强与流速移到 9.5、九全 13 章从「热量 比热容」开始、21 章叫「电磁波及其应用」；新版还在 2.5／3.5／10.4／14.4／16.5／18.3／19.3／20.5／22.3 单列了跨学科实践节（黄卡），其中 18.3 是「为家庭节约用电提建议」，不是旧版的「测量小灯泡的电功率」。课件里的《流体压强与流速的关系》这一页名仍是旧版叫法。',
+ 'old':'当前按人教版旧版目录：1.4「测量平均速度」、9.4「流体压强与流速的关系」、12.2「滑轮」／12.3「机械效率」、13.1「分子热运动」、18.3「测量小灯泡的电功率」、20.5「磁生电」、21 章「信息的传递」；旧版没有跨学科实践节，黄卡全部隐藏。切回 2024 新版可看到新版把 9.4 改成跨学科实践。'
+};
+const BOOKS={'8a':'八年级上册','8b':'八年级下册','9':'九年级全一册'};
+
+let book='8a', ver='2024', query='', onlyDone=false, opened=new Set(), current=null;
+/* 用户说的是「把所有的实验列出来」，所以进入某一册时默认整册全展开，
+ * 章头仍可单独收起；上面的小按钮负责一键收起／展开全部。 */
+/* 章不再折叠，换册时把当前章落到该册第一章（若当前章不在这一册） */
+function expandBook(b){
+  const first=C.find(c=>c.b===b);
+  if(first&&!C.some(c=>c.b===b&&c.no===chapter))chapter=first.no;
+}
+function syncToggle(){el('#toggleAll').textContent='看本册速览';}
+
+const el=(s,r=document)=>r.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const secName=(s)=>ver==='old'?(s.old||s.n):s.n;
+const secNo=(s)=>ver==='old'?(s.noOld||s.no):s.no;
+const chName=(c)=>ver==='old'?(c.oldName||c.name):c.name;
+/* 同一个节号在两版里可能装不同内容（18.3 旧版是「测量小灯泡的电功率」，
+ * 新版是跨学科实践；20.5/20.6 只换编号）。所以节号、实验卡、待补卡、
+ * 实践卡都按版本读同一份配置，不另建第二套目录。 */
+const secExps=s=>(ver==='old'&&s.eOld)?s.eOld:(s.e||[]);
+const secGaps=s=>(ver==='old'&&s.gapOld)?s.gapOld:(s.gap||[]);
+const secPrac=s=>(ver==='old'&&s.pOld)?s.pOld:(s.p||[]);
+/* newOnly=只有 2024 新版有的节；oldOnly=只有旧版有的节。
+ * 统计与目录共用这一个过滤，否则旧版会把新版的跨学科实践也数进去。 */
+const visibleSecs=c=>c.s.filter(s=>!(ver==='old'&&s.newOnly)&&!(ver==='2024'&&s.oldOnly));
+const countDone=c=>visibleSecs(c).reduce((a,s)=>a+secExps(s).length,0);
+const countGap=c=>visibleSecs(c).reduce((a,s)=>a+secGaps(s).length,0);
+const countPrac=c=>visibleSecs(c).reduce((a,s)=>a+secPrac(s).length,0);
+
+function renderStats(){
+  const done=Object.keys(E).length;
+  const gaps=C.reduce((a,c)=>a+countGap(c),0);
+  const prac=C.reduce((a,c)=>a+countPrac(c),0);
+  const covered=C.filter(c=>countDone(c)>0).length;
+  el('#stats').innerHTML=
+    '<span class="pill">已做实验 <b>'+done+'</b> 个</span>'+
+    '<span class="pill">课本 <b>'+C.length+'</b> 章，有实验的 <b>'+covered+'</b> 章</span>'+
+    '<span class="pill">课本演示还没做 <b>'+gaps+'</b> 条</span>'+
+    '<span class="pill">跨学科实践 <b>'+prac+'</b> 项（不是演示）</span>'+
+    '<span class="pill">目录口径：'+(ver==='2024'?'人教版 2024 新版':'人教版旧版')+'</span>';
+  el('#verNote').textContent=VER_NOTE[ver];
+}
+/* 搜索只按「卡片自己的文字」匹配：搜「奥斯特」就只出奥斯特那张，
+ * 不因为同一章里有一张命中，就把整章的待补演示一起带出来。旧版写法会这样。 */
+const cardHit=t=>!query||String(t).toLowerCase().indexOf(query.toLowerCase())>=0;
+const expText=k=>{const x=E[k];return x?[x.n,x.g,x.w].join(' '):'';};
+let chapter=null;
+/* 左列：只放章，点一下换右边那一章的节。章不再自己展开，少一层折叠 */
+const visibleChapters=()=>C.filter(c=>c.b===book&&(!onlyDone||countDone(c)>0));
+/* 勾了「只看已做」后左栏会藏掉没有已做实验的章。右栏就不能还停在那一章，
+ * 否则左栏没有选中项、右栏却有内容 —— 主从视图的上下文在撒谎。 */
+function ensureChapterVisible(){
+  const vis=visibleChapters();
+  if(vis.length&&!vis.some(c=>c.no===chapter))chapter=vis[0].no;
+}
+function renderToc(){
+  const host=el('#chapters'); host.innerHTML='';
+  const list=C.filter(c=>c.b===book);
+  /* 左栏要有自己的名字，并且选中章始终高亮：搜索时右栏虽是跨章结果，
+   * 左栏的「我现在在哪一章」不能跟着消失，否则主从视图的上下文就撒谎了。 */
+  el('#tocTitle').textContent=BOOKS[book]+' · 章目录'+
+    (onlyDone?'（只看已做 '+visibleChapters().length+'／'+list.length+' 章）':'（'+list.length+' 章）');
+  for(const c of list){
+    const done=countDone(c);
+    if(onlyDone&&done===0)continue;
+    const d=document.createElement('div');
+    d.className='chapter'+(c.no===chapter?' on open':'');
+    d.dataset.chNo=c.no;
+    d.innerHTML='<button class="ch-head" data-chapter="'+esc(c.no)+'"><span class="ch-no">'+esc(c.no)+'</span>'+
+      '<span class="ch-name">'+esc(chName(c))+'</span>'+
+      '<span class="ch-count">已做 '+done+' · 待补 '+countGap(c)+(countPrac(c)?' · 实践 '+countPrac(c):'')+'</span></button>';
+    host.appendChild(d);
+  }
+  if(!host.children.length)host.innerHTML='<div class="empty"><b>没找到</b>关掉「只看已做」。</div>';
+  host.querySelectorAll('[data-chapter]').forEach(b=>b.onclick=()=>selectChapter(b.dataset.chapter));
+}
+/* 窄屏堆叠时，点章要把右栏滚进可视区；sticky 顶栏不减掉会盖住章标题 */
+function scrollToStage(){
+  if(window.innerWidth>900)return;
+  const t=el('#stage').getBoundingClientRect().top+window.scrollY;
+  const hh=document.querySelector('header').getBoundingClientRect().height;
+  window.scrollTo(0,Math.max(0,t-hh-8));
+}
+/* 点进实验后，窄屏该对齐的是「课件 iframe 的上沿」而不是详情区上沿：
+ * 390px 的 sticky 顶栏有 357px，若把详情区顶到它下面，课件上沿会落到 615px，
+ * 首屏只剩 229px 能看；更糟的是直接 scrollIntoView 会把课件顶栏（含回目录链接）
+ * 藏到吸顶栏后面。对齐 iframe 上沿，蓝条、页签、实验按钮都在首屏里。 */
+/* ===== 全屏实验态 =====
+ * 点目录项进实验 → 整页只剩课件；点左下角「← 收起全屏」→ 露出左栏章目录与详情信息／换课。
+ * 课件里那颗「← 回初中物理实验室」是回选课首页，走 openFromHash 的 &toc=1 分支。 */
+function enterFull(){
+  document.body.classList.add('full-exp');
+  const b=el('#fullBack');
+  if(b){b.hidden=false;b.onclick=()=>{exitFull();writeResume('');try{window.scrollTo(0,0)}catch(e){}};}
+  try{window.scrollTo(0,0)}catch(e){}
+}
+function exitFull(){
+  document.body.classList.remove('full-exp');
+  const b=el('#fullBack'); if(b)b.hidden=true;
+}
+function scrollFrameIntoView(){
+  if(document.body.classList.contains('full-exp'))return; /* 全屏态不必滚动 */
+  const f=el('#expFrame')||el('#stage');
+  const hh=document.querySelector('header').getBoundingClientRect().height;
+  const r=f.getBoundingClientRect();
+  const jump=()=>{try{window.scrollTo(0,Math.max(0,r.top+window.scrollY-hh-8))}catch(e){}};
+  if(window.innerWidth<=900){jump();return;}
+  /* 宽屏但窗口矮（预览面板常见 1080×600／700）：不滚的话 iframe 上沿在 537px，
+   * 首屏只剩 63–163px，学生看一眼会以为「点了没进实验」。
+   * 只在首屏可见高度不足 260px 时滚一次；大窗口保持原滚动位置，不制造抖动。 */
+  const visible=Math.min(r.bottom,innerHeight)-Math.max(r.top,hh);
+  if(r.top>=hh+4&&visible>=260)return;
+  jump();
+}
+function selectChapter(no){
+  chapter=no; query=''; el('#q').value='';
+  renderToc(); showSections();
+  el('#sections').scrollTop=0;
+  scrollToStage();
+}
+/* 一节里有哪些卡。59 个节一个实验都没有，必须留在目录里并如实说明，不能凭空消失 */
+function cardsHtml(s,c,fix,label){
+  let h='<div class="items">', n=0;
+  for(const k of secExps(s)){
+    const x=E[k]; if(!x||!cardHit(expText(k)))continue;
+    n++;
+    h+='<button class="item" data-exp="'+k+'" data-ch="'+esc(c.no)+'" data-sec="'+esc(label)+'">'+
+      '<span class="nm">'+esc(x.n)+'</span><span class="badge ok">已做</span>'+
+      (x.tag?'<span class="badge warn">有说明</span>':'')+
+      '<span class="meta">'+esc(FILES[x.f].n)+' · '+esc(x.g)+'</span></button>';
+  }
+  if(!onlyDone){
+    for(const g of secGaps(s)){
+      if(!cardHit(g))continue; n++;
+      h+='<button class="item todo" data-gap="'+esc(g)+'" data-ch="'+esc(c.no)+'" data-sec="'+esc(label)+'" data-fix="'+fix+'">'+
+        '<span class="nm">'+esc(g)+'</span><span class="badge no">还没做</span>'+
+        '<span class="meta">课本演示 · 点开看补它要改哪个文件</span></button>';
+    }
+    for(const t of secPrac(s)){
+      if(!cardHit(t))continue; n++;
+      h+='<button class="item prac" data-prac="'+esc(t)+'" data-ch="'+esc(c.no)+'" data-sec="'+esc(label)+'" data-fix="'+fix+'">'+
+        '<span class="nm">'+esc(t)+'</span><span class="badge prac">实践活动</span>'+
+        '<span class="meta">新版课本的跨学科实践 · 不是演示实验</span></button>';
+    }
+  }
+  if(!n)h+='<div class="sec-note">这一节课件里还没有实验页，课本也没在这里列演示；先按课本看别的节。</div>';
+  return h+'</div>';
+}
+function bindCards(host){
+  /* 点整张节卡进这一节的实验；卡里那几张具体实验／待补卡自己处理，别冒泡抢走 */
+  host.querySelectorAll('[data-sec-open]').forEach(card=>card.onclick=e=>{
+    if(e.target.closest('.item'))return;
+    showSection(card.dataset.secOpen);
+  });
+  host.querySelectorAll('[data-exp]').forEach(b=>b.onclick=()=>showExp(b.dataset.exp,b.dataset.ch,b.dataset.sec));
+  host.querySelectorAll('[data-gap]').forEach(b=>b.onclick=()=>showGap(b.dataset.gap,b.dataset.ch,b.dataset.sec,b.dataset.fix));
+  host.querySelectorAll('[data-prac]').forEach(b=>b.onclick=()=>showPractice(b.dataset.prac,b.dataset.ch,b.dataset.sec,b.dataset.fix));
+}
+/* 右列：当前章的节，每张卡里直接是这一节的实验。搜索时改成跨章命中结果 */
+function renderSections(){
+  const host=el('#sections');
+  const list=C.filter(c=>c.b===book);
+  const searching=!!query;
+  const scope=searching?list:list.filter(c=>c.no===chapter);
+  /* 窄屏没有常驻左栏，点章进来后要给一个明确的「回到章列表」出口 */
+  let h='<button class="mini" id="backToChapters">← 换一章</button>';
+  if(searching){
+    h+='<h2 class="ch-title">搜索「'+esc(query)+'」的结果</h2>'+
+       '<p class="ch-sub">按卡片文字匹配，跨本册所有章；清空搜索回到章 → 节。</p>';
+  }else{
+    const c=list.find(c=>c.no===chapter)||list[0];
+    h+='<h2 class="ch-title">'+esc(c.no)+'　'+esc(chName(c))+'</h2>'+
+       '<p class="ch-sub">这一章共 '+visibleSecs(c).length+' 节 · 已做 '+countDone(c)+' 个实验 · 待补 '+countGap(c)+' 条演示'+
+       (countPrac(c)?' · 跨学科实践 '+countPrac(c)+' 项':'')+'。点节名就进这一节的实验；节里也列出每一课，可以直接跳到某一课。</p>';
+  }
+  let shown=0;
+  for(const c of scope){
+    for(const s of visibleSecs(c)){
+      const exps=secExps(s), gaps=secGaps(s), pracs=secPrac(s);
+      if(onlyDone&&exps.length===0)continue;
+      if(searching && !(exps.some(k=>cardHit(expText(k))) || gaps.some(g=>cardHit(g))
+        || (onlyDone?false:pracs.some(t=>cardHit(t)))))continue;
+      const label=secNo(s)+'　'+secName(s);
+      const nExps=doneExps(s).length;
+      /* 标题与提示同一行，节卡高度不变；提示按真实数量分两种，0 实验节不许写「进入实验」 */
+      h+='<div class="sec-card" data-sec-open="'+esc(secKey(c,s))+'" data-sec-card="'+esc(secKey(c,s))+'">'+
+         '<div class="sec-head"><div class="sec-t">'+(searching?esc(c.no)+' · ':'')+esc(label)+'</div>'+
+           '<span class="sec-go">'+(nExps?'进入这一节的实验 ›':'看这一节 ›')+
+             '<b>'+(nExps?nExps+' 个已做':'暂无实验页')+'</b></span></div>'+
+         cardsHtml(s,c,esc(c.fix),label)+'</div>';
+      shown++;
+    }
+  }
+  if(!shown)h+='<div class="empty"><b>没找到</b>换个关键字，或关掉「只看已做」。</div>';
+  host.innerHTML=h;
+  bindCards(host);
+  const bb=el('#backToChapters',host);
+  if(bb)bb.onclick=()=>{
+    el('#toc').scrollTop=0;
+    const t=el('#toc').getBoundingClientRect().top+window.scrollY;
+    const hh=document.querySelector('header').getBoundingClientRect().height;
+    window.scrollTo(0,Math.max(0,t-hh-8));
+  };
+}
+function showSections(){
+  exitFull();
+  /* 任何明确的「回目录」动作都把跨重载标记清掉：重载后老老实实停在章节页，
+   * 不把用户主动打开的目录又拽回实验（第六十六节试过那种自动恢复，已撤回）。 */
+  writeResume('');
+  current=null;
+  ensureChapterVisible();
+  el('#detail').hidden=true; el('#detail').innerHTML='';
+  el('#sections').hidden=false;
+  renderToc(); renderSections(); showResume();
+  /* 第七十节：不再清 hash。网址里带 #exp= 也只当「外部贴进来的深链」读过就算，
+   * 目录形态靠页面内部状态切换，写一次网址就会让预览面板重载（见第六十九节源码实证）。 */
+}
+function openDetail(){
+  /* 只有 showExp() 会在本函数之后调 enterFull()；其余详情页（这一节的卡、
+   * 没做的演示说明、实践活动）一律回到目录形态，不能停在「整页只剩课件」。 */
+  exitFull();
+  el('#sections').hidden=true;
+  el('#detail').hidden=false;
+}
+function crumb(ch,sec){return '<div class="crumb">'+esc(BOOKS[book])+'　›　<span>'+esc(ch)+'</span>　›　'+esc(sec)+'</div>';}
+function backBtn(){return '<button class="btn ghost" id="back">← 返回这一章的节</button>';}
+function bindBack(){const b=el('#back');if(b)b.onclick=()=>{showSections();};}
+/* 正式入口的「从这里开始」：按课本顺序找本册第一个真有实验页的节，
+ * 不是放假推荐、不是随机挑一课，也不是印一段说明就算入口。
+ * 顶栏那颗按钮和速览里那颗按钮读同一份结果，不另写第二套起点。 */
+function firstStart(){
+  const list=C.filter(c=>c.b===book);
+  for(const c of list){
+    for(const s of visibleSecs(c))if(doneExps(s).length)return {c:c,s:s};
+  }
+  return null;
+}
+function startFromHere(){const hit=firstStart();if(hit)showSection(secKey(hit.c,hit.s));}
+/* 本册速览（点左列「看本册速览」才出现）：只列真实统计，不预选实验、不放假数据 */
+function showOverview(){
+  exitFull();
+  current=null;
+  const list=C.filter(c=>c.b===book);
+  const sum=k=>list.reduce((a,c)=>a+k(c),0);
+  const done=sum(countDone), gaps=sum(countGap), prac=sum(countPrac);
+  const last=readLast();
+  const start=firstStart();
+  let h='<h2 class="ov-title">'+esc(BOOKS[book])+' · 本册速览</h2>'+
+    '<p class="ov-lead">这一册共 '+list.length+' 章。点左边一章，右边列出那一章的节；点节名就进这一节的实验台，节里每一课的卡片也能单独跳。</p>'+
+    '<div class="ov-stats">'+
+      '<div class="ov-stat"><b>'+done+'</b><span>已做实验</span></div>'+
+      '<div class="ov-stat"><b>'+gaps+'</b><span>还没做的演示</span></div>'+
+      '<div class="ov-stat"><b>'+prac+'</b><span>跨学科实践</span></div>'+
+    '</div>'+
+    (start?'<div class="btnrow"><button class="btn pri" id="ovStart">从这里开始：'+
+      esc(secNo(start.s)+'　'+secName(start.s))+' →</button></div>':'')+
+    '<div class="ov-h">按章看这一册 · 点一行就换到那一章的节</div><div class="ov-rows">';
+  for(const c of list){
+    h+='<button class="ov-row" data-jump="'+esc(c.no)+'">'+
+      '<span class="no">'+esc(c.no)+'</span><span class="nm">'+esc(chName(c))+'</span>'+
+      '<span class="ct">已做 '+countDone(c)+' · 待补 '+countGap(c)+(countPrac(c)?' · 实践 '+countPrac(c):'')+'</span></button>';
+  }
+  h+='</div>';
+  /* 真实数据 + 能直接点的入口：不是「示例内容」，是当前册当前版本真没做的演示 */
+  const gapsAll=[];
+  for(const c of list)for(const s of visibleSecs(c))for(const g of secGaps(s))gapsAll.push({g:g,c:c,s:s});
+  if(gapsAll.length){
+    h+='<div class="ov-h" style="margin-top:12px">这一册还没做的演示 · 先看 3 条</div><div class="ov-rows">';
+    for(const x of gapsAll.slice(0,3)){
+      h+='<button class="ov-row gap" data-gap-jump="'+esc(x.g)+'" data-ch="'+esc(x.c.no)+'" data-sec="'+esc(secNo(x.s))+'　'+esc(secName(x.s))+'" data-fix="'+esc(x.c.fix)+'">'+
+        '<span class="nm">'+esc(x.g)+'</span><span class="ct">还没做 ›</span></button>';
+    }
+    h+='</div>';
+  }
+  if(last&&E[last])h+='<div class="btnrow"><button class="btn pri" id="ovResume">继续上次：'+esc(E[last].n)+' →</button></div>';
+  h+='<div class="box" style="margin-top:12px"><h3>怎么找课</h3><p>左边点章，右边就出现这一章的节；点节名直接进这一节的实验，也可以点节里某一课的卡片直接跳过去。或搜实验名／器材名；只想看已经做过的就勾「只看已做」。切「人教版旧版」可以对照旧教材的节号。</p></div>';
+  h+='<div class="ov-foot">灰色虚线卡是课本里有、课件还没做的演示；黄色卡是新版课本的跨学科实践，点进去会写清它不是演示实验、补它要改哪个文件。<br>'+
+    '<b>章和节在同一页：左边是章，右边是当前章的节；点节名就直接进这一节的实验台</b>：四套正式课件已各加一段读 ?exp= 的定位代码，目录把实验键传过去，课件自动选中那一课；一节里有 2–4 个实验时，实验页顶部一行可以换，'+Object.keys(E).length+' 个入口一个不丢。没有实验页的节只给说明，不假装有实验。四套课件顶栏都留了「← 课本目录」，不带参数直接打开课件时也能回本页；默认首屏仍是原来那一页。仿真不替代动手实验。</div>';
+  el('#detail').innerHTML=h;
+  el('#detail').querySelectorAll('[data-jump]').forEach(b=>b.onclick=()=>jumpChapter(b.dataset.jump));
+  el('#detail').querySelectorAll('[data-gap-jump]').forEach(b=>b.onclick=()=>
+    showGap(b.dataset.gapJump,b.dataset.ch,b.dataset.sec,b.dataset.fix));
+  const st=el('#ovStart');
+  if(st&&start)st.onclick=startFromHere;
+  const r=el('#ovResume');
+  if(r)r.onclick=()=>{const hit=findSec(last);if(!hit)return;
+    book=hit.c.b;chapter=hit.c.no;
+    el('#bookTabs').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x.dataset.b===book));
+    renderStats();renderToc();showExp(last,hit.c.no,secNo(hit.s)+'　'+secName(hit.s));};
+  showResume(); openDetail();
+}
+/* 速览里的章行 = 换到那一章的节列表，不是把某一节滚一下 */
+function jumpChapter(no){selectChapter(no);}
+/* 节用「册 | 章号 | 节号」当稳定键：章号在三册里会重复（都有「第一章」），
+ * 不带册会串章。节号取配置里的 s.no（2024 版编号），切旧版只换显示文字。 */
+const secKey=(c,s)=>c.b+'|'+c.no+'|'+s.no;
+function findSection(key){
+  for(const c of C)for(const s of visibleSecs(c))if(secKey(c,s)===key)return {c:c,s:s};
+  return null;
+}
+/* 详情页面包屑里的「章号 + 节名」反查本节，用来列同一节的其它实验 */
+function sectionOf(ch,sec){
+  for(const c of C)if(c.b===book&&c.no===ch)
+    for(const s of visibleSecs(c))if(secNo(s)+'　'+secName(s)===sec)return {c:c,s:s};
+  return null;
+}
+const sectionSiblings=(ch,sec)=>{
+  const h=sectionOf(ch,sec);
+  return h?secExps(h.s).filter(k=>E[k]):[];
+};
+const doneExps=s=>secExps(s).filter(k=>E[k]);
+/* ken哥 拍板：章与节在同一页（左章右节），点节就进这一节的实验。
+ * 一节 2–4 个实验时进第一个，其余在实验页顶部一行切换，入口数由 E 表长度读出；
+ * 一节 0 个实验时如实给「这一节还没有实验页」＋待补清单，不假装有实验。 */
+function showSection(key){
+  const hit=findSection(key); if(!hit)return;
+  if(book!==hit.c.b){
+    book=hit.c.b;expandBook(book);
+    el('#bookTabs').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x.dataset.b===book));
+    syncToggle();
+  }
+  chapter=hit.c.no;query='';el('#q').value='';
+  renderStats();renderToc();
+  const label=secNo(hit.s)+'　'+secName(hit.s);
+  const exps=doneExps(hit.s);
+  if(exps.length){showExp(exps[0],hit.c.no,label);return;}
+  showSectionEmpty(hit.c,hit.s,label);
+}
+function showSectionEmpty(c,s,label){
+  current={type:'sec',key:secKey(c,s)};
+  /* 空状态不能只解释，要给一个能直接点的去处：跳到本章第一个真有实验的节。
+   * 依据 NN/g 空状态三件事（说清状态／给一点线索／给一条直接路径）。 */
+  const next=visibleSecs(c).find(t=>doneExps(t).length);
+  const jump=next?'<div class="btnrow"><button class="btn pri" id="secJump">去本章能做的实验：'+
+    esc(secNo(next)+'　'+secName(next))+' →</button></div>':
+    '<div class="btnrow"><button class="btn ghost" id="secJump">这一章还没有已做的课 · 看本册速览 →</button></div>';
+  el('#detail').innerHTML=
+    '<div class="deepbar">'+crumb(c.no,label)+
+      '<div class="act">'+backBtn()+'</div></div>'+
+    '<h2 class="ttl">'+esc(label)+' <span class="badge no">这一节还没有实验页</span></h2>'+
+    '<div class="box"><h3 class="sec-empty-title">按课本目录，这一节课件里还没有对应的实验页</h3>'+
+      '<p>下面列的是课本里有、课件还没做的演示或跨学科实践；点开只给「补它要改哪个文件」的说明，不是能动手的实验。带「已做」的课都收在别的节里，别把说明当成实验。</p></div>'+
+    jump+
+    cardsHtml(s,c,esc(c.fix),label)+
+    '<div class="honest">这里没有「进入实验」按钮，也不会嵌一份假课件：这一节确实没有可做的实验页。上面那颗按钮可以直接去本章真能动手的那一课；点「← 返回这一章的节」也可以换一节。 **〔教材规范性·人教版 2024 八下 7.1《力》图 7.1-4 与配套教材演示，多来源一致，强〕**教材用图 7.1-4 演示「小铁球受到磁体的作用」：小铁球静止在桌面上，磁体靠近时由静止开始运动；让小铁球从斜面上滚下、沿运动方向放一个磁体，速度变大；在路径侧旁放一个磁体，运动方向改变；由此说明物体运动快慢或方向改变都是运动状态发生变化。另一条教材演示用厚玻璃瓶盛满水、瓶口用带细玻璃管的橡胶塞塞严，用手挤压瓶壁，观察细玻璃管中水柱升起，把肉眼看不清的微小形变靠细管液柱放大显示（转换法）。〔教材配套教案／导学案·中〕把两条演示分别归入「力的作用效果」与「转换法／微小形变放大」，要求与不放磁体、没塞严橡胶塞作对照。〔本项目工程判断·弱〕磁体吸引力按 F∝1/r² 作课堂示意的逐帧积分、管截面积 S 与液柱格数按 h=ΔV/S 折算，像素位置、速度单位、挤压档位、液柱格数全是课堂示意量，不是教材给的数据、也不是实测；画面底部与状态栏均标「课堂示意，不是教材给的实测数据」，课件只给现象，结论由学生在第 ③ 步自己写。〔本项目实测〕本轮把 7.1 两条待补演示做成第 68–69 个已做实验，待补演示由 58 条减到 56 条；力学内核新增两份一帧同源的教材规则与过程帧，元件表两行注册两套教材装置，宿主新增两条宽记录表与两个结论闸门，两课都接上逐帧运动层，节卡与实验卡两条入口都能进这两课。仿真不替代动手实验。</div>';
+  bindCards(el('#detail'));bindBack();
+  const j=el('#secJump');
+  if(j)j.onclick=()=>{ if(next)showSection(secKey(c,next)); else showOverview(); };
+  openDetail();
+  scrollToStage();
+}
+function showExp(k,ch,sec){
+  const x=E[k]; if(!x)return;
+  const F=FILES[x.f];
+  /* k 是目录里的稳定键；电路用 d（c1–c10）当网址参数，页面仍给人读「第 N 关」 */
+  const deep=x.d||x.k;
+  const src=F.f+'?exp='+encodeURIComponent(deep);
+  const sib=sectionSiblings(ch,sec);
+  /* 一节里有多个实验时，点节默认进第一个，其余在这行直接换，
+   * 不用退回目录再找；顶层网址不变（第六十六节），发给课件的 ?exp= 和「记住上次」照旧同步。 */
+  const sibHtml=sib.length>1
+    ? '<div class="sec-switch"><span>这一节共 '+sib.length+' 个实验 · 换一个：</span>'+
+      sib.map(t=>'<button class="chip'+(t===k?' on':'')+'" data-exp-switch="'+esc(t)+'" data-ch="'+esc(ch)+'" data-sec="'+esc(sec)+'">'+esc(E[t].n)+'</button>').join('')+'</div>'
+    : '';
+  current={type:'exp',k:k};
+  storeLast(k); writeResume(k);
+  /* 🔴 不再写 #exp=键：页内点课改顶层网址会让预览面板重载（第六十九节源码实证）。
+   * 发给课件的稳定参数是 iframe 的 ?exp=，「记住上次」走 storeLast()；
+   * 当前这一课另用 window.name 留一份跨面板重载的落脚点（第七十一节），
+   * 三者都不需要改顶层网址。 */
+  el('#detail').innerHTML=
+    '<div class="deepbar">'+crumb(ch,sec)+
+      '<div class="act"><button class="btn pri" id="open">在新标签打开 ↗</button>'+backBtn()+'</div></div>'+
+    '<h2 class="ttl">'+esc(x.n)+' <span class="badge ok">已做</span></h2>'+
+    '<p class="deepgoal"><b>这一课要观察：</b>'+esc(x.w)+'</p>'+sibHtml+
+    '<details class="expinfo"><summary>器材 · 入口信息 · 需要说清的一件事（点开看）</summary>'+
+      '<div class="box"><h3>器材</h3><p>'+esc(x.g)+'</p></div>'+
+      (x.tag?'<div class="box" style="background:var(--amber-soft);border-color:#f6d9a8"><h3 style="color:var(--amber)">需要说清的一件事</h3><p>'+esc(x.tag)+'</p></div>':'')+
+      '<div class="box"><h3>入口信息</h3><div class="kv">'+
+        '<b>正式文件</b><span>'+esc(F.f)+'</span>'+
+        '<b>课件内定位</b><span>'+esc(x.k)+'</span>'+
+        '<b>发给课件的键</b><span>'+esc(deep)+'</span>'+
+        '<b>目录口径</b><span>'+(ver==='2024'?'人教版 2024 新版':'人教版旧版')+'</span>'+
+      '</div></div>'+
+      '<div class="honest"><b>下面嵌的是正式课件本身，不是截图也不是示意图。</b>四套课件都加了读网址参数的代码：目录把实验键传进去，课件自动跳到那一课（电路落在对应关卡，但「先选猜想」这一步不会替你点掉）。课件里照常拖器材、改参数、记数据、切页签；这一节要是有别的实验，用标题下面那一行直接换，网址始终不变。点课件顶部的「← 回课本目录」会回到本页，再点上面的「返回这一章的节」就能换节。想用大窗口，点「在新标签打开」。</div>'+
+    '</details>'+
+    '<iframe id="expFrame" src="'+esc(src)+'" title="'+esc(x.n)+' · 正式课件实验台"></iframe>';
+  el('#open').onclick=()=>window.open(src,'_blank');
+  el('#detail').querySelectorAll('[data-exp-switch]').forEach(b=>b.onclick=()=>{
+    if(b.dataset.expSwitch!==k)showExp(b.dataset.expSwitch,b.dataset.ch,b.dataset.sec);
+  });
+  bindBack(); showResume(); openDetail();
+  enterFull();
+}
+function showGap(g,ch,sec,fix){
+  current={type:'gap',g:g};
+  el('#detail').innerHTML=crumb(ch,sec)+
+    '<h2 class="ttl">'+esc(g)+' <span class="badge no">还没做</span></h2>'+
+    '<div class="tagline">课本／教案里写明的演示实验，四套课件源码里没有对应实验页。</div>'+
+    '<div class="box"><h3>补它要改哪个文件</h3><p>'+esc(fix)+'</p></div>'+
+    '<div class="box"><h3>按本项目规范补的时候要带上</h3><ul class="gaplist">'+
+      '<li>物理规则先写进内核，再由画法和读数读同一份结果，不在页面里另写公式</li>'+
+      '<li>先猜 → 记录 → 图 → 自己写结论 → 闯关判定，答案不提前印</li>'+
+      '<li>器材按教材实物画，读数、指针、位置由物理量驱动，不用假动画</li>'+
+      '<li>重打包交付单文件，补专项与截图，再跑统一口径全量回归</li>'+
+    '</ul></div>'+
+    '<div class="btnrow">'+backBtn()+'</div>'+
+    '<div class="honest">上面是「补它要怎么改」的说明，课件里还没有这一页，所以这里没有「进入实验」的按钮；别把说明当成已经做好的实验。</div>';
+  bindBack(); openDetail();
+  scrollToStage();
+}
+function showPractice(t,ch,sec,fix){
+  current={type:'prac',t:t};
+  el('#detail').innerHTML=crumb(ch,sec)+
+    '<h2 class="ttl">'+esc(t)+' <span class="badge prac">实践活动</span></h2>'+
+    '<div class="tagline">人教版（2024）课本单列的一节跨学科实践：要动手做一件东西，不是演示实验，也不能按「补一个演示页」的方法去做。</div>'+
+    '<div class="box"><h3>为什么它单独算一类，不算「还没做的演示」</h3><p>旧版课本没有这一节，新版把它加在章末。它要的是选材、制作、测试、改进一串动作，用「补一个演示实验页」的口径去数会数错，也会把补法写错。</p></div>'+
+    '<div class="box"><h3>真要补，改哪个文件</h3><p>'+esc(fix)+'</p></div>'+
+    '<div class="box"><h3>按本项目规范补的时候要带上</h3><ul class="gaplist">'+
+      '<li>先说清这一节要做出什么、用什么量判断做得好不好，再定器材</li>'+
+      '<li>物理规则先写进内核，再由画法和读数读同一份结果</li>'+
+      '<li>留猜想、记录、自己写结论、再改一版的过程，不提前印答案</li>'+
+      '<li>重打包交付单文件，补专项与截图，再跑统一口径全量回归</li>'+
+    '</ul></div>'+
+    '<div class="btnrow">'+backBtn()+'</div>'+
+    '<div class="honest">上面是「补它要怎么改」的说明，课件里还没有这一页，也没有真的去做这个实践项目；所以这里没有「进入实验」按钮，别把说明当成已经做好的作品。**〔教材规范性·人教版 2024 八上 3.3 想想做做与配套课件，多来源一致，强〕**「取一张光滑的厚纸，做成小纸锅，纸锅里装些水，放在火上加热。注意不要让火苗烧到水面以上的纸，注意观察纸锅是否燃烧」；「把酒精擦在手背上…把酒精反复涂在温度计的玻璃泡上，用扇子扇，温度计读数有什么变化？如果温度计上不涂酒精，用扇子扇，读数会变化吗？」；液化演示「在两个同样的玻璃杯内，倒入同样多的温度相同的水，在两个杯口分别盖上冷玻璃片和热玻璃片，观察有什么现象产生」，并要求看清小水珠出现在玻璃片下表面、「白气」不是水蒸气。据此把 3.3 节三条待补演示做成第 50–52 个已做实验，**教材点名的想想做做优先做**，不用已有的《探究影响蒸发快慢的因素》顶替。〔教材教案／学案·中〕纸的着火点约 183 ℃、水沸点约 100 ℃，纸锅不燃的解释；温度计读数「先下降后上升」「不涂酒精时不变」。〔本项目工程判断·弱〕冷热档位、蒸发与传热系数、水珠颗数、纸温曲线都是课堂示意量，画面与内核均标「不是实测」；酒精页与《影响蒸发快慢的因素》共用同一份蒸发速率与汽化吸热关系，不另起公式。〔本项目实测〕待补演示由 75 条减到 72 条，3.3 节 5 个已做实验、gap 清空，节卡与实验卡两条入口都能进这三课。**〔教材规范性·人教版 2024 九全 13.1「热量 比热容」目录与教材实验，强〕**「比较不同物质吸热的情况」「气体扩散实验」都点名在 13.1 的待补清单里；教材要求等质量、同初温、相同加热条件（控制变量），按 Q=cmΔT 比较不同物质的吸热本领，分子不停做无规则运动、温度越高运动越剧烈。据此把这两条做成第 53–54 个已做实验，并按装置描述归位九全 13.1，不塞进八上第三章物态变化。〔厂商作品源码·seesciencelab.com 的 specific-heat／thermal-motion，经验总结，中〕只借「一份纯函数同时算两杯／两组」「固定种子同初态对照」「三种对照方式」「拖温度计与点选粒子」这些动作，不照搬 Canvas 单文件、不写网址分享、不印结论、不把高中拓展 √T 速率比当初中课标。〔本项目工程判断·弱〕干沙 840 J/(kg·℃)、粒子数 80／组、随机飞行速率与课堂 1 秒＝实验 10 秒全是课堂示意量，画面与内核均标「不是实测」或「拓展·理想化」；不模拟真实速度分布、对流与压强。〔本项目实测〕待补演示由 72 条减到 70 条，13.1 节 2 个已做实验，节卡与实验卡两条入口都能进这两课。**〔厂商作品源码·seesciencelab.com 的 melting／boiling，经验总结，中〕**只借「焓当状态量、温度从焓反解」「撤灯后净热转负」「到沸点后多出来的热变成水变少」「点曲线停在历史时刻、拖火焰改功率」这些动作，不照搬 Canvas 单文件、不写网址分享、不把 AB–FG 分段答案与常见问题印在首屏。〔外部资料·对方页面引用的 NIST Antoine 关联式，非教材规范性文件〕连续气压沸点按 60–101.3 kPa 作教学比较，页面三档仍是教材给的定性档，画面与状态栏均标〔拓展·理想化〕。〔本项目工程判断·弱〕水浴热容、散热系数、汽化减水速率、微观粒子振幅、1×/10×/30× 倍速全是课堂示意量，画面与内核均标「不是实测」；撤灯后液面只停住不回升、汽化掉的水不会自己回来，是对标作品没写清但按物理规律补上的边界。〔本项目实测〕熔化／沸腾两课新增撤灯时刻、连续气压、曲线回看、拖火焰、拖温度计与倍速空格键，做中学闭环与「先猜后揭、结论自己写」不变；已做实验仍是 54 个、待补演示仍是 70 条。**〔厂商作品源码·seesciencelab.com/melting 的 draw2d.js，经验总结，中〕**元件样式只借「金属四级灰阶、玻璃半透明、贝塞尔曲线灯体、火焰线性渐变＋蓝色内焰、粒子径向高光、圆角与刻度」这些绘制基元，翻成 SVG 渐变／高光／投影，由一张白名单一次覆盖 36 种器材；不照搬深色科技风、Canvas 单文件与首屏常见问题。〔本项目工程判断·弱〕浅色教材风的具体色值、投影系数与高光透明度；材质只是表现层，没有新增物理动作、公式或读数，物理读数与属性经专项逐条核对不变；每个 SVG 用自己的渐变命名空间，避免跨 SVG 引用让器材变透明。〔本项目实测〕已做实验仍 54 个、待补演示仍 70 条。〔教材规范性·人教版八上 3.4「想想做做」与图 3.4-1，多来源一致，强〕「在试管中放少量碘，塞紧盖子后放入热水中。当固态的碘变为紫色的碘蒸气并充满试管后，将试管从热水中拿出，再放入凉水中，碘蒸气又会变为固态的碘」；教材练习与应用第 1 题要求说明「为什么利用浇热水或浸在热水中的方式而不用酒精灯直接加热装有碘颗粒的玻璃容器」。〔教材练习参考答案／精读教材·中〕常压下碘熔点 113.7 ℃、酒精灯火焰约 500 ℃、标准大气压水沸点 100 ℃；〔教辅题库·中〕碘锤是密封锤形玻璃泡、两头向内凹陷，上端内凹处析出的碘比容器壁多。〔本项目工程判断·弱〕12 s 观察窗、紫色蒸气与内壁晶体的相对量、快慢系数均为课堂示意量，不是实测值；酒精灯一档只作教材练习 1 的错误对照，不拿「烧杯＋玻璃片＋酒精灯」的教案变体顶替教材装置。〔本项目实测〕本轮把 3.4 从待补演示移入已做实验，已做 55 个、待补演示 69 条。〔教材规范性·人教版 2024 八上 5.4《眼睛和眼镜》，多来源一致，强〕「眼球好像一架照相机。晶状体和角膜的共同作用相当于一个凸透镜，它把来自物体的光会聚在视网膜上，形成物体的像」「当睫状体放松时，晶状体比较薄，远处物体射来的光刚好会聚在视网膜上；当睫状体收缩时，晶状体变厚……近处物体射来的光会聚在视网膜上」；近视眼「来自远处某点的光会聚在视网膜前，到达视网膜时已经不是一点而是一个模糊的光斑」「利用凹透镜能使光线发散的特点」矫正；远视眼「来自近处一点的光还没有会聚成一点就到达视网膜了，在视网膜上形成一个模糊光斑」「利用凸透镜能使光会聚的特点」矫正；「科学世界」给出 Φ = 1/f（f 用 m）、度数 = Φ × 100、凸透镜正度数／凹透镜负度数。〔教材配套导学案／教案·中〕正常眼远点在无限远处、近点约 10 cm、明视距离约 25 cm；近视成因还有「晶状体太厚折光能力太强」与「眼球在前后方向上太长」两种，远视反之。〔外部经验总结·SeeScienceLab《眼睛与视力矫正》，非规范性文件〕只借「用聚散度把像落在视网膜前／后算成可比较的量」「把课本四步做成可点的情景」「眼中所见按离焦模糊」「关掉自动调节自己拖晶状体曲度」「结构名称从锚点引线」这五个本来做不出的动作；不照搬 60 D 等效焦度、5 D 调节力、1.336 眼内折射率、0.25 D 清晰阈值、老花眼独立类型、Canvas 深色主题与 Analytics；「自动配镜」只作验算按钮，不替学生下结论，也不做通关条件。〔本项目工程判断·弱〕简化眼把角膜与晶状体合成一个薄凸透镜、忽略镜眼距离；60 D／5 D／0.25 D 等是课堂示意值，像素位置也是课堂示意，不是教材数据、不是实测；已在画面底部、控件区与分析栏三处如实标注。〔本项目实测〕本轮把 5.4 从空节移入已做实验，已做 56 个、待补演示仍 69 条（5.4 原本就没有 gap 条目）。仿真不替代动手实验。**〔教材规范性·人教版 2024 八上 5.1《透镜》「演示 两种透镜对光的作用」与「想想做做」，多来源一致，强〕**「让平行于透镜主光轴的几束光射向凸透镜／凹透镜，观察光通过透镜后的偏折方向」；凸透镜对光有会聚作用、又叫会聚透镜，凹透镜对光有发散作用、又叫发散透镜；焦点、焦距、凸透镜两侧各有一个焦点且两侧焦距相等、焦距越小会聚作用越强；想想做做「让凸透镜正对着太阳光，把一张纸放在另一侧，调整距离，纸上出现一个很小、很亮的光斑，用刻度尺测量纸到凸透镜的距离即为焦距」。**〔教材规范性·人教版 2024 八上 5.2《生活中的透镜》「观察投影仪」，多来源一致，强〕**「把投影仪上的平面镜（反光镜）取下，将投影片放到载物台上，调节镜头，在天花板上就能得到投影片上图案清晰的像，观察像的大小、正倒」；镜头相当于凸透镜、屏幕相当于光屏，成倒立、放大的实像；平面镜改变光的传播方向；倒立放置投影片可以在屏幕上看到正立的像；投影片离镜头越近，像到镜头的距离越远、像越大。〔教材配套教案／导学案·中〕凹面镜增强照在投影片上的光、螺纹透镜聚光、三条特殊光线、虚焦点与反向延长线、f＜u＜2f 且 v＞2f。〔本项目工程判断·弱〕焦距档、光斑大小、物距／像距／放大倍数与屏幕位置全是 960×520 画面像素的课堂示意量，按 1/f=1/u+1/v 折算只为把教材定性结论画出来；画面底部、控件区与分析栏三处均标「不是教材数据、不是实测」，不把示意像素冒充教材给的 cm 数值或实测焦距；投影仪光路是装置剖面示意，不是精确成像作图。〔本项目实测〕本轮把 5.1／5.2 两条待补课本演示做成第 57–58 个已做实验，待补演示由 69 条减到 67 条，节卡与实验卡两条入口都能进这两课；光学实验台由 7 课 12 关扩到 9 课 18 关。仿真不替代动手实验。 **〔教材规范性·人教版 2024 八上 1.4《速度的测量》、3.1《温度》、6.1《质量》、6.2《密度》、6.3《测量液体和固体的密度》教材实验栏目与正文，多来源一致，强〕**1.4 实验「测量物体运动的平均速度」用刻度尺测路程、停表测时间，由 v=s/t 算各段平均速度，金属片放在斜面中部可只测上半段，下半段路程与时间由全程减上半段得到。3.1 实验「用温度计测量水的温度」要求先估测再测量，玻璃泡要全部浸入被测液体、不要碰到容器底或壁，等示数稳定后再读数，读数时玻璃泡不能离开液体、视线要与液柱上表面相平，记录要写数值和单位；教材同时给出温度计分度值与量程、并说明不需要估读。6.1「质量」讲托盘天平的使用：放在水平台面上、游码归零、调平衡螺母使横梁平衡，左物右码、加减砝码并移动游码，被测物体质量等于砝码总质量加游码所对刻度值；不能手拿砝码、潮湿物品与化学药品不能直接放盘、称量中不能再调平衡螺母、不能超过称量。6.2 教材以铝块为例给出体积 0／10／20／30／40／50 cm³ 与质量 0／27／54／81／108／136 g 的表，要求逐块算 m/V，再以 V 为横轴、m 为纵轴描点连线，得出同种物质质量与体积成正比、比值与物质种类有关，并定义 ρ=m/V。6.3 实验「测量液体和固体的密度」：盐水用烧杯和盐水总质量 m1、倒入量筒后体积 V、剩余盐水和杯质量 m2，得 m=m1−m2；小石块用排水法 V=V2−V1；量筒读数视线要与液面相平。〔教材配套教案／导学案／实验报告册·中〕「一放二拨三调四称五读六整」、砝码要用镊子夹取、俯视读数偏大仰视偏小、先测体积会让小石块沾水带出偏差、天平与量筒示意读数分组要求；〔本项目工程判断·弱〕各组的示意真值、路程与时间档位、计时早晚偏差、砝码与游码组合、铝块与盐水／石块的质量体积数值、天平与量筒的像素折算都是课堂示意量，不是教材给的数据、也不是实测；教材只给分度值、读数规则、铝块表与测量顺序，画面底部、控件区与状态栏均如实标「课堂示意，不是教材给的实测数据」。〔本项目实测〕本轮把 3.1／6.1／6.2 三条待补课本实验做成第 65–67 个已做实验，1.4 与 6.3 两课按教材验收实验重做（速度改分段测量与 s3／t3 差值、密度改盐水差值法与小石块排水法），待补演示由 62 条减到 58 条；力学内核新增五份一帧同源的教材测量规则、元件表五行注册五套教材装置、宿主新增五条宽记录表与五个结论闸门，按课时交付由 9 份增到 10 份（新增《物理-质量与密度.html》）。</div>';
+  bindBack(); openDetail();
+  scrollToStage();
+}
+/* 按当前目录口径找某个实验落在哪一章哪一节；18.3 与 20.6 会在两版里换位置 */
+function findSec(k){
+  for(const c of C)for(const s of visibleSecs(c))if(secExps(s).indexOf(k)>=0)return {c:c,s:s};
+  return null;
+}
+function showResume(){
+  const k=readLast();
+  const b=el('#resume');
+  if(k&&E[k]){b.hidden=false;b.textContent='继续上次：'+E[k].n;b.onclick=()=>{
+    const hit=findSec(k);
+    if(hit){book=hit.c.b;chapter=hit.c.no;
+      el('#bookTabs').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x.dataset.b===book));
+      renderStats();renderToc();showExp(k,hit.c.no,secNo(hit.s)+'　'+secName(hit.s));}
+  };}else b.hidden=true;
+}
+/* 切版本后，已经打开的实验详情必须跟着换节名／节号，不能停在旧版文字上 */
+function refreshStage(){
+  if(!current){showSections();return;}
+  if(current.type==='exp'){
+    const hit=findSec(current.k);
+    if(!hit){showSections();return;}
+    book=hit.c.b;chapter=hit.c.no;
+    el('#bookTabs').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x.dataset.b===book));
+    renderStats();renderToc();
+    showExp(current.k,hit.c.no,secNo(hit.s)+'　'+secName(hit.s));
+  }else showSections();
+}
+/* 事件绑定 */
+el('#verSeg').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+  ver=b.dataset.v;el('#verSeg').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));
+  renderStats();renderToc();refreshStage();};
+el('#bookTabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+  book=b.dataset.b;expandBook(book);
+  el('#bookTabs').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));
+  renderStats();renderToc();syncToggle();showSections();};
+el('#toggleAll').onclick=()=>{showOverview();};
+el('#startBtn').onclick=startFromHere;
+el('#q').oninput=e=>{query=e.target.value.trim();showSections();};
+el('#onlyDone').onchange=e=>{onlyDone=e.target.checked;showSections();};
+/* 初始化 + hash 导航：#exp=xxx 能直接落到某个实验。
+ * 同一页里只改 hash 不会重跑脚本，所以浏览器前进／后退、以及从别处贴链接进来，
+ * 都要靠 hashchange 显式接着走，不能只写一份初始化。 */
+function openFromHash(forceKey){
+  /* 第七十节：本页不写网址，所以没有「自己触发的 hashchange」需要屏蔽；
+   * 外部贴链接、浏览器前进后退仍由下面的 hashchange 接住。 */
+  /* 🔴 课件内「← 回初中物理实验室」带 #toc=1&exp=键：这一下是「回目录」，
+   * 不是「再进一次实验」。旧版把它当 #exp= 处理，点回目录会被立刻全屏拽回课件。
+   * 这里只把章／节定位回那一课，显示目录，不嵌 iframe、不 enterFull()。 */
+  const t=location.hash.match(/^#toc=1(?:&exp=(.+))?$/);
+  if(t){
+    exitFull();
+    expandBook(book);renderStats();renderToc();syncToggle();
+    const k=t[1]?decodeURIComponent(t[1]):'';
+    const hit=k&&E[k]?findSec(k):null;
+    if(hit){
+      book=hit.c.b;chapter=hit.c.no;query='';el('#q').value='';expandBook(book);
+      el('#bookTabs').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x.dataset.b===book));
+      renderStats();renderToc();syncToggle();
+    }
+    showSections();return;
+  }
+  const m=location.hash.match(/^#exp=(.+)$/);
+  /* 第七十一节：forceKey 来自 window.name 的跨重载标记；外部 #exp= 深链优先。 */
+  /* hashchange 监听会把事件对象当第一个参数传进来，只认字符串课名 */
+  const k=(typeof forceKey==='string'?forceKey:'')||(m?decodeURIComponent(m[1]):'');
+  if(k&&E[k]){
+    const hit=findSec(k);
+    if(hit){
+      book=hit.c.b;query='';el('#q').value='';expandBook(book);
+      el('#bookTabs').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x.dataset.b===book));
+      renderStats();renderToc();syncToggle();showExp(k,hit.c.no,secNo(hit.s)+'　'+secName(hit.s));return;
+    }
+  }
+  /* 没有 hash 时宽屏默认就是「选中第一章 + 右边列出它的节」，
+   * 不停在「还没选」的速览占位上；速览改由左栏那个按钮按需打开。 */
+  showSections();
+}
+window.addEventListener('hashchange',openFromHash);
+(function(){
+  const m=location.hash.match(/^#exp=(.+)$/);
+  const resume=readResume();
+  if((m&&E[decodeURIComponent(m[1])])||/^#toc=1/.test(location.hash))openFromHash();
+  else if(resume){expandBook(book);renderStats();renderToc();syncToggle();openFromHash(resume);}
+  else {expandBook(book);renderStats();renderToc();syncToggle();showSections();}
+})();
+/* Esc 也能收起全屏（学生主动操作），回到这一课的目录信息与同节其它实验 */
+window.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('full-exp')){exitFull();writeResume('')}});
+/* 🔴 课件里的「← 回初中物理实验室」在预览面板里点不动：
+ * 目录页被套在 sandbox iframe 中，课件再去导航 _top／_parent 会被浏览器以
+ * 「不允许导航祖先」拦掉。改由课件发一条消息，请外层目录页自己收起全屏、
+ * 显示章/节（不再清 #exp=，本页不写网址）；只认当前课件 iframe 发来的消息，别把来路不明的
+ * 页面消息当成回目录指令。收到后回一个确认，课件就不会再走兜底跳转。 */
+window.addEventListener('message',function(e){
+  const d=e&&e.data;if(!d||!d.__tocBack)return;
+  const f=document.querySelector('#expFrame');
+  if(!f||e.source!==f.contentWindow)return;
+  try{e.source.postMessage({__tocBackAck:true},'*')}catch(_){}
+  exitFull();showSections();
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,1455 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>初中声学实验台 · 做中学</title>
+<style>
+:root{--primary:#2563eb;--ink:#17233d;--muted:#61708f;--line:#dbe3f0;--panel:#f7f9fd;--ok:#16a34a;--bad:#dc2626;--warn:#d97706}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.6 "Microsoft YaHei",system-ui,sans-serif;color:var(--ink);background:#fff}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:12px 18px;border-bottom:1px solid var(--line);background:#fff;position:sticky;top:0;z-index:50}
+.brand{font-weight:800;font-size:17px}
+.brand small{display:block;font-size:11px;color:var(--muted);font-weight:400}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto}
+.tab{border:1px solid var(--line);background:#fff;color:var(--muted);border-radius:999px;padding:7px 16px;font-size:14px;cursor:pointer}
+.tab.on{background:var(--primary);border-color:var(--primary);color:#fff;font-weight:700}
+/* 常驻「回课本目录」：不带 ?exp= 单独打开课件时也看得见；带 ?exp= 时这颗链接
+ * 会被移进深链横条，全页始终只有一颗，不重复、不消失。 */
+.toc-home-link{display:inline-flex;align-items:center;white-space:nowrap;flex:0 0 auto;
+  min-height:28px;padding:3px 10px;border:1px solid #c9dcff;border-radius:999px;
+  background:#eaf1ff;color:#1d4ed8;font-size:12px;font-weight:700;line-height:1.4;text-decoration:none}
+.toc-home-link:hover{background:#dbe8ff}
+.wrap{max-width:1500px;margin:0 auto;padding:16px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:0 2px 10px rgba(23,35,61,.04)}
+.view{display:none}.view.on{display:block}
+.col{padding:14px}
+.col h3{margin:0 0 10px;font-size:15px;display:flex;align-items:center;gap:7px}
+.col h3::before{content:"";width:4px;height:15px;background:var(--primary);border-radius:3px}
+.lab{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px;align-items:start}
+/* 自由搭建页跟电路/光学保持一致：元件库在左，画布在中，元件设置在右 */
+.build-lab{grid-template-columns:170px minmax(0,1fr) 280px}
+.board-bar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.btn{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:8px;padding:6px 11px;font-size:13px;cursor:pointer}
+.btn:hover{border-color:var(--primary);background:#eff4ff}
+.btn.on{background:var(--primary);color:#fff;border-color:var(--primary)}
+.btn-mini{padding:2px 8px;font-size:11px;border-radius:999px;margin-left:4px;vertical-align:middle;line-height:1.4}
+.badge{display:inline-block;padding:3px 9px;border-radius:999px;background:#eef2fb;color:var(--muted);font-size:12px}
+.badge.ok{background:#dcfce7;color:#15803d}.badge.bad{background:#fee2e2;color:#b91c1c}.badge.warn{background:#fef3c7;color:#b45309}
+.board-box{background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+#board,#buildBoard{display:block;width:100%;height:auto;touch-action:none}
+.status{margin-top:9px;padding:9px 11px;border-radius:8px;background:#eef2fb;font-size:13px;line-height:1.6}
+.status.ok{background:#dcfce7;color:#15803d}.status.bad{background:#fee2e2;color:#b91c1c}.status.warn{background:#fef3c7;color:#b45309}
+.readout{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.ro{background:#fff;border:1px solid var(--line);border-radius:9px;padding:8px 10px}
+.ro b{display:block;font-size:11px;color:var(--muted);font-weight:600}
+.ro span{font-size:17px;font-weight:800;color:var(--primary)}
+.tip-small{font-size:12px;color:var(--muted);margin:10px 0 0;line-height:1.7}
+/* 右侧做中学三步栏：与力学课件同一份 InquiryCore.renderSteps() 渲染，样式等价搬过来。
+ * 一次只展开一块，300px 的右栏不会被三张长卡撑到屏幕外。 */
+#inquirySteps{margin-bottom:8px}
+#inquirySteps .step-tabs{display:flex;gap:4px;margin-bottom:5px}
+#inquirySteps .step-tab{flex:1 1 0;min-width:0;display:flex;justify-content:center;align-items:center;gap:4px;
+  border:1px solid var(--line);background:#fff;color:#475569;border-radius:7px;
+  padding:4px 3px;font-family:inherit;font-size:11px;line-height:1.3;white-space:nowrap;cursor:pointer}
+#inquirySteps .step-tab:hover{border-color:var(--primary);background:#f7faff}
+#inquirySteps .step-tab.on{border-color:var(--primary);background:#e0edff;color:#1d4ed8;font-weight:700}
+#inquirySteps .step-tab [data-step-state]{font-size:10px;font-weight:600;color:#94a3b8}
+#inquirySteps .step-tab.on [data-step-state]{color:#1d4ed8}
+#inquirySteps [hidden]{display:none!important}
+/* 本课内的「条件链」：一步只改一个条件，跟外部作品的 1/3 路线对齐，
+ * 但列的是这一课自己的步骤，不是别的实验。 */
+#lessonChain{margin-top:8px}
+.chain-title{font-size:12px;font-weight:700;color:#334155;margin-bottom:5px}
+.chain-row{display:flex;gap:6px;flex-wrap:wrap}
+.chain-btn{border:1px solid var(--line);background:#fff;color:#475569;border-radius:999px;
+  padding:5px 11px;font:inherit;font-size:12px;line-height:1.4;cursor:pointer;white-space:nowrap}
+.chain-btn:hover{border-color:var(--primary);background:#f7faff}
+.chain-btn.on{border-color:var(--primary);background:#e0edff;color:#1d4ed8;font-weight:700}
+.chain-progress{font-size:12px;color:var(--muted);line-height:1.6;margin-top:5px}
+.chain-progress b{color:#b45309}
+.kv{display:flex;justify-content:space-between;gap:8px;font-size:13px;padding:3px 0;border-bottom:1px dashed var(--line)}
+.kv b{color:var(--primary)}
+.field{margin:10px 0}
+.field label{display:block;font-size:13px;margin-bottom:4px;color:var(--muted)}
+.field input[type=range]{width:100%}
+.field input[type=number],.field select{width:100%;padding:6px;border:1px solid var(--line);border-radius:6px}
+.palette-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pcell{border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 4px;text-align:center;user-select:none;touch-action:none;cursor:grab;font-size:12px}
+.pcell:hover{border-color:var(--primary);background:#eff6ff}
+.pcell svg{display:block;margin:0 auto 3px}
+.ghost{position:fixed;z-index:200;pointer-events:none;transform:translate(-50%,-50%);background:#fff;border:2px dashed var(--primary);border-radius:8px;padding:4px 8px;font-size:12px;box-shadow:0 6px 18px rgba(23,35,61,.2)}
+#buildBoard.drop-active{border-color:var(--primary)}
+.handle{cursor:grab}
+.comp-hit{fill:transparent;cursor:pointer}
+.exp-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.exp-tab{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 13px;font-size:13px;cursor:pointer;color:var(--muted)}
+.exp-tab.on{background:var(--primary);color:#fff;border-color:var(--primary)}
+.single-lesson-bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.single-lesson-bar .exp-tab{cursor:default;font-weight:700}
+.single-lesson-label{font-size:12px;font-weight:700;color:var(--muted)}
+.single-lesson-hint{font-size:12px;color:var(--muted)}
+.single-note{font-size:12px;color:var(--muted);padding:4px 0}
+.doc{display:grid;gap:14px;max-width:1080px;margin:0 auto}
+.card{padding:18px 20px}
+.card h2{margin:0 0 10px;font-size:19px}
+.card h3{margin:14px 0 6px;font-size:15px}
+.card p,.card li{font-size:14px;line-height:1.9}
+.quest{display:flex;gap:10px;padding:11px 12px;border:1px solid var(--line);border-radius:10px;margin-bottom:9px;background:#fff;align-items:flex-start}
+.quest.done{border-color:#86efac;background:#f0fdf4}
+.qnum{width:26px;height:26px;flex:none;border-radius:50%;background:#eef2fb;color:var(--muted);display:flex;align-items:center;justify-content:center;font-weight:700}
+.quest.done .qnum{background:#16a34a;color:#fff}
+.quest h4{margin:0 0 3px;font-size:14px}
+.quest p{margin:0;font-size:12px;color:var(--muted)}
+.quest .state{font-size:12px;font-weight:700;color:var(--muted);white-space:nowrap}
+.quest.done .state{color:#15803d}
+.guess-box{margin:8px 0;padding:8px 10px;background:#f8fafc;border:1px dashed var(--line);border-radius:8px}
+.guess-q{font-size:12px;margin-bottom:4px}
+.guess-opt{display:block;font-size:12px;padding:2px 0;cursor:pointer}
+.guess-opt.on{font-weight:700;color:var(--primary)}
+.guess-note{font-size:11px;color:var(--muted);margin-top:4px}
+.shake{animation:sh .3s}@keyframes sh{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+/* 声波扩散圈：纯 CSS 驱动，不重画也一直在动；半径由 HTML 给定，速度快慢按频率设置 */
+.wave-ring{transform-origin:0 0;animation:waveRing 1.6s linear infinite}
+@keyframes waveRing{from{transform:scale(.08);opacity:.85}to{transform:scale(1);opacity:0}}
+.sound-waves path{animation:waveOut 1.4s ease-out infinite}
+@keyframes waveOut{from{transform:translateX(-14px);opacity:.15}to{transform:translateX(16px);opacity:.85}}
+/* 示波器波形横向滚动：画两整份，平移一份宽度，首尾无缝 */
+.scope-wave{animation:scopeScroll 1.6s linear infinite}
+.scope-wave-wide{animation:scopeScrollWide 1.6s linear infinite}
+@keyframes scopeScroll{to{transform:translateX(-108px)}}
+@keyframes scopeScrollWide{to{transform:translateX(-720px)}}
+/* 《听觉范围》动画：纯 CSS 驱动，不依赖重画。节奏（animation-duration）
+ * 一律由 AcousticsEngine.hearingFrame(f) 按频率给出，宿主不另写一套系数。 */
+.hearing-scope-wave{animation:hearingScroll 1.6s linear infinite}
+@keyframes hearingScroll{to{transform:translateX(-720px)}}
+.hearing-cone{animation:coneVibe .7s ease-in-out infinite}
+@keyframes coneVibe{0%,100%{transform:translateX(0)}50%{transform:translateX(5px)}}
+.ear-pulse{transform-origin:0 0;animation:earPulse 1.2s ease-out infinite}
+@keyframes earPulse{from{transform:scale(.55);opacity:.8}to{transform:scale(1.5);opacity:0}}
+/* 《声的利用》动画：节奏与摆幅都由 AcousticsEngine.soundEnergyFrame() 一帧给出，
+ * 宿主只把 animation-duration 与 data-swing 写出来，不在这里另算物理。 */
+.candle-flame{--sway:10deg;transform-box:fill-box;transform-origin:50% 100%;animation:flameSway 1s ease-in-out infinite alternate}
+@keyframes flameSway{from{transform:rotate(calc(-1 * var(--sway))) skewX(-2deg)}to{transform:rotate(var(--sway)) skewX(2deg)}}
+.spk-cone{--vibe:5px;animation:spkConeVibe .7s ease-in-out infinite}
+@keyframes spkConeVibe{0%,100%{transform:translateX(0)}50%{transform:translateX(var(--vibe))}}
+.energy-wave{animation:energyWave 1s linear infinite}
+.inst-wave-scroll{animation:instWaveScroll 2s linear infinite}
+@keyframes instWaveScroll{to{transform:translateX(-720px)}}
+@keyframes energyWave{from{opacity:.15;transform:scale(.94)}to{opacity:.85;transform:scale(1.04)}}
+.qtools{margin-top:6px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#17233d;color:#fff;padding:9px 16px;border-radius:9px;font-size:13px;z-index:300;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.on{opacity:1}
+@media(max-width:1080px){.build-lab{grid-template-columns:150px minmax(0,1fr)}.build-inspector{grid-column:1 / -1}}
+@media(max-width:900px){.lab,.build-lab{grid-template-columns:1fr}.build-inspector{grid-column:auto}.readout{grid-template-columns:repeat(2,1fr)}.tabs{width:100%;margin-left:0}}
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="brand">初中声学实验台<small>自由搭建 · 实时物理 · 做中学</small></div>
+  <a class="toc-home-link" id="tocHomeLink" href="初中物理实验室.html" target="_self">← 初中物理实验室</a>
+  <div class="tabs">
+    <button class="tab on" data-view="build">自由搭建</button>
+    <button class="tab" data-view="lab">声学实验台</button>
+    <button class="tab" data-view="doc">声音与规律</button>
+    <button class="tab" data-view="quest">动手闯关</button>
+  </div>
+</div>
+<div class="wrap">
+  <section class="view on" id="view-build">
+    <div class="lab build-lab">
+      <div class="panel col">
+        <h3>元件库</h3>
+        <div class="palette-grid" id="buildPalette"></div>
+        <p class="tip-small">拖元件到画布；点选后可拖动、改参数。玻璃罩默认有空气、声音能传出；把罩内气压抽到 0 才是真空。</p>
+      </div>
+      <div class="panel col">
+        <h3>实验画布</h3>
+        <div class="exp-tabs" id="buildExamples"></div>
+        <div class="board-box"><svg id="buildBoard" viewBox="0 0 960 600"></svg></div>
+        <div class="status" id="buildStatus">从左边拖元件到画布，搭一套自己的声学实验。</div>
+        <div class="readout" id="buildReadout"></div>
+        <div id="buildData"></div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px">
+          <button class="btn" id="recBtn">记录这组读数</button>
+          <button class="btn" id="recClear">清空记录</button>
+          <button class="btn" id="reportBtn">生成实验报告</button>
+          <button class="btn" id="buildClear">清空画布</button>
+        </div>
+        <div id="buildReportHost"></div>
+      </div>
+      <div class="panel col build-inspector">
+        <h3>元件设置</h3>
+        <div id="buildInspector"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="view" id="view-lab">
+    <div class="exp-tabs" id="expTabs"></div>
+    <div class="lab">
+      <div class="panel col">
+        <h3>实验操作</h3>
+        <div class="board-box"><svg id="board" viewBox="0 0 960 600"></svg></div>
+        <div class="status" id="status"></div>
+        <div class="readout" id="readout"></div>
+        <div id="controls"></div>
+        <div id="lessonChain"></div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px">
+          <button class="btn" id="btnReset">重置实验</button>
+          <button class="btn" id="labRec">记录这组读数</button>
+          <button class="btn" id="labClear">清空记录</button>
+          <button class="btn" id="labReport">生成实验报告</button>
+        </div>
+      </div>
+      <div class="panel col">
+        <h3>做中学 · 先猜 → 记录 → 写结论</h3>
+        <div id="inquirySteps"></div>
+        <h3 style="margin-top:10px">数据记录与实时判断</h3>
+        <div id="dataPanel"></div>
+        <div id="reportHost"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="view" id="view-doc">
+    <div class="doc" id="docHost"></div>
+  </section>
+
+  <section class="view" id="view-quest">
+    <div class="panel col" style="max-width:1080px;margin:0 auto">
+      <h3>动手闯关 · 先猜后做</h3>
+      <p class="tip-small">每关先选一个猜想，再载入实验用数据检验。猜错不要紧，实验会告诉你答案。</p>
+      <div id="quests"></div>
+    </div>
+  </section>
+</div>
+<div class="toast" id="toast"></div>
+<script src="acoustics-engine.js"></script>
+<script src="inquiry-core.js"></script>
+<script>
+/* ===================== 基础数据与不可变工具 ===================== */
+'use strict';
+const $=s=>document.querySelector(s);
+const NS='http://www.w3.org/2000/svg';
+function el(tag,attrs={}){const n=document.createElementNS(NS,tag);for(const k in attrs)n.setAttribute(k,attrs[k]);return n}
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function copyWith(obj,patch){return Object.assign({},obj,patch)}
+function freezeInput(input){
+  if(!input||typeof input!=='object')return input;
+  if(Array.isArray(input)){input.forEach(x=>{if(x&&typeof x==='object'){if(x.props)Object.freeze(x.props);Object.freeze(x)}});Object.freeze(input)}
+  return input;
+}
+let toastTimer=null;
+function showToast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('on');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('on'),2600)}
+
+/* ===================== 元件注册表（一行新增） ===================== */
+// 每个元件：名称、默认参数、画法、元件库图标。物理计算在 solve() 里按 type 分派。
+const TYPES={},PAINTERS={},ICONS={};
+function registerElement(type,cfg){
+  TYPES[type]={name:cfg.name,pins:cfg.pins||[],def:cfg.def||{},desc:cfg.desc||'',
+    paint:cfg.paint||PAINTERS.fork,icon:cfg.icon||''};
+  PAINTERS[type]=TYPES[type].paint;
+  ICONS[type]=TYPES[type].icon;
+  return TYPES[type];
+}
+// 音叉：两根叉股，敲击后振动；配乒乓球可把微小振动放大（转换法）
+registerElement('fork',{
+  name:'音叉',def:{frequency:440,amplitude:0.7,shape:'sine'},desc:'振动发声；轻敲和重敲改变振幅，响度跟着变',
+  paint(c,{ink}){
+    const swing=Math.sin((c.phase||0)*0.06)*(c.amplitude||0)*6;
+    return `<line x1="${c.x-46}" y1="${c.y+34}" x2="${c.x}" y2="${c.y+16}" stroke="${ink}" stroke-width="4"/>
+      <line x1="${c.x}" y1="${c.y+16}" x2="${c.x}" y2="${c.y-8}" stroke="${ink}" stroke-width="6"/>
+      <path d="M${c.x-14} ${c.y-8} Q${c.x+swing-14} ${c.y-42} ${c.x+swing-7} ${c.y-44} L${c.x+swing-7} ${c.y-4}"/>
+      <path d="M${c.x+14} ${c.y-8} Q${c.x+swing+14} ${c.y-42} ${c.x+swing+7} ${c.y-44} L${c.x+swing+7} ${c.y-4}"/>
+      <circle cx="${c.x+swing-7}" cy="${c.y-44}" r="3" fill="#64748b"/><circle cx="${c.x+swing+7}" cy="${c.y-44}" r="3" fill="#64748b"/>
+      <text x="${c.x}" y="${c.y+54}" font-size="12" text-anchor="middle" fill="#61708f">${Math.round(c.frequency||440)} Hz</text>`;
+  },
+  icon:'<path d="M-12 6 L-12 -12 M12 6 L12 -12 M-12 -12 L-12 6 M12 -12 L12 6" stroke="#64748b" stroke-width="4"/><path d="M0 6 L0 16" stroke="#64748b" stroke-width="5"/>'
+});
+// 钢尺：伸出桌面长度决定频率，拨动力度决定振幅
+registerElement('ruler',{
+  name:'钢尺',def:{length:20,amplitude:0.7},desc:'伸出越长振动越慢、音调越低；拨得越重振幅越大、响度越大',
+  paint(c,{ink}){
+    const L=c.length||20,f=AcousticsEngine.rulerFrequency(L);
+    const w=clamp(L*5,40,150),tip=c.y-10-Math.sin((c.phase||0)*0.06)*(c.amplitude||0)*12;
+    return `<rect x="${c.x-30}" y="${c.y-6}" width="120" height="30" fill="#dbe3f0" stroke="${ink}" stroke-width="1.5"/>
+      <path d="M${c.x-10} ${c.y-2} L${c.x+w} ${tip} L${c.x+w} ${tip+7} L${c.x-10} ${c.y+5} Z" fill="#e2e8f0" stroke="${ink}" stroke-width="2"/>
+      <rect x="${c.x-24}" y="${c.y-16}" width="30" height="14" rx="2" fill="#94a3b8" stroke="${ink}"/>
+      <text x="${c.x+w/2}" y="${c.y+42}" font-size="12" text-anchor="middle" fill="#61708f">伸出 ${L} cm · ${Math.round(f)} Hz</text>`;
+  },
+  icon:'<rect x="-18" y="2" width="22" height="10" fill="#94a3b8"/><path d="M4 4 L20 0 L20 6 L4 10 Z" fill="#e2e8f0" stroke="#64748b"/>'
+});
+// 可抽气玻璃罩：默认罩内是空气（能传声），把气压抽到 0 才是真空
+registerElement('bell',{
+  name:'玻璃罩',def:{pressure:1,frequency:440,amplitude:0.7},desc:'可抽气：默认罩内有空气，声音能传出来；抽到气压 0 才是真空，听不到声音',
+  paint(c,{ink}){
+    const p=c.pressure==null?1:c.pressure;
+    return `<ellipse cx="${c.x}" cy="${c.y+34}" rx="66" ry="10" fill="#e2e8f0" stroke="${ink}" stroke-width="2"/>
+      <path d="M${c.x-58} ${c.y+32} L${c.x-58} ${c.y-40} Q${c.x} ${c.y-66} ${c.x+58} ${c.y-40} L${c.x+58} ${c.y+32}" fill="#e0f2fe" fill-opacity="${(0.1+p*0.45).toFixed(2)}" stroke="${ink}" stroke-width="2.5"/>
+      <rect x="${c.x-16}" y="${c.y+6}" width="32" height="24" rx="3" fill="#fef3c7" stroke="#b45309" stroke-width="2"/>
+      <circle cx="${c.x}" cy="${c.y+18}" r="6" fill="#fff" stroke="#b45309" stroke-width="2"/>
+      <line x1="${c.x+58}" y1="${c.y+22}" x2="${c.x+80}" y2="${c.y+22}" stroke="${ink}" stroke-width="3"/>
+      <text x="${c.x}" y="${c.y+52}" font-size="12" text-anchor="middle" fill="#61708f">气压 ${Math.round(p*100)}%</text>
+      <text x="${c.x}" y="${c.y+66}" font-size="10" text-anchor="middle" fill="${p<=0?'#dc2626':'#15803d'}">${p<=0?'真空 · 不能传声':'有空气 · 能传声'}</text>`;
+  },
+  icon:'<path d="M-16 12 L-16 -10 Q0 -20 16 -10 L16 12" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"/><rect x="-6" y="0" width="12" height="10" fill="#fef3c7" stroke="#b45309"/>'
+});
+// 接收器：耳朵
+registerElement('ear',{
+  name:'耳朵',def:{},desc:'听到的响度取决于声源振幅、距离和介质',
+  paint(c,{ink,status}){
+    const ok=status&&status.audible,col=ok?'#16a34a':'#94a3b8';
+    return `<path d="M${c.x-8} ${c.y-24} Q${c.x+18} ${c.y-24} ${c.x+18} ${c.y} Q${c.x+18} ${c.y+26} ${c.x-6} ${c.y+26} Q${c.x+4} ${c.y+14} ${c.x-8} ${c.y+10}" fill="${ok?'#dcfce7':'#eef2fb'}" stroke="${col}" stroke-width="2.5"/>
+      <circle cx="${c.x+2}" cy="${c.y}" r="5" fill="${col}"/>
+      <text x="${c.x}" y="${c.y+46}" font-size="12" text-anchor="middle" fill="${col}">${ok?'能听到':'听不到'}</text>`;
+  },
+  icon:'<path d="M-6 -12 Q10 -12 10 0 Q10 12 -4 12 Q2 4 -6 2" fill="#eef2fb" stroke="#64748b" stroke-width="2"/>'
+});
+/* 人教版八上 2.2 演示的三件发声体：音叉已在库里，这里补钢琴与长笛。
+ * 谐波成分（音色）由内核 INSTRUMENT_WAVE_RULE 一份给出；paint 只读同一帧，
+ * 实验台页与自由搭建页共用，不许各画一套。 */
+registerElement('piano',{
+  name:'钢琴',def:{frequency:440,amplitude:0.7},
+  desc:'弦乐器：击弦发声，波形里谐波比音叉多（音色由发声体的材料、结构决定）',
+  paint(c,{ink,signal}){
+    const F=signal&&signal.instrumentWave?signal.instrumentWave:null;
+    const nh=F?F.harmonics.length:2;
+    let keys='';for(let i=0;i<10;i++)keys+=`<rect x="${c.x-52+i*10.5}" y="${c.y+6}" width="9" height="30" rx="1.5" fill="#f8fafc" stroke="${ink}" stroke-width="1"/>`;
+    let blacks='';for(const i of [1,2,4,5,6,8])blacks+=`<rect x="${c.x-52+i*10.5-3}" y="${c.y+6}" width="6" height="18" fill="#334155"/>`;
+    return `<rect x="${c.x-58}" y="${c.y-64}" width="116" height="76" rx="5" fill="#7c4a25" stroke="${ink}" stroke-width="2"/>
+      <rect x="${c.x-54}" y="${c.y-4}" width="108" height="44" rx="3" fill="#f1f5f9" stroke="${ink}" stroke-width="1.5"/>
+      ${keys}${blacks}
+      <rect x="${c.x-50}" y="${c.y+40}" width="8" height="22" fill="#7c4a25" stroke="${ink}"/>
+      <rect x="${c.x+42}" y="${c.y+40}" width="8" height="22" fill="#7c4a25" stroke="${ink}"/>
+      <text x="${c.x}" y="${c.y-46}" font-size="12" text-anchor="middle" fill="#fde68a">钢琴</text>
+      <text x="${c.x}" y="${c.y+76}" font-size="11" text-anchor="middle" fill="#61708f" data-inst-harmonics="${nh}">${F?'谐波 '+nh+' 项':'弦乐器'}</text>`;
+  },
+  icon:'<rect x="-18" y="-14" width="36" height="22" rx="3" fill="#7c4a25" stroke="#64748b"/><rect x="-16" y="6" width="32" height="8" fill="#f1f5f9"/>'
+});
+registerElement('flute',{
+  name:'长笛',def:{frequency:440,amplitude:0.7},
+  desc:'管乐器：空气柱振动发声，波形接近正弦但带少量偶次谐波',
+  paint(c,{ink,signal}){
+    const F=signal&&signal.instrumentWave?signal.instrumentWave:null;
+    const nh=F?F.harmonics.length:3;
+    let holes='';for(let i=0;i<6;i++)holes+=`<circle cx="${c.x-24+i*15}" cy="${c.y+2}" r="4" fill="#475569"/>`;
+    return `<rect x="${c.x-84}" y="${c.y-7}" width="168" height="18" rx="9" fill="#e2e8f0" stroke="${ink}" stroke-width="2"/>
+      <rect x="${c.x-84}" y="${c.y-7}" width="18" height="18" rx="4" fill="#cbd5e1" stroke="${ink}"/>
+      <ellipse cx="${c.x-70}" cy="${c.y+2}" rx="5" ry="4" fill="#94a3b8"/>
+      ${holes}
+      <text x="${c.x}" y="${c.y-22}" font-size="12" text-anchor="middle" fill="#61708f">长笛</text>
+      <text x="${c.x}" y="${c.y+34}" font-size="11" text-anchor="middle" fill="#61708f" data-inst-harmonics="${nh}">${F?'谐波 '+nh+' 项':'管乐器'}</text>`;
+  },
+  icon:'<rect x="-20" y="-4" width="40" height="8" rx="4" fill="#e2e8f0" stroke="#64748b"/><circle cx="-8" cy="0" r="1.6" fill="#475569"/><circle cx="4" cy="0" r="1.6" fill="#475569"/>'
+});
+// 示波器：显示收到的声音波形。频率看疏密、起伏看振幅、形状看音色；没声音就是平线。
+registerElement('scope',{
+  name:'示波器',def:{shape:'sine'},desc:'显示声源的声音：波形疏密是频率、起伏是振幅、形状是音色；听不到时显示无信号',
+  paint(c,{ink,signal}){
+    /* 自由搭建里拖钢琴／长笛进来时，示波器画内核那一帧的真实谐波波形，
+     * 不是四种数学波形里的任意一种；没有乐器帧时完全沿用旧行为。 */
+    const F=signal&&signal.instrumentWave?signal.instrumentWave:null;
+    /* 乐器帧存在但声源停／听不到时照样画平线，标签仍写「无信号」，不假装有波形 */
+    const has=!!(F&&F.playing)||!!(signal&&signal.audible);
+    const f=F?F.frequency:(has?signal.frequency:(c.frequency||440));
+    const shape=has?(signal.shape||c.shape||'sine'):(c.shape||'sine');
+    // 远处声音弱，波形起伏就小；听不到时振幅为 0，画成平线
+    const a=F?F.peak:(has?Math.min(1,Math.sqrt(Math.max(0,signal.intensity))*4):0);
+    // 一份画整数个周期，两份首尾正好接上；平移一份宽度即可无缝滚动
+    const cycles=F?F.cycles:Math.max(2,Math.round(f*0.01)),span=F?F.span:cycles/f;
+    let d='';
+    if(F){
+      const n=F.samples.length-1;
+      for(let i=0;i<=n;i++){
+        const x=c.x-54+(i/n)*108,y=c.y-F.samples[i]*22;
+        d+=(i?' L':'M')+x.toFixed(1)+' '+y.toFixed(1);
+      }
+    }else for(let i=0;i<=120;i++){
+      const x=c.x-54+i*1.8,v=AcousticsEngine.waveform(shape,f,(i/60)*span,a);
+      const y=c.y-v*22;d+=(i?' L':'M')+x.toFixed(1)+' '+y.toFixed(1);
+    }
+    const name=F?F.name+'波形':(({sine:'正弦',square:'方波',saw:'锯齿',triangle:'三角'})[shape]||'正弦')+'波';
+    const cid='clip'+c.id;
+    return `<defs><clipPath id="${cid}"><rect x="${c.x-60}" y="${c.y-34}" width="120" height="68" rx="6"/></clipPath></defs>
+      <rect x="${c.x-60}" y="${c.y-34}" width="120" height="68" rx="6" fill="#0f172a" stroke="${ink}" stroke-width="2"/>
+      <line x1="${c.x-54}" y1="${c.y}" x2="${c.x+54}" y2="${c.y}" stroke="#334155" stroke-width="1"/>
+      <g clip-path="url(#${cid})"><path class="scope-wave" d="${d}" fill="none" stroke="#4ade80" stroke-width="2"/></g>
+      <text x="${c.x}" y="${c.y+52}" font-size="12" text-anchor="middle" fill="${has?'#61708f':'#dc2626'}">${name}${has?' · '+Math.round(f)+' Hz':' · 无信号'}</text>`;
+  },
+  icon:'<rect x="-18" y="-11" width="36" height="22" rx="3" fill="#0f172a"/><path d="M-14 0 L-7 -7 L0 7 L7 -7 L14 0" fill="none" stroke="#4ade80" stroke-width="2"/>'
+});
+// 障碍物（墙）：用于回声测距
+registerElement('wall',{
+  name:'墙壁',def:{},desc:'声音遇到墙壁反射回来形成回声',
+  paint(c,{ink}){
+    let h='';for(let i=0;i<5;i++)for(let j=0;j<2;j++)h+=`<rect x="${c.x-16+j*16}" y="${c.y-30+i*12}" width="15" height="11" fill="#e2e8f0" stroke="${ink}" stroke-width="1"/>`;
+    return h;
+  },
+  icon:'<rect x="-14" y="-12" width="28" height="24" fill="#e2e8f0" stroke="#64748b"/>'
+});
+/* 扬声器：人教版八上 2.3「声的利用」演示的发声体；锥盆按内核一帧的节奏振动 */
+registerElement('speaker',{
+  name:'扬声器',def:{frequency:440,amplitude:0.7},
+  desc:'播放音乐时锥盆振动发声；音量（振幅）决定送出的声能',
+  paint(c,{ink,signal}){
+    const F=signal&&signal.soundEnergy?signal.soundEnergy:null;
+    const dur=F&&F.playing?F.period:1;
+    return `<rect x="${c.x-58}" y="${c.y-70}" width="116" height="140" rx="8" fill="#e2e8f0" stroke="${ink}" stroke-width="2.5"/>
+      <rect x="${c.x-48}" y="${c.y-60}" width="96" height="28" rx="4" fill="#fef3c7" stroke="#b45309" stroke-width="1.5"/>
+      <text x="${c.x}" y="${c.y-41}" font-size="11" fill="#b45309" text-anchor="middle">扬声器</text>
+      <circle cx="${c.x}" cy="${c.y+8}" r="34" fill="#f8fafc" stroke="${ink}" stroke-width="2"/>
+      <g class="spk-cone" data-speaker-cone="1" data-vibe="${(F&&F.playing?(1+F.energy*6).toFixed(1):0)}" style="--vibe:${(F&&F.playing?(1+F.energy*6).toFixed(1):0)}px;animation-duration:${dur}s;animation-play-state:${F&&F.playing?'running':'paused'}">
+        <circle cx="${c.x}" cy="${c.y+8}" r="24" fill="#93c5fd" stroke="#1d4ed8" stroke-width="2"/>
+        <circle cx="${c.x}" cy="${c.y+8}" r="8" fill="#1d4ed8"/>
+      </g>
+      <circle cx="${c.x}" cy="${c.y+52}" r="7" fill="#cbd5e1" stroke="${ink}" stroke-width="1.5"/>
+      <text x="${c.x}" y="${c.y+92}" font-size="12" text-anchor="middle" fill="#61708f">${F?(F.playing?'播放中':'已暂停'):'发声体'}</text>`;
+  },
+  icon:'<rect x="-16" y="-18" width="32" height="36" rx="4" fill="#e2e8f0" stroke="#64748b" stroke-width="2"/><circle cx="0" cy="2" r="9" fill="#93c5fd" stroke="#1d4ed8"/>'
+});
+/* 蜡烛：烛焰是「转换法」里看得见的能量接收体，摆幅读同一份内核帧 */
+registerElement('candle',{
+  name:'蜡烛',def:{},desc:'点燃后放在扬声器前；烛焰晃动说明声波把能量传了过来（转换法）',
+  paint(c,{ink,signal}){
+    const F=signal&&signal.soundEnergy?signal.soundEnergy:null;
+    const swing=F?F.swing:0, dur=F&&F.playing?F.period:1, on=!!(F&&F.playing);
+    const fy=c.y-24;
+    return `<rect x="${c.x-13}" y="${c.y-4}" width="26" height="62" rx="3" fill="#fef9c3" stroke="#b45309" stroke-width="2"/>
+      <ellipse cx="${c.x}" cy="${c.y-4}" rx="13" ry="4" fill="#fff" stroke="#b45309" stroke-width="1.5"/>
+      <line x1="${c.x}" y1="${c.y-8}" x2="${c.x}" y2="${c.y-16}" stroke="#475569" stroke-width="2"/>
+      <g class="${on?'candle-flame':''}" data-candle-flame="1" data-swing="${swing}" data-sway="${(Math.max(0,Math.min(14,swing/40*14))).toFixed(1)}" style="--sway:${(Math.max(0,Math.min(14,swing/40*14))).toFixed(1)}deg;animation-duration:${dur}s">
+        <path d="M${c.x} ${fy-24} Q${c.x+11} ${fy-8} ${c.x} ${fy} Q${c.x-11} ${fy-8} ${c.x} ${fy-24} Z" fill="#fbbf24" stroke="#ea580c" stroke-width="1.5"/>
+        <path d="M${c.x} ${fy-15} Q${c.x+5} ${fy-7} ${c.x} ${fy-2} Q${c.x-5} ${fy-7} ${c.x} ${fy-15} Z" fill="#fef3c7"/>
+      </g>
+      <text x="${c.x}" y="${c.y+78}" font-size="12" text-anchor="middle" fill="#61708f">烛焰${on?'（摆幅示意 '+swing.toFixed(1)+'）':'（静止）'}</text>`;
+  },
+  icon:'<rect x="-6" y="-2" width="12" height="18" fill="#fef9c3" stroke="#b45309"/><path d="M0 -3 Q6 -10 0 -18 Q-6 -10 0 -3" fill="#fbbf24" stroke="#ea580c"/>'
+});
+const BUILD_TYPES={};
+Object.keys(TYPES).forEach(k=>{BUILD_TYPES[k]={name:TYPES[k].name,def:TYPES[k].def}});
+
+/* ===================== 状态 ===================== */
+/* frequency 必须有初值：听觉范围页的刻度圆点用 log10(state.frequency) 定位，
+ * 原来从自由搭建手动切过去就会得到 cx=NaN；目录深链直接落这一课后更明显。
+ * 440 与预设 hearing440 一致，不带参数时默认仍在自由搭建，行为不变。 */
+let state={exp:'build',L:20,force:0.7,pressure:1,medium:'air',distance:170,shape:'sine',frequency:440,
+  volume:0.3,candleDist:1,playing:false,
+  instrument:'fork',instFreq:440,instAmp:0.7,instPlaying:true,
+  sourceOn:true,chainStep:-1,chainNote:'',ventFrom:null,
+  records:[],conclusion:'',guesses:{},done:{},phase:0};
+/* 声源是否还在振动：只由这一份状态决定振幅、声波、读数与记录，不在画法里另写一份。 */
+const ampNow=()=>state.sourceOn?state.force:0;
+/* 一帧只算一份：画布、读数卡、记录表、判据都读这个纯函数的结果 */
+const energyFrame=()=>AcousticsEngine.soundEnergyFrame({
+  volume:state.volume,distance:state.candleDist,playing:state.playing});
+/* 一帧只算一份：乐器波形页的画面、读数、记录表、自由搭建元件与判据全读它 */
+const waveFrame=()=>AcousticsEngine.instrumentWaveFrame({
+  instrument:state.instrument,frequency:state.instFreq,
+  amplitude:state.instAmp,playing:state.instPlaying});
+let build={comps:[],sel:null,seq:1,phase:0};
+let solution=null,buildInfo=null,lastStatus={text:'',kind:''};
+const isBuild=()=>state.exp==='build';
+
+/* ===================== 求解器（纯函数，冻结快照） ===================== */
+function solve(input){
+  // 兼容两种入参：自由搭建传元件数组，实验台传 {comps,pressure}
+  const raw=Array.isArray(input)?input:(input&&input.comps)||[];
+  const snap=freezeInput(JSON.parse(JSON.stringify(raw)));
+  // 真正的发声体只有音叉、钢尺、玻璃罩里的闹钟；示波器/耳朵是接收器，不能当声源
+  const SOURCE_TYPES=['fork','ruler','bell','speaker','piano','flute'];
+  const src=snap.find(c=>SOURCE_TYPES.includes(c.type))||null;
+  const ear=snap.find(c=>c.type==='ear');
+  const scope=snap.find(c=>c.type==='scope');
+  const bell=snap.find(c=>c.type==='bell');
+  if(!src)return {audible:false,intensity:0,frequency:0,reason:'还没有发声体（拖一个音叉或钢尺进来）',target:null};
+  const medium=bell?((bell.pressure||0)>0?'air':'vacuum'):'air';
+  const pressure=bell?(bell.pressure==null?1:bell.pressure):1;
+  const f=src.type==='ruler'?AcousticsEngine.rulerFrequency(src.length||20):(src.frequency||440);
+  const s=Object.assign({},src,{frequency:f});
+  const target=ear||scope||{x:src.x+160,y:src.y};
+  const r=AcousticsEngine.propagate(s,target,medium,pressure);
+  return Object.assign(r,{sourceId:src.id,targetId:(ear||scope||{}).id||null,frequency:f,
+    shape:scope?(scope.shape||'sine'):(src.shape||'sine'),amplitude:src.amplitude||0.7});
+}
+
+/* ===================== 实验定义（7 个） ===================== */
+const EXPS={
+  pitch:{name:'音调与频率',unit:'伸出长度',xLabel:'钢尺伸出 L / cm',yLabel:'频率 f / Hz',
+    tip:'钢尺伸出越长，振动越慢，频率越低，音调越低。每次拨动幅度要相同（控制变量法）。'},
+  loudness:{name:'响度与振幅',unit:'拨动力度',xLabel:'振幅 A',yLabel:'相对声强',
+    tip:'保持钢尺伸出长度不变，用不同的力拨动：振幅越大，响度越大。'},
+  medium:{name:'声音传播需要介质',unit:'罩内气压',xLabel:'气压占比',yLabel:'听到的相对声强',
+    tip:'先猜抽走空气后铃声会怎样，再按条件链一步步做；抽气前后各记一组，用数据检验猜想。'},
+  /* 首屏别印「发声体在振动」这个答案：学生还没猜、还没做，先给结论就不叫探究了。 */
+  generate:{name:'声音的产生',unit:'敲击力度',xLabel:'敲击力度',yLabel:'乒乓球弹开幅度',
+    tip:'先选右边「① 先猜」里的猜想，再按下面的条件链敲音叉；看球怎么动，用记下的数据自己判断。'},
+  timbre:{name:'音色与波形',unit:'波形',xLabel:'',yLabel:'',chart:false,
+    tip:'频率相同、波形形状不同，音色就不同。示波器上波形越密音调越高，起伏越大响度越大。'},
+  echo:{name:'回声测距',unit:'距离',xLabel:'距离 d / m',yLabel:'回声时间 t / s',
+    tip:'回声是声音遇到障碍物反射回来的。间隔大于 0.1 s 才能与原声分开。'},
+  hearing:{name:'听觉范围',unit:'频率',xLabel:'频率 f / Hz',yLabel:'',chart:false,
+    tip:'人耳能听到 20 Hz ~ 20000 Hz。低于 20 Hz 是次声波，高于 20000 Hz 是超声波。'},
+  /* 人教版八上 2.3 演示：发声的扬声器前放点燃的蜡烛，调大音量看火焰摇动。
+   * 首屏不印「声波传递能量」这个结论，先猜 + 四步条件链 + 自己写结论。 */
+  soundEnergy:{name:'扬声器旁的烛焰',unit:'音量',xLabel:'到达烛焰的相对声强 I',yLabel:'烛焰摆幅（示意）',
+    tip:'先猜「调大音量后烛焰会怎样」，再按下面的条件链一步步做：每步只改一个条件，记下烛焰摆幅，自己写规律。'},
+  /* 人教版八上 2.2 演示：把音叉、钢琴、长笛发出的声音送到示波器，看波形异同。
+   * 教材要求三者「疏密程度相同、振幅相同、只有形状不同」；首屏不印音色结论。 */
+  instrumentWave:{name:'探究乐器声音的波形图',unit:'发声体',
+    xLabel:'第几组（按条件链顺序）',yLabel:'形状指标（二次以上谐波占比）',
+    tip:'先猜「三种乐器发同一个音，示波器上的波形会怎样」，再按条件链四步各记一组：每步只改一个条件，自己写规律。'}
+};
+const EXP_ORDER=['pitch','loudness','medium','generate','timbre','instrumentWave','echo','hearing','soundEnergy','build'];
+/* 本课内的「条件链」：只换当前这一课的条件，不跳到别的实验（单课模式仍只显示这一课）。
+ * 人教版八上 2.1 教案要求真空罩「抽气后再逐渐放入空气」做前后对照，并辨析
+ * 「振动停止，发声停止，但已发出的声音还在传播」；这条链把两步都变成能按的按钮。 */
+const LESSON_CHAIN={
+  generate:[
+    {t:'① 轻敲音叉',keep:'音叉、乒乓球都不换',change:'敲击力度 0.30',
+      set:s=>{s.sourceOn=true;s.force=0.3},note:'轻敲：球被弹开一点，声音较小。球把看不见的微小振动放大了（转换法）。'},
+    {t:'② 重敲音叉',keep:'音叉、乒乓球都不换',change:'敲击力度 0.80',
+      set:s=>{s.sourceOn=true;s.force=0.8},note:'重敲：球被弹得更开，声音更大。只改敲击力度，是控制变量法。'},
+    {t:'③ 按住音叉',keep:'音叉、乒乓球都不换',change:'让声源停止振动',
+      set:s=>{s.sourceOn=false},note:'按住音叉：振动停止，发声也停止；但已经发出的声音还在传播。'}
+  ],
+  /* 人教版八上 2.3：音量要足够大、距离要适当；四步里每步只改一个条件。
+   * ① 关音乐对照 → ② 只开音乐 → ③ 只调大音量 → ④ 只拉远距离。 */
+  soundEnergy:[
+    {t:'① 关掉音乐',keep:'音量 0.30、距离 1.0 m 都不换',change:'只让扬声器停止发声',
+      set:s=>{s.playing=false;s.volume=0.3;s.candleDist=1},note:'没播放音乐时，先看烛焰是什么样，作对照组。'},
+    {t:'② 开音乐（小音量）',keep:'音量 0.30、距离 1.0 m 都不换',change:'只让扬声器播放音乐',
+      set:s=>{s.playing=true;s.volume=0.3;s.candleDist=1},note:'同样距离、同样音量，只多了「扬声器在发声」这一件事，看烛焰有没有变。'},
+    {t:'③ 只调大音量',keep:'距离 1.0 m、扬声器一直播放',change:'音量 0.30 → 0.90',
+      set:s=>{s.playing=true;s.volume=0.9;s.candleDist=1},note:'只改音量，看烛焰摆幅和到达的相对声强怎么变（控制变量法）。'},
+    {t:'④ 只拉远距离',keep:'音量 0.90、扬声器一直播放',change:'距离 1.0 m → 2.5 m',
+      set:s=>{s.playing=true;s.volume=0.9;s.candleDist=2.5},note:'只改扬声器到烛焰的距离，看同样的音量还能传多少能量过来。'}
+  ],
+  /* 人教版八上 2.2 演示：音叉、钢琴、长笛「疏密相同、振幅相同、形状不同」。
+   * 前三步只换发声体（频率 440 Hz、振幅 0.70 都不动），第 ④ 步只改频率做辨析：
+   * 教材「波形越密，音调越高」，这一步用来把「疏密」和「形状」分开看。 */
+  instrumentWave:[
+    {t:'① 音叉',keep:'频率 440 Hz、振幅 0.70 都不换',change:'先让音叉发声',
+      set:s=>{s.instrument='fork';s.instFreq=440;s.instAmp=0.7;s.instPlaying=true},
+      note:'音叉的声音先送到示波器，看这一屏波形疏密、起伏和形状，作第一组。'},
+    {t:'② 换钢琴',keep:'频率 440 Hz、振幅 0.70 都不换',change:'只换发声体：音叉 → 钢琴',
+      set:s=>{s.instrument='piano';s.instFreq=440;s.instAmp=0.7;s.instPlaying=true},
+      note:'只换乐器，别动频率和振幅；看屏幕上哪一处变了、哪两处没变。'},
+    {t:'③ 换长笛',keep:'频率 440 Hz、振幅 0.70 都不换',change:'只换发声体：钢琴 → 长笛',
+      set:s=>{s.instrument='flute';s.instFreq=440;s.instAmp=0.7;s.instPlaying=true},
+      note:'还是只换乐器，把三件乐器的波形放一起比；每步记一组才比得出。'},
+    {t:'④ 只改频率',keep:'乐器、振幅 0.70 都不换',change:'频率 440 → 880 Hz',
+      set:s=>{s.instrument='flute';s.instFreq=880;s.instAmp=0.7;s.instPlaying=true},
+      note:'乐器不变，只把频率调高一倍；数一数这一屏的波峰比刚才多还是少。'}
+  ],
+  medium:[    {t:'① 罩内有空气',keep:'闹钟一直振动',change:'气压 100%',
+      set:s=>{s.sourceOn=true;s.pressure=1;s.ventFrom=null},note:'有空气：闹钟在振动，也能听到铃声。先记这一组作基准。'},
+    {t:'② 抽出空气',keep:'闹钟一直振动、声源不变',change:'气压 10%',
+      set:s=>{s.ventFrom=s.pressure;s.pressure=0.1;s.sourceOn=true},note:'抽气：铃声变小，但闹钟仍在振动——变的是介质，不是声源。'},
+    {t:'③ 缓慢放回空气',keep:'闹钟一直振动',change:'气压回到 100%',
+      set:s=>{s.pressure=1;s.sourceOn=true},note:'进气：铃声又变大。抽气前后对照，才能说是空气多少在起作用。'},
+    {t:'④ 暂停声源（对照）',keep:'罩内空气不动',change:'只让声源停止振动',
+      set:s=>{s.sourceOn=false},note:'声源停止，铃声消失；罩内仍有空气。把「声源停了」和「介质少了」分开。'}
+  ]
+};
+/* 每一步的「只改一个条件」不是写在按钮里的装饰文字：keep / change 由同一份
+ * LESSON_CHAIN 配置驱动，按钮、进度条、状态栏、记录表都读它，不另写一份说明。 */
+function chainStepLabel(){
+  const step=(LESSON_CHAIN[state.exp]||[])[state.chainStep];
+  return step?step.t.replace(/^[①②③④]\s*/,''):'（还没调条件）';
+}
+function renderLessonChain(){
+  const box=$('#lessonChain');if(!box)return;
+  const list=LESSON_CHAIN[state.exp]||[];
+  if(!list.length){box.innerHTML='';return}
+  const n=list.length,cur=state.chainStep;
+  const step=cur>=0?list[cur]:null;
+  box.innerHTML='<div class="chain-title">这节课按 '+n+' 步做 · 每步只改一个条件（控制变量法）</div>'
+    +'<div class="chain-row">'+list.map((x,i)=>
+      `<button type="button" class="chain-btn ${cur===i?'on':''}" data-chain="${i}" aria-pressed="${cur===i?'true':'false'}">${x.t}</button>`).join('')+'</div>'
+    +'<div class="chain-progress" data-chain-progress>自主探究 '+(cur<0?0:cur+1)+'/'+n
+    +(step?' · 保持 <b>'+step.keep+'</b> 不变，只改 <b>'+step.change+'</b>。看完读数和画面，点「记录这组读数」。'
+          :' · 先点第 ① 步调好条件，再记这一组。')+'</div>';
+  box.querySelectorAll('[data-chain]').forEach(b=>b.onclick=()=>applyChain(Number(b.dataset.chain)));
+}
+function applyChain(i){
+  const list=LESSON_CHAIN[state.exp]||[];
+  const step=list[i];if(!step)return;
+  /* 只写状态，不替学生记数据、不替学生写结论：记不记、写什么，由学生按按钮决定。 */
+  step.set(state);state.chainStep=i;state.chainNote=step.note;
+  recalc();
+}
+/* 两课的「先调条件再记录」闸门：还没按任何一步就点记录，得到的只是一行
+ * 跟实验过程对不上的数。其它五个实验保持原来的随时可记，旧行为一字不改。 */
+function soundRecordGate(){
+  if(!CHAIN_KINDS.includes(state.exp))return null;
+  if(state.chainStep<0)return {ok:false,msg:'先按上面的第 ① 步调好条件，看读数和画面变了，再记这一组。'};
+  return null;
+}
+const CHAIN_KINDS=['generate','medium','soundEnergy','instrumentWave'];
+function soundStepHint(kind){
+  if(kind==='soundEnergy')return '按条件链四步各记一组：关音乐、开音乐、调大音量、拉远距离，才好比较。';
+  if(kind==='instrumentWave')return '按条件链四步各记一组：音叉、换钢琴、换长笛、再只改频率，才好比较。';
+  return CHAIN_KINDS.includes(kind)?'按条件链每步记一组，至少 3 组才好比较。':'';
+}
+function soundStepRecordReady(kind,rec){
+  if(kind==='soundEnergy'||kind==='instrumentWave')return rec.length>=4;
+  return CHAIN_KINDS.includes(kind)?rec.length>=3:rec.length>=2;
+}
+function soundEmptyRecordsNote(){
+  return CHAIN_KINDS.includes(state.exp)
+    ?'还没有记录。先点上面条件链的第 ① 步，看读数和画面变了，再点「记录这组读数」。'
+    :null;
+}
+/* 单课模式：课本目录点哪一课，这套课件就只显示哪一课（只在带有效 ?exp= 时生效）。
+ * 放在最前面是因为 renderExpTabs() 在初始化时就会读它；不带参数时为空串，
+ * 完整声学实验台的 7 个实验 + 自由搭建一字不变。 */
+const SINGLE_LESSON=(()=>{try{
+  const k=new URLSearchParams(location.search).get('exp')||'';
+  return EXP_ORDER.includes(k)&&k!=='build'?k:'';
+}catch(e){return ''}})();
+/* 一课对应一关、一套自由搭建示例、一个讲解页验证按钮；别的实验不在这里露面。 */
+const SINGLE_QUEST_OF_EXP={pitch:'q1',loudness:'q2',medium:'q3',generate:'q4',
+  timbre:'q5',instrumentWave:'q9',echo:'q6',hearing:'q7',soundEnergy:'q8'};
+const SINGLE_SAMPLE_OF_EXP={generate:'forkEar',pitch:'rulerPitch',medium:'bellEar',timbre:'scopeWave',
+  soundEnergy:'speakerCandle',instrumentWave:'instrumentScope'};
+const SINGLE_VERIFY_OF_EXP={pitch:'v1',loudness:'v2',medium:'v3',generate:'v4',
+  timbre:'v5',instrumentWave:'v9',echo:'v6',hearing:'v7',soundEnergy:'v8'};
+const GUESSES={
+  q1:{q:'钢尺伸出桌面越长，音调会怎样？',options:['越高','越低','不变'],answer:1},
+  q2:{q:'用更大的力拨钢尺，声音会怎样？',options:['音调变高','响度变大','都没变'],answer:1},
+  q3:{q:'把玻璃罩里的空气抽走，铃声会怎样？',options:['越来越小','越来越大','不变'],answer:0},
+  q4:{q:'发声的音叉靠近乒乓球，球被弹开说明什么？',options:['音叉在振动','声音能传很远','球太轻'],answer:0},
+  q5:{q:'频率相同、波形形状不同的两个声音，不同的是？',options:['音调','响度','音色'],answer:2},
+  q6:{q:'170 m 外的墙，空气里回声约几秒后传来？',options:['约 0.5 秒','约 1 秒','约 2 秒'],answer:1},
+  q7:{q:'下面哪个频率人耳听不到？',options:['440 Hz','15 Hz','5000 Hz'],answer:1},
+  q8:{q:'把扬声器音量调大、对着点燃的蜡烛，烛焰会怎样？',options:['晃得更明显','一点不变','立刻熄灭'],answer:0},
+  q9:{q:'音叉、钢琴、长笛发同一个音（同频同响），示波器上的波形会怎样？',
+    options:['完全一样','形状不同','只有疏密不同'],answer:1}
+};
+const QUESTS=[
+  {id:'q1',title:'探究音调与频率',desc:'改变钢尺伸出长度，用相同的力拨动，记录频率和音调。',preset:'pitch20',
+    test:a=>a&&a.kind==='pitch'&&a.records>=3&&!!a.conclusion},
+  {id:'q2',title:'探究响度与振幅',desc:'保持伸出长度不变，改变拨动力度，比较振幅和响度。',preset:'loud70',
+    test:a=>a&&a.kind==='loudness'&&a.records>=3},
+  /* 关卡标题会进实验报告的「实验前的猜想」一段，不能在学生还没做时把结论印出来 */
+  {id:'q3',title:'探究空气多少对铃声的影响',desc:'逐渐抽出玻璃罩里的空气，观察铃声变化。',preset:'medium100',
+    test:a=>a&&a.kind==='medium'&&a.pressure<=0.2},
+  {id:'q4',title:'探究音叉发声时球为什么会动',desc:'敲响音叉靠近乒乓球，看球被弹开。',preset:'generate',
+    test:a=>a&&a.kind==='generate'&&a.amp>=0.6},
+  {id:'q5',title:'辨别音色',desc:'比较正弦波和方波，看频率相同形状不同的波形。',preset:'timbre',
+    test:a=>a&&a.kind==='timbre'&&a.shape==='square'},
+  {id:'q6',title:'回声测距',desc:'改变到墙的距离，看回声时间怎么变。',preset:'echo170',
+    test:a=>a&&a.kind==='echo'&&a.records>=2},
+  {id:'q7',title:'听觉范围',desc:'把频率调到人耳范围外，看还能不能听到。',preset:'hearing440',
+    test:a=>a&&a.kind==='hearing'&&a.frequency<20},
+  /* 关卡标题不印「声波能传递能量」这个结论：它会进报告的猜想段 */
+  {id:'q8',title:'探究烛焰为什么会动',desc:'按四步条件链做：关音乐、开音乐、调大音量、拉远距离，各记一组再写结论。',
+    preset:'energySmall',
+    test:a=>a&&a.kind==='soundEnergy'&&a.records>=4&&!!a.conclusion},
+  /* 关卡标题会进报告的猜想段，只写要探究什么，不先印「形状不同、音色不同」 */
+  {id:'q9',title:'探究三种乐器声音的波形图',
+    desc:'按四步条件链各记一组：音叉、换钢琴、换长笛，再只把频率调高一倍，然后自己写规律。',
+    preset:'instrumentFork',
+    test:a=>a&&a.kind==='instrumentWave'&&a.records>=4&&!!a.conclusion}
+];
+/* 骨架持有的是同一个 QUESTS 引用，原地收拢即可，不用另起一份关卡表。 */
+if(SINGLE_LESSON){
+  const one=QUESTS.find(q=>q.id===SINGLE_QUEST_OF_EXP[SINGLE_LESSON]);
+  QUESTS.splice(0,QUESTS.length,...(one?[one]:[]));
+}
+const EXP_KINDS={
+  pitch:{name:'音调与频率',cols:[{t:'伸出 L/cm',v:r=>r.L},{t:'频率 f/Hz',v:r=>Math.round(r.f)},{t:'音调',v:r=>r.tone}],
+    summary:rec=>rec.length>=2?(rec[0].L>rec[rec.length-1].L?'伸出越长，频率越低，音调越低':'伸出越短，频率越高，音调越高'):''},
+  loudness:{name:'响度与振幅',cols:[{t:'振幅 A',v:r=>r.A},{t:'相对声强',v:r=>r.I},{t:'响度',v:r=>r.loud}],
+    summary:()=>'振幅越大，声强越大，响度越大'},
+  /* 4 列 + 序号在 300px 右栏会挤成竖排字，显式声明宽表（只影响这一课） */
+  medium:{name:'传播介质',wide:true,cols:[{t:'步骤',v:r=>r.step||'—'},{t:'气压占比',v:r=>r.p},{t:'相对声强',v:r=>r.I},{t:'能否听到',v:r=>r.audible?'能':'不能'}],
+    /* 只按记下的数据说现象，不替学生写「真空不能传声」这个结论 */
+    summary:rec=>rec.length>=2?'气压 '+Math.round(rec[0].p*100)+'% → '+Math.round(rec[rec.length-1].p*100)
+      +'%，相对声强 '+rec[0].I+' → '+rec[rec.length-1].I:''},
+  /* 原来第三列「我的结论」永远印「（自己写）」，是死列；换成这一组按的是条件链哪一步，
+   * 学生真正写结论的地方是右侧第 ③ 步和报告弹窗。 */
+  generate:{name:'声音的产生',cols:[{t:'步骤',v:r=>r.step||'—'},{t:'敲击力度',v:r=>r.A},{t:'球弹开幅度',v:r=>r.ball}]},
+  timbre:{name:'音色与波形',cols:[{t:'波形',v:r=>r.shape},{t:'频率',v:r=>Math.round(r.f)},{t:'音色',v:r=>r.tone}],chart:false},
+  echo:{name:'回声测距',cols:[{t:'距离 d/m',v:r=>r.d},{t:'回声 t/s',v:r=>r.t},{t:'能否分辨',v:r=>r.ok?'能':'不能'}],
+    summary:()=> '回声时间 t = 2d / v'},
+  hearing:{name:'听觉范围',cols:[{t:'频率 f/Hz',v:r=>Math.round(r.f)},{t:'类别',v:r=>r.k},{t:'能否听到',v:r=>r.ok?'能':'不能'}],chart:false},
+  /* 5 列在 300px 右栏会挤，与 medium 一样显式声明 wide */
+  soundEnergy:{name:'声的利用 · 烛焰',wide:true,
+    cols:[{t:'步骤',v:r=>r.step||'—'},{t:'音量',v:r=>r.volume},{t:'距离 d/m',v:r=>r.d},
+      {t:'相对声强 I',v:r=>r.I},{t:'烛焰摆幅（示意）',v:r=>r.swing}],
+    /* 只按记下的数据说现象，不替学生写「声能传递能量」 */
+    summary:rec=>rec.length>=2?'相对声强 '+rec[0].I+' → '+rec[rec.length-1].I
+      +'，烛焰摆幅（示意）'+rec[0].swing+' → '+rec[rec.length-1].swing:''},
+  /* 5 列宽表：300px 右栏里不显式 wide 会被中文挤成逐字竖排 */
+  instrumentWave:{name:'乐器声音的波形图',wide:true,
+    cols:[{t:'步骤',v:r=>r.step||'—'},{t:'乐器',v:r=>r.name},{t:'频率 f/Hz',v:r=>r.f},
+      {t:'波形峰值 A',v:r=>r.peak},{t:'形状指标',v:r=>r.idx}],
+    /* 只按记下的数据说现象，不替学生写「音色不同」这个结论 */
+    summary:rec=>rec.length>=2?'频率 '+rec[0].f+' → '+rec[rec.length-1].f
+      +' Hz，形状指标 '+rec[0].idx+' → '+rec[rec.length-1].idx:''},
+  generic:{name:'声学实验',cols:[{t:'频率',v:r=>Math.round(r.f)||0},{t:'声强',v:r=>Number(r.I||0).toFixed(3)}]}
+};
+function conclusionPrompt(kind){
+  return ({
+    pitch:'比较几组数据：钢尺伸出越长，频率和音调怎么变？',
+    loudness:'振幅变大时，声强和响度怎么变？',
+    medium:'空气抽出后声音怎么变？由此能推理出什么？',
+    generate:'乒乓球被弹开说明发声的音叉在做什么？',
+    timbre:'波形形状不同，声音的哪个特性不同？',
+    echo:'回声时间和距离有什么关系？',
+    hearing:'人耳听觉范围是多少？哪些频率听不到？',
+    soundEnergy:'对照四组：音量、距离、声源开关分别改变时，烛焰摆幅跟着怎么变？这说明什么？',
+    instrumentWave:'比较四组：同频同幅只换乐器时，波形的形状、疏密、起伏各变了什么？只改频率时又变了什么？'
+  })[kind]||'你从数据里发现了什么规律？';
+}
+
+/* ===================== 讲解页 ===================== */
+const DOC=[
+  {t:'一、声音的产生与传播',h:['声音由物体振动产生。发声的音叉把乒乓球弹开，是把微小振动放大成看得见的现象，叫转换法。',
+    '声音的传播需要介质：空气、水、钢铁都能传声，真空不能传声。玻璃罩抽气实验无法抽到绝对真空，结论靠实验加推理得出，叫理想实验法。',
+    '声速：空气约 340 m/s，水约 1500 m/s，钢铁约 5200 m/s。']},
+  {t:'二、声音的三个特性',h:['音调由频率决定：频率越高音调越高。钢尺伸出桌面越长，振动越慢，频率越低，音调越低。',
+    '响度由振幅决定，还跟距离声源的远近有关：振幅越大、距离越近，响度越大。',
+    '音色由发声体的材料和结构决定。示波器上波形形状不同，音色就不同；波形疏密看音调，起伏大小看响度。',
+    '人教版八上 2.2 演示：把音叉、钢琴与长笛的声音分别送到示波器，三者波形疏密程度相同（频率、音调相同）、振幅相同（响度相同），只有形状不同（音色不同）；乐音的波形是有规则的，乐器分打击、弦、管三类。']},
+  {t:'三、人耳、回声与噪声',h:['人耳能听到 20 Hz ~ 20000 Hz。低于 20 Hz 是次声波，高于 20000 Hz 是超声波，人都听不到。',
+    '回声是声音遇到障碍物反射回来。原声与回声间隔大于 0.1 s 才能分辨，据此可测距离：s = vt/2。',
+    '噪声控制有三条途径：在声源处、在传播过程中、在人耳处减弱。']},
+  {t:'四、声的利用',h:['人教版八上 2.3 演示：在发声的扬声器前放一支点燃的蜡烛，调大音量，观察火焰摇动。',
+    '实验里要求音量足够大、扬声器到烛焰的距离要适当；还用「关掉音乐／调大音量／拉远距离」做分步对照。',
+    '烛焰是看不见的能量传递的「显示器」，这种方法叫转换法。超声波清洗、超声波碎石都用到声的这一面。']},
+  {t:'五、实验方法',h:['控制变量法：探究音调与频率时保持拨动力度相同；探究响度与振幅时保持钢尺伸出长度相同。',
+    '转换法：用乒乓球被弹开显示音叉在振动；用波形图显示声音的疏密和起伏。',
+    '理想实验法：真空罩实验抽不到绝对真空，根据"空气越少声音越小"推理出真空不能传声。',
+    '演示乐器波形时不要用敲击力度做变量：音叉发声过程中响度会衰减，会同时改变听到的响度，不符合单一变量。本页固定频率与振幅，一次只换发声体；用大屏看波形，便于全班一起观察。']}
+];
+function renderDoc(){
+  $('#docHost').innerHTML=DOC.map(d=>`<div class="panel card"><h2>${d.t}</h2>${d.h.map(x=>`<p>${x}</p>`).join('')}</div>`).join('')+
+    `<div class="panel card"><h2>讲解页 → 实验台</h2><p>点击按钮直接跳到实验台并载入对应设置。</p><div style="display:flex;gap:8px;flex-wrap:wrap">
+      ${(SINGLE_LESSON
+        ?[['v1','验证音调与频率'],['v2','验证响度与振幅'],['v3','验证真空不能传声'],['v4','验证声音由振动产生'],
+          ['v5','验证音色波形'],['v6','验证回声测距'],['v7','验证听觉范围'],['v8','验证扬声器旁的烛焰'],
+          ['v9','验证乐器波形']]
+          .filter(x=>x[0]===SINGLE_VERIFY_OF_EXP[SINGLE_LESSON])
+        :[['v1','验证音调与频率'],['v2','验证响度与振幅'],['v3','验证真空不能传声'],['v4','验证声音由振动产生'],
+          ['v5','验证音色波形'],['v6','验证回声测距'],['v7','验证听觉范围'],['v8','验证扬声器旁的烛焰'],
+          ['v9','验证乐器波形']])
+        .map(x=>`<button class="btn" data-verify="${x[0]}">${x[1]}</button>`).join('')}</div></div>`;
+}
+
+/* ===================== 调度：算 → 画 → 刷面板 ===================== */
+function computeStep(){
+  if(isBuild()){solution=solve(build.comps);buildInfo=solution;return}
+  // 只有钢尺实验的频率由伸出长度决定；其余实验是音叉/信号源，频率取设定值
+  const srcType=(state.exp==='pitch'||state.exp==='loudness')?'ruler'
+    :(state.exp==='soundEnergy'?'speaker'
+      :(state.exp==='instrumentWave'?(state.instrument==='piano'?'piano':(state.instrument==='flute'?'flute':'fork')):'fork'));
+  const s={comps:[{id:'src',type:srcType,x:220,y:300,
+    frequency:state.exp==='hearing'?state.frequency:(state.exp==='instrumentWave'?state.instFreq:440),
+    amplitude:state.exp==='instrumentWave'?(state.instPlaying?state.instAmp:0):ampNow(),
+    length:state.L,shape:state.shape}],pressure:state.pressure};
+  solution=solve(s.comps);
+  solution.pressure=state.pressure;
+  solution.medium=state.pressure<=0?'vacuum':'air';
+}
+function paintStep(){
+  if(isBuild())drawBuild();else drawBoard();
+}
+function panelsStep(){
+  if(isBuild()){
+    // 自由搭建用自己的画布状态栏；实验台那套控件和读数不适用
+    const b=$('#buildStatus');
+    if(b){
+      const ok=solution&&solution.audible;
+      b.textContent=solution?(solution.reason+(ok?'（'+Math.round(solution.frequency)+' Hz）':'')):'从左边拖元件到画布。';
+      b.className='status'+(ok?' ok':'');
+    }
+    const ro=$('#buildReadout');
+    if(ro){
+      const items=[['频率',solution?Math.round(solution.frequency)+' Hz':'—'],
+        ['声强',solution?Number(solution.intensity||0).toFixed(4):'—'],
+        ['介质',solution?(solution.medium||'—'):'—']];
+      ro.innerHTML=items.map(x=>`<div class="ro"><b>${x[0]}</b><span>${x[1]}</span></div>`).join('');
+    }
+  }else{
+    renderControls();renderReadout();renderStatus();renderLessonChain();
+    if(EXPS[state.exp]&&EXPS[state.exp].chart===false){
+      InquiryCore.setChart({x:'x',y:'y',xLabel:EXPS[state.exp].xLabel||'',yLabel:EXPS[state.exp].yLabel||'',title:''});
+    }
+  }
+  InquiryCore.renderDataPanel();InquiryCore.checkQuests();
+}
+function recalc(){computeStep();paintStep();panelsStep()}
+
+/* ===================== 实验台画布绘制 ===================== */
+function wavePath(x0,y0,w,h,f,amp,shape,span){
+  // span 是波形显示的时间窗（秒）。钢尺频率低，要给更长窗口才看得出一条完整的波；
+  // 音色实验固定 440 Hz，用默认短窗口即可。疏密差异就是音调差异。
+  const win=span||0.01;
+  let d='';const n=120;
+  for(let i=0;i<=n;i++){
+    const t=i/n,v=AcousticsEngine.waveform(shape||'sine',f||440,t*win,amp||0.7);
+    d+=(i?' L':'M')+(x0+t*w).toFixed(1)+' '+(y0-v*h).toFixed(1);
+  }
+  return d;
+}
+function drawBoard(){
+  const b=$('#board');if(!b)return;
+  const exp=state.exp,e=EXPS[exp];let h='';
+  // 桌面 + 器材底座（听觉范围页是频率轴 / 示波器场景，不摆桌面；
+  // 原来那根横条正好压在观察提示上，放大复核实测）
+  if(exp!=='hearing')h+=`<line x1="60" y1="430" x2="900" y2="430" stroke="#64748b" stroke-width="4"/>
+    <rect x="60" y="430" width="840" height="14" fill="#dbe3f0"/>`;
+  if(exp==='pitch'||exp==='loudness'){
+    const w=clamp(state.L*5,50,300),tip=430-24-Math.sin(state.phase*0.06)*state.force*16;
+    h+=`<rect x="150" y="416" width="120" height="14" rx="2" fill="#94a3b8" stroke="#17233d" stroke-width="1.5"/>
+      <path d="M250 416 L${250+w} ${tip} L${250+w} ${tip+9} L250 425 Z" fill="#e2e8f0" stroke="#17233d" stroke-width="2"/>
+      <path d="${wavePath(120,250,720,46,AcousticsEngine.rulerFrequency(state.L),state.force,'sine',0.05)}" fill="none" stroke="#2563eb" stroke-width="2.4"/>
+      <text x="480" y="180" font-size="14" fill="#61708f" text-anchor="middle">波形：越密音调越高，起伏越大响度越大</text>`;
+  }else if(exp==='medium'){
+    const p=state.pressure,srcOn=state.sourceOn;
+    /* 抽气机不是装饰：软管真接在玻璃罩底座接口上，表盘指针按同一份 p 转，
+     * 与读数区／记录表／波纹数共用一份状态，不另造一个假表盘。 */
+    const a=(-120+p*240)*Math.PI/180,px=(180+Math.cos(a)*12).toFixed(1),py=(386+Math.sin(a)*12).toFixed(1);
+    h+=`<path d="M340 416 L340 180 Q480 130 620 180 L620 416" fill="#e0f2fe" fill-opacity="${(0.08+p*0.4).toFixed(2)}" stroke="#17233d" stroke-width="3"/>
+      <ellipse cx="480" cy="416" rx="140" ry="14" fill="#e2e8f0" stroke="#17233d" stroke-width="2"/>
+      <rect x="450" y="350" width="60" height="62" rx="5" fill="#fef3c7" stroke="#b45309" stroke-width="2"/>
+      <circle cx="480" cy="380" r="14" fill="#fff" stroke="#b45309" stroke-width="2"/>
+      <g data-air-pump="1" data-pump-p="${p}">
+        <path d="M340 404 Q296 404 286 390 L250 390" fill="none" stroke="#94a3b8" stroke-width="6" stroke-linecap="round"/>
+        <circle cx="340" cy="404" r="6" fill="#64748b"/>
+        <rect x="140" y="356" width="110" height="60" rx="7" fill="#e2e8f0" stroke="#17233d" stroke-width="2"/>
+        <circle cx="180" cy="386" r="17" fill="#fff" stroke="#475569" stroke-width="2"/>
+        <line x1="180" y1="386" x2="${px}" y2="${py}" stroke="#dc2626" stroke-width="2.5"/>
+        <rect x="208" y="374" width="30" height="24" rx="3" fill="#fef3c7" stroke="#b45309" stroke-width="1.5"/>
+        <text x="195" y="340" font-size="12" fill="#61708f" text-anchor="middle">抽气机 · ${Math.round(p*100)}%</text>
+      </g>`;
+    /* 抽到 10% 时按 round(0.6) 只剩 1 条、透明度 0.36，放大复核实测肉眼几乎
+     * 看不见，等于把「声音变小」画成了「没声音」。教材说的是铃声越来越小，
+     * 只有真空才一点都听不到：有介质就至少留 2 条可见波纹，靠条数多少表强弱。 */
+    const waves=(srcOn&&p>0)?Math.max(2,Math.round(p*6)):0;
+    if(waves){
+      h+='<g class="sound-waves">';
+      for(let i=0;i<waves;i++)h+=`<path d="M${620+i*18} 340 Q${640+i*18} 380 ${620+i*18} 420" fill="none" stroke="#2563eb" stroke-width="2" opacity="${Math.max(0.45,0.3+p*0.6).toFixed(2)}" style="animation-delay:-${(i*0.22).toFixed(2)}s"/>`;
+      h+='</g>';
+    }
+    h+=`<text x="480" y="110" font-size="14" fill="#61708f" text-anchor="middle">罩内气压 ${Math.round(p*100)}% · 声源${srcOn?'持续振动':'已停止'}</text>`;
+    if(!srcOn)h+=`<text x="480" y="150" font-size="13" fill="#b45309" text-anchor="middle">罩内还有空气，只是声源停了：这两件事要分开</text>`;
+  }else if(exp==='generate'){
+    const amp=ampNow(),bx=660+amp*40;
+    h+=`<path d="M300 420 L300 240 M340 420 L340 240 M300 240 Q320 180 310 176 M340 240 Q320 180 330 176" fill="none" stroke="#475569" stroke-width="7"/>
+      <line x1="320" y1="420" x2="320" y2="436" stroke="#475569" stroke-width="8"/>
+      <line x1="360" y1="180" x2="${bx}" y2="250" stroke="#94a3b8" stroke-width="2"/>
+      <circle cx="${bx}" cy="250" r="14" fill="#fff" stroke="#f59e0b" stroke-width="2"/>
+      <g data-rubber-hammer="1"><rect x="196" y="196" width="18" height="42" rx="7" fill="#475569" stroke="#17233d" stroke-width="1.5"/>
+        <path d="M188 224 L222 224" stroke="#b45309" stroke-width="4"/>
+        <line x1="205" y1="238" x2="205" y2="292" stroke="#b45309" stroke-width="5"/>
+        <text x="205" y="312" font-size="12" fill="#61708f" text-anchor="middle">橡胶锤</text></g>
+      <text x="480" y="120" font-size="14" fill="#61708f" text-anchor="middle">${state.chainStep<0?'先按下面第 ① 步敲音叉，看球怎么动':(state.sourceOn?`球被弹开 ${(amp*3).toFixed(1)} cm · 力度 ${amp.toFixed(2)}`:'按住音叉：球不再被弹开')}</text>`;
+    if(!state.sourceOn)h+=`<text x="480" y="150" font-size="13" fill="#b45309" text-anchor="middle">已经发出的声音还在传播，不会跟着立刻消失</text>`;
+  }else if(exp==='timbre'){
+    // 实验台大屏波形同样滚动：两份各 720px，正好是整数个周期，接缝看不出来
+    const f=440,cycles=Math.max(2,Math.round(f*0.01)),span=cycles/f;
+    let wd='';for(let i=0;i<=120;i++){
+      const x=110+i*12,v=AcousticsEngine.waveform(state.shape,f,(i/60)*span,state.force);
+      wd+=(i?' L':'M')+x.toFixed(1)+' '+(260-v*80).toFixed(1);
+    }
+    h+=`<defs><clipPath id="timbreClip"><rect x="80" y="120" width="800" height="280" rx="10"/></clipPath></defs>
+      <rect x="80" y="120" width="800" height="280" rx="10" fill="#0f172a" stroke="#17233d" stroke-width="2"/>
+      <line x1="100" y1="260" x2="860" y2="260" stroke="#334155" stroke-width="1"/>
+      <g clip-path="url(#timbreClip)"><path class="scope-wave-wide" d="${wd}" fill="none" stroke="#4ade80" stroke-width="2.6"/></g>
+      <text x="480" y="100" font-size="14" fill="#61708f" text-anchor="middle">同频率、不同波形 → 音色不同</text>`;
+  }else if(exp==='echo'){
+    const x=740;
+    for(let i=0;i<5;i++)for(let j=0;j<2;j++)h+=`<rect x="${x-16+j*16}" y="${300-30+i*12}" width="15" height="11" fill="#e2e8f0" stroke="#475569"/>`;
+    h+=`<circle cx="220" cy="305" r="16" fill="#fef3c7" stroke="#b45309" stroke-width="2"/>
+      <path d="M240 305 L${x-30} 305" fill="none" stroke="#2563eb" stroke-width="2.5" stroke-dasharray="6 5"/>
+      <path d="M${x-30} 320 L240 320" fill="none" stroke="#f97316" stroke-width="2.5" stroke-dasharray="6 5"/>
+      <text x="480" y="250" font-size="14" fill="#2563eb" text-anchor="middle">声音去程</text>
+      <text x="480" y="350" font-size="14" fill="#f97316" text-anchor="middle">回声返程</text>
+      <text x="480" y="150" font-size="14" fill="#61708f" text-anchor="middle">距离 ${state.distance} m · 回声 ${(2*state.distance/340).toFixed(2)} s</text>`;
+  }else if(exp==='soundEnergy'){
+    /* 物理判定、烛焰摆幅、波纹条数与节奏全部由内核 soundEnergyFrame() 一帧给出；
+     * 宿主只负责把这一帧画出来（组件化：两件器材都走 TYPES.*.paint）。 */
+    const F=energyFrame();
+    /* 器材贴合桌面：桌面线 y=430，扬声器箱底 sy+70、蜡烛烛身底 cy+58 都落在 430，
+     * 不悬空也不穿过桌面；锥盆中心与烛焰底大致同高，才是「扬声器对准烛焰」。 */
+    const cx=320+state.candleDist*160, sy=360, cy=372, spkX=180;
+    const ink='#17233d';
+    h+=TYPES.speaker.paint({x:spkX,y:sy,id:'spkEnergy'},{ink,signal:{soundEnergy:F}});
+    h+=TYPES.candle.paint({x:cx,y:cy,id:'candleEnergy'},{ink,signal:{soundEnergy:F}});
+    /* 声波从锥盆一路走到烛焰跟前：条数与快慢按到达的声能，声源停就一条不画 */
+    if(F.waves){
+      h+='<g data-energy-waves="1">';
+      for(let i=0;i<F.waves;i++){
+        const x=spkX+52+(cx-6-spkX-52)*(i+1)/F.waves;
+        h+=`<path class="energy-wave" data-energy-wave="1" d="M${x.toFixed(1)} 310 Q${(x+12).toFixed(1)} 348 ${x.toFixed(1)} 386" fill="none" stroke="#2563eb" stroke-width="2" style="animation-duration:${F.period}s;animation-delay:-${(i*F.period/F.waves).toFixed(2)}s"/>`;
+      }
+      h+='</g>';
+    }
+    /* 摆幅示意尺：紧贴火焰上方，长度真随 F.swing 变，与读数卡、火焰摆角同一个数。
+     * 声源停时摆幅为 0，就不画这根尺——孤零零一根橙针会让静止态看着像在晃。 */
+    if(F.swing>0)h+=`<line x1="${cx-20}" y1="300" x2="${(cx-20+F.swing).toFixed(1)}" y2="300" stroke="#ea580c" stroke-width="3" stroke-dasharray="4 3" data-swing-bar="1" data-swing="${F.swing}"/>
+      <line x1="${cx-20}" y1="294" x2="${cx-20}" y2="306" stroke="#ea580c" stroke-width="2"/>
+      <line x1="${(cx-20+F.swing).toFixed(1)}" y1="294" x2="${(cx-20+F.swing).toFixed(1)}" y2="306" stroke="#ea580c" stroke-width="2"/>
+      <text x="${cx-10}" y="284" font-size="12" fill="#b45309" text-anchor="middle">摆幅示意</text>`;
+    h+=`<text x="480" y="120" font-size="14" fill="#61708f" text-anchor="middle">音量 ${state.volume.toFixed(2)} · 距离 ${state.candleDist.toFixed(1)} m · 声源${F.playing?'播放中':'已暂停'}</text>
+      <text x="480" y="150" font-size="13" fill="#61708f" text-anchor="middle">到达烛焰的相对声强 I = ${F.I.toFixed(4)} · ${F.note}</text>`;
+    if(!F.playing)h+='<text x="480" y="180" font-size="13" fill="#b45309" text-anchor="middle">这一组是对照：扬声器没播放，烛焰不晃</text>';
+  }else if(exp==='instrumentWave'){
+    /* 教材装置：左边当前发声的乐器（三件里的这一件，走同一份 TYPES.paint），
+     * 右边大示波器屏。波形、周期数、滚动快慢全由内核 waveFrame() 一帧给出。 */
+    const F=waveFrame(),ink='#17233d';
+    const itype=F.instrument==='piano'?'piano':(F.instrument==='flute'?'flute':'fork');
+    /* 器材几何配置化：三件乐器的底部在各自 paint 里偏移不同，这里一份摆位让它们
+     * 都落在桌面线 y=430 上；长笛是手持横管，补一个吹奏架支到桌面，不悬空。 */
+    const IG={fork:{y:396,x:210},piano:{y:368,x:250},flute:{y:390,x:276}}[itype];
+    h+=TYPES[itype].paint({x:190,y:IG.y,id:'instMain'},{ink,signal:{instrumentWave:F}});
+    if(itype==='flute')h+=`<line x1="150" y1="${IG.y+7}" x2="150" y2="430" stroke="${ink}" stroke-width="2"/>
+      <line x1="230" y1="${IG.y+7}" x2="230" y2="430" stroke="${ink}" stroke-width="2"/>`;
+    h+=`<text x="190" y="462" font-size="13" fill="#61708f" text-anchor="middle" data-inst-label="1">当前发声体：${F.name}</text>`;
+    /* 声音送到示波器：连线起点贴着当前器材右缘，终点是屏幕左边接口 */
+    h+=`<path d="M${IG.x} ${IG.y} C${IG.x+60} ${IG.y} 330 250 380 250" fill="none" stroke="#2563eb" stroke-width="2.5" stroke-dasharray="6 5" data-inst-wire="1"/>
+      <circle cx="380" cy="250" r="5" fill="#2563eb"/>`;
+    h+=`<defs><clipPath id="instClip"><rect x="380" y="120" width="500" height="260" rx="10"/></clipPath></defs>
+      <rect x="380" y="120" width="500" height="260" rx="10" fill="#0f172a" stroke="#17233d" stroke-width="2"/>
+      <line x1="390" y1="250" x2="870" y2="250" stroke="#334155" stroke-width="1"/>`;
+    /* 两份各 480px、整数个周期，平移一份宽度无缝滚动；F.scroll 由 cycles 算出 */
+    let wd='';const n=F.samples.length-1;
+    for(let j=0;j<2;j++)for(let i=0;i<=n;i++){
+      const x=390+j*480+(i/n)*480,y=250-F.samples[i]*92;
+      wd+=(i||j?' L':'M')+x.toFixed(1)+' '+y.toFixed(1);
+    }
+    h+=`<g clip-path="url(#instClip)"><path class="inst-wave-scroll" data-inst-wave="1"
+      data-inst="${F.instrument}" data-cycles="${F.cycles}" data-idx="${F.timbreIndex}"
+      d="${wd}" fill="none" stroke="#4ade80" stroke-width="2.6"
+      style="animation-duration:${F.scroll}s;animation-play-state:${F.playing?'running':'paused'}"/></g>`;
+    h+=`<text x="630" y="100" font-size="14" fill="#61708f" text-anchor="middle">${F.name} · ${Math.round(F.frequency)} Hz · 峰值 ${F.peak.toFixed(2)} · 这一屏 ${F.cycles} 个周期</text>
+      <text x="630" y="410" font-size="13" fill="#61708f" text-anchor="middle">${F.note}（${F.scroll.toFixed(2)} s/屏）</text>`;
+    if(!F.playing)h+=`<text x="630" y="155" font-size="13" fill="#b45309" text-anchor="middle">已停止发声：示波器上是平线</text>`;
+  }else if(exp==='hearing'){
+    /* 🔴 原来只画一根滑杆 + 一个圆点，824 字符、0 个动画元素，画面 80% 空白。
+     * 现在按 skill 架构规范第九节做「频率驱动的分层渲染」：物理判定与动画节奏
+     * 全部来自内核 hearingFrame(f)，宿主只把这一帧画出来，不在这里算物理。
+     * 三层：① 滚动的信号源波形 ② 锥盆振动 + 扩散波纹 + 耳朵回应 ③ 对数频率轴。
+     * 次声／超声也是声波，波纹照画，只是耳朵不回应（零伪造视觉）。 */
+    const V=AcousticsEngine.hearingFrame(state.frequency),A=AcousticsEngine.HEARING_AXIS;
+    const p=V.pitch,span=V.cycles/V.f,nowS=performance.now()/1000;
+    // 每次重画都把动画相位接上：拖滑杆时波纹／波形不会「卡住重新播」
+    const hDelay=(dur,off=0)=>`-${((nowS+off)%dur).toFixed(2)}s`;
+    const d1=wavePath(120,125,720,30,V.f,0.85,'sine',span);
+    const d2=wavePath(840,125,720,30,V.f,0.85,'sine',span);
+    h+=`<defs>
+      <clipPath id="hearingScopeClip"><rect x="120" y="72" width="720" height="106" rx="10"/></clipPath>
+      <clipPath id="hearingRingClip"><rect x="100" y="222" width="760" height="176" rx="8"/></clipPath>
+    </defs>
+    <text x="480" y="56" font-size="14" fill="#61708f" text-anchor="middle">信号源波形 · 屏幕慢放示意</text>
+    <rect x="120" y="72" width="720" height="106" rx="10" fill="#0f172a" stroke="#17233d" stroke-width="2"/>
+    <line x1="120" y1="125" x2="840" y2="125" stroke="#334155" stroke-width="1"/>
+    <g clip-path="url(#hearingScopeClip)"><g class="hearing-scope-wave" data-hearing-scroll="1" style="animation-duration:${V.scrollDur.toFixed(2)}s;animation-delay:${hDelay(V.scrollDur)}">
+      <path d="${d1}" fill="none" stroke="#4ade80" stroke-width="2.4"/><path d="${d2}" fill="none" stroke="#4ade80" stroke-width="2.4"/>
+    </g></g>
+    <text x="480" y="205" font-size="16" fill="${p.audible?'#15803d':'#b91c1c'}" text-anchor="middle">${Math.round(V.f)} Hz · ${p.level} · ${p.tone}</text>`;
+    // ② 器材层：波纹半径盖过耳朵才看得出「传到」；三圈按负延迟错开
+    h+='<g clip-path="url(#hearingRingClip)" data-hearing-scene="1"><g transform="translate(170,310)">';
+    for(let i=0;i<3;i++)h+=`<circle class="wave-ring" data-hearing-ring="1" cx="0" cy="0" r="660" fill="none" stroke="#2563eb" stroke-width="2.2" style="animation-duration:${V.ringDur.toFixed(2)}s;animation-delay:${hDelay(V.ringDur,i*V.ringDur/3)}"/>`;
+    h+=`</g></g>
+    <g data-hearing-source="1">
+      <rect x="120" y="268" width="76" height="82" rx="8" fill="#e2e8f0" stroke="#17233d" stroke-width="2"/>
+      <rect x="132" y="282" width="52" height="26" rx="3" fill="#fef3c7" stroke="#b45309" stroke-width="1.5"/>
+      <text x="158" y="300" font-size="11" fill="#b45309" text-anchor="middle">${Math.round(V.f)}</text>
+      <text x="158" y="338" font-size="11" fill="#61708f" text-anchor="middle">Hz · 信号源</text>
+      <circle cx="196" cy="310" r="26" fill="#dbeafe" stroke="#2563eb" stroke-width="2.5"/>
+      <g class="hearing-cone" data-hearing-cone="1" style="animation-duration:${V.coneDur.toFixed(2)}s;animation-delay:${hDelay(V.coneDur)}"><circle cx="196" cy="310" r="13" fill="#93c5fd" stroke="#1d4ed8" stroke-width="2"/></g>
+      <text x="158" y="380" font-size="12" fill="#61708f" text-anchor="middle">振动锥盆</text>
+    </g>
+    ${TYPES.ear.paint({x:790,y:305,id:'hearingEar'},{ink:'#17233d',status:{audible:V.audible}})}`;
+    if(V.audible){
+      h+='<g transform="translate(790,305)">';
+      for(let i=0;i<3;i++)h+=`<circle class="ear-pulse" data-hearing-ear-pulse="1" cx="0" cy="0" r="34" fill="none" stroke="#16a34a" stroke-width="2" style="animation-duration:${V.ringDur.toFixed(2)}s;animation-delay:${hDelay(V.ringDur,i*V.ringDur/3)}"/>`;
+      h+='</g>';
+    }
+    h+=`<text x="480" y="424" font-size="13" fill="#61708f" text-anchor="middle">看波形的疏密，也看右边耳朵有没有反应。</text>`;
+    // ③ 对数频率轴：20 / 20000 的刻度位置由内核算出，不再另摆装饰色块
+    h+=`<rect x="${A.x0}" y="470" width="${A.x1-A.x0}" height="36" rx="18" fill="#eef2fb" stroke="#64748b" stroke-width="2"/>
+      <rect x="${V.loX.toFixed(1)}" y="470" width="${(V.hiX-V.loX).toFixed(1)}" height="36" fill="#dcfce7" opacity=".9"/>
+      <line x1="${V.loX.toFixed(1)}" y1="462" x2="${V.loX.toFixed(1)}" y2="514" stroke="#15803d" stroke-width="2"/>
+      <line x1="${V.hiX.toFixed(1)}" y1="462" x2="${V.hiX.toFixed(1)}" y2="514" stroke="#15803d" stroke-width="2"/>
+      <text x="${A.x0}" y="536" font-size="12" fill="#b45309" text-anchor="middle">1 Hz</text>
+      <text x="${V.loX.toFixed(1)}" y="536" font-size="12" fill="#15803d" text-anchor="middle">20 Hz</text>
+      <text x="${V.hiX.toFixed(1)}" y="536" font-size="12" fill="#15803d" text-anchor="middle">20000 Hz</text>
+      <circle data-hearing-dot="1" cx="${V.x.toFixed(1)}" cy="488" r="13" fill="${p.audible?'#16a34a':'#dc2626'}"/>
+      <text x="480" y="570" font-size="13" fill="#61708f" text-anchor="middle">拖上面的频率滑杆，一处一处看：波形、波纹、耳朵。</text>`;
+  }
+  b.innerHTML=h;
+  // 振动动画
+  state.phase=(state.phase+1)%1000;
+}
+function renderStatus(){
+  const e=EXPS[state.exp],box=$('#status');if(!box)return;
+  let txt=e.tip,kind='';
+  if(state.exp==='medium'){
+    txt=state.pressure<=0?'真空不能传声：听不到铃声。':`气压 ${Math.round(state.pressure*100)}%，听到的声音越来越${state.pressure<0.3?'小':'清楚'}。`;
+    kind=state.pressure<=0?'bad':'';
+  }
+  if(state.exp==='hearing'){
+    const p=AcousticsEngine.pitchOf(state.frequency);
+    txt=p.tone;kind=p.audible?'ok':'warn';
+  }
+  /* 🔴 条件链自己的说明优先：第 ④ 步也是「停声源」，通用提示会把
+   * 「把声源停了和介质少了分开」这个对照用意盖掉（放大复核实测）。 */
+  if((state.exp==='soundEnergy'||state.exp==='instrumentWave')&&state.chainNote){
+    txt=state.chainNote;kind='';
+  }else if((state.exp==='soundEnergy'||state.exp==='instrumentWave')&&state.chainStep<0){
+    txt='还没调条件。先按下面条件链的第 ① 步看对照组，再逐组记下来。';kind='warn';
+  }
+  if((state.exp==='medium'||state.exp==='generate')&&state.chainNote){
+    txt=state.chainNote;kind='';
+  }else if((state.exp==='medium'||state.exp==='generate')&&!state.sourceOn){
+    txt='按住发声体：振动停止，发声也停止；但已经发出的声音还在传播。';kind='warn';
+  }else if((state.exp==='medium'||state.exp==='generate')&&state.chainStep<0){
+    txt='还没调条件。先按下面条件链的第 ① 步，再看读数和画面怎么变，然后记这一组。';kind='warn';
+  }
+  box.textContent=txt;box.className='status'+(kind?' '+kind:'');
+  lastStatus={text:txt,kind:state.exp};
+}
+function renderReadout(){
+  const f=state.exp==='hearing'?state.frequency:
+    (state.exp==='echo'?0:(state.exp==='timbre'?440:AcousticsEngine.rulerFrequency(state.L)));
+  const pit=AcousticsEngine.pitchOf(f);
+  let items;
+  if(state.exp==='echo'){
+    const t=AcousticsEngine.echo(state.distance,'air');
+    items=[['声速','340 m/s'],['回声时间',t.time.toFixed(2)+' s'],['能否分辨',t.audible?'能':'不能']];
+  }else if(state.exp==='medium'){
+    items=[['气压',Math.round(state.pressure*100)+'%'],['相对声强',(state.pressure*(ampNow()*ampNow())).toFixed(3)],['声源',state.sourceOn?'持续振动':'已停止']];
+  }else if(state.exp==='generate'){
+    items=[['敲击力度',ampNow().toFixed(2)],['球弹开幅度',(ampNow()*3).toFixed(1)+' cm'],['声源',state.sourceOn?'持续振动':'已停止']];
+  }else if(state.exp==='instrumentWave'){
+    const F=waveFrame();
+    items=[['乐器',F.name],['频率',Math.round(F.frequency)+' Hz'],
+      ['波形峰值 A',F.peak.toFixed(2)],['形状指标',F.timbreIndex.toFixed(3)]];
+  }else if(state.exp==='soundEnergy'){
+    const F=energyFrame();
+    items=[['音量',state.volume.toFixed(2)],['距离',state.candleDist.toFixed(1)+' m'],
+      ['相对声强 I',F.I.toFixed(4)],['烛焰摆幅（示意）',F.swing.toFixed(1)]];
+  }else{
+    items=[['频率',Math.round(f)+' Hz'],['音调',pit.tone],['振幅',state.force.toFixed(2)]];
+  }
+  $('#readout').innerHTML=items.map(x=>`<div class="ro"><b>${x[0]}</b><span>${x[1]}</span></div>`).join('');
+}
+
+/* ===================== 实验台控件 ===================== */
+const CTRL={
+  pitch:()=>`<div class="field"><label>钢尺伸出桌面长度 ${state.L} cm</label><input type="range" id="cL" min="5" max="50" step="1" value="${state.L}"></div>
+    <p class="tip-small">用同样大的力拨动（当前力度固定 ${state.force.toFixed(2)}），只改变伸出长度——这就是控制变量法。伸出超过约 33 cm 时频率低于 20 Hz，人耳就听不到了。</p>`,
+  loudness:()=>`<div class="field"><label>拨动力度 ${state.force.toFixed(2)}（振幅）</label><input type="range" id="cF" min="0.1" max="1" step="0.05" value="${state.force}"></div>
+    <p class="tip-small">伸出长度固定 ${state.L} cm，只改拨动力度，比较振幅和响度。</p>`,
+  /* 控件小字只说怎么做，不先印规律：答案要由学生记下的几组数据自己得出来 */
+  medium:()=>`<div class="field"><label>罩内气压 ${Math.round(state.pressure*100)}%</label><input type="range" id="cP" min="0" max="1" step="0.05" value="${state.pressure}"></div>
+    <p class="tip-small">抽气前后各记一组：只改罩内气压，闹钟一直让它振动（控制变量法）。</p>`,
+  generate:()=>`<div class="field"><label>敲击力度设定 ${state.force.toFixed(2)}${state.sourceOn?'':'（已按住音叉，实际振幅 0）'}</label><input type="range" id="cF" min="0.1" max="1" step="0.05" value="${state.force}"></div>
+    <p class="tip-small">只改敲击力度，音叉和乒乓球都不换（控制变量法）；每步记一组，比较球被弹开的幅度。</p>`,
+  timbre:()=>`<div class="field"><label>波形形状</label><select id="cShape">
+    ${[['sine','正弦波'],['square','方波'],['saw','锯齿波'],['triangle','三角波']].map(x=>`<option value="${x[0]}" ${state.shape===x[0]?'selected':''}>${x[1]}</option>`).join('')}</select></div>
+    <p class="tip-small">四种波形频率都是 440 Hz，听起来音调一样，但音色不同。</p>`,
+  echo:()=>`<div class="field"><label>到墙壁距离 ${state.distance} m</label><input type="range" id="cD" min="17" max="340" step="1" value="${state.distance}"></div>
+    <p class="tip-small">声速 340 m/s，回声时间 t = 2d / v。间隔大于 0.1 s 才能分辨出回声。</p>`,
+  soundEnergy:()=>`<div class="field"><label>扬声器音量 ${state.volume.toFixed(2)}</label><input type="range" id="cVol" min="0.1" max="1" step="0.05" value="${state.volume}"></div>
+    <div class="field"><label>到烛焰距离 ${state.candleDist.toFixed(1)} m</label><input type="range" id="cDist" min="0.5" max="3" step="0.1" value="${state.candleDist}"></div>
+    <div class="field"><button class="btn" id="cPlay" type="button">${state.playing?'暂停音乐':'播放音乐'}</button></div>
+    <p class="tip-small">一次只改一个条件：调音量时别动距离，拉距离时别动音量；上面条件链的四步替你守着这件事。教材实验注意事项：扬声器要对准烛焰，距离要适当（别太远也别太近），音量要足够大才看得清现象。</p>`,
+  instrumentWave:()=>`<div class="field"><label>发声体</label><select id="cInst">
+    ${[['fork','音叉'],['piano','钢琴'],['flute','长笛']].map(x=>`<option value="${x[0]}" ${state.instrument===x[0]?'selected':''}>${x[1]}</option>`).join('')}</select></div>
+    <div class="field"><label>频率 ${Math.round(state.instFreq)} Hz</label><input type="range" id="cInstF" min="110" max="1760" step="110" value="${state.instFreq}"></div>
+    <div class="field"><label>振幅 ${state.instAmp.toFixed(2)}</label><input type="range" id="cInstA" min="0.1" max="1" step="0.05" value="${state.instAmp}"></div>
+    <div class="field"><button class="btn" id="cInstPlay" type="button">${state.instPlaying?'停止发声':'让它发声'}</button></div>
+    <p class="tip-small">教材演示：三种乐器发同一个音，响度调到相同，一次只换一个条件；声音送到示波器看波形。波形是按典型谐波成分构造的课堂示意，不是真实乐器采样。</p>`,
+  hearing:()=>`<div class="field"><label>频率 ${Math.round(state.frequency)} Hz</label><input type="range" id="cHz" min="0" max="4.5" step="0.01" value="${Math.log10(Math.max(1,state.frequency))}"></div>
+    <p class="tip-small">人耳听觉范围 20 ~ 20000 Hz。拖到最左（次声）或最右（超声）都听不到。</p>`
+};
+function renderControls(){
+  if(isBuild()){$('#controls').innerHTML='';return}
+  $('#controls').innerHTML=(CTRL[state.exp]||(()=>''))();
+  const bind=(id,fn,ev='input')=>{const n=$('#'+id);if(n)n['on'+ev]=e=>{fn(e.target.value);recalc()}};
+  bind('cL',v=>{state.L=Number(v)});
+  bind('cF',v=>{state.force=Number(v)});
+  bind('cP',v=>{state.pressure=Number(v)});
+  bind('cD',v=>{state.distance=Number(v)});
+  bind('cHz',v=>{state.frequency=Math.round(Math.pow(10,Number(v)))});
+  bind('cShape',v=>{state.shape=v},'change');
+  bind('cVol',v=>{state.volume=Number(v)});
+  bind('cDist',v=>{state.candleDist=Number(v)});
+  bind('cInst',v=>{state.instrument=v},'change');
+  bind('cInstF',v=>{state.instFreq=Number(v)});
+  bind('cInstA',v=>{state.instAmp=Number(v)});
+  if($('#cPlay'))$('#cPlay').onclick=()=>{state.playing=!state.playing;recalc()};
+  if($('#cInstPlay'))$('#cInstPlay').onclick=()=>{state.instPlaying=!state.instPlaying;recalc()};
+}
+function renderExpTabs(){
+  if(SINGLE_LESSON){
+    $('#expTabs').innerHTML='<div class="single-lesson-bar"><span class="single-lesson-label">当前实验</span>'
+      +`<span class="exp-tab on" data-exp="${SINGLE_LESSON}">${EXPS[SINGLE_LESSON].name}</span>`
+      +'<span class="single-lesson-hint">换一课请回初中物理实验室</span></div>';
+    return;
+  }
+  $('#expTabs').innerHTML=EXP_ORDER.map(k=>`<button class="exp-tab ${state.exp===k?'on':''}" data-exp="${k}">${k==='build'?'自由搭建':EXPS[k].name}</button>`).join('');
+  $('#expTabs').querySelectorAll('[data-exp]').forEach(b=>b.onclick=()=>{
+    state.exp=b.dataset.exp;tocSyncUrl(state.exp);state.records=[];state.conclusion='';
+    /* 换实验＝重新做，条件链回到「还没调条件」，别把上一课的高亮步带过来 */
+    state.chainStep=-1;state.chainNote='';
+    InquiryCore.setDataHost(state.exp==='build'?'#buildData':'#dataPanel',state.exp==='build'?'#buildReportHost':'#reportHost');
+    if(!isBuild())setChartFor(state.exp);
+    renderExpTabs();recalc();
+  });
+}
+/* 图表取哪两列，跟 EXP_KINDS 的记录表用同一份配置，不再写死一串三目：
+ * 旧版 generate 落到默认的 d/t（回声的距离／时间），而它的记录里根本没有
+ * 这两列，图上只剩一个贴在原点的点，横竖轴标签却写得像有数据。 */
+const CHART_XY={pitch:['L','f'],loudness:['A','I'],medium:['p','I'],
+  generate:['A','ball'],echo:['d','t'],soundEnergy:['I','swing'],instrumentWave:['n','idx']};
+function setChartFor(exp){
+  const e=EXPS[exp];if(!e||e.chart===false)return;
+  const xy=CHART_XY[exp];if(!xy)return;
+  InquiryCore.setChart({x:xy[0],y:xy[1],xLabel:e.xLabel,yLabel:e.yLabel,title:''});
+}
+
+/* ===================== 自由搭建 ===================== */
+function renderBuildPalette(){
+  const host=$('#buildPalette');
+  host.innerHTML=Object.keys(TYPES).map(k=>`<div class="pcell" data-btype="${k}"><svg width="46" height="32" viewBox="-26 -24 52 48">${ICONS[k]}</svg><span>${TYPES[k].name}</span></div>`).join('');
+  host.querySelectorAll('[data-btype]').forEach(el=>{
+    el.addEventListener('pointerdown',e=>{
+      e.preventDefault();
+      const type=el.dataset.btype;
+      const g=document.createElement('div');g.className='ghost';g.textContent=TYPES[type].name;document.body.appendChild(g);
+      const move=ev=>{g.style.left=ev.clientX+'px';g.style.top=ev.clientY+'px'};
+      move(e);
+      const up=ev=>{
+        g.remove();document.removeEventListener('pointermove',move);document.removeEventListener('pointerup',up);
+        const r=$('#buildBoard').getBoundingClientRect();
+        const x=(ev.clientX-r.left)/r.width*960,y=(ev.clientY-r.top)/r.height*600;
+        if(x>=0&&x<=960&&y>=0&&y<=600){
+          const c={id:'b'+(build.seq++),type,x,y,...TYPES[type].def};
+          build.comps.push(c);build.sel=c.id;recalc();renderBuildInspector();
+        }
+      };
+      document.addEventListener('pointermove',move);document.addEventListener('pointerup',up);
+    });
+  });
+}
+const BUILD_EXamples=[['s1','音叉 + 乒乓球','forkEar'],['s2','钢尺音调','rulerPitch'],['s3','玻璃罩闹钟（有空气）','bellEar'],
+  ['s4','示波器看波形','scopeWave'],['s5','扬声器 + 蜡烛','speakerCandle'],
+  ['s6','钢琴 + 示波器','instrumentScope']];
+function loadBuildSample(name){
+  const mk=(type,x,y,extra={})=>({id:'b'+(build.seq++),type,x,y,...TYPES[type].def,...extra});
+  const m={
+    forkEar:()=>[mk('fork',280,300),mk('ear',560,300)],
+    rulerPitch:()=>[mk('ruler',240,340,{length:20}),mk('ear',620,340)],
+    bellEar:()=>[mk('bell',320,330),mk('ear',640,330)],
+    scopeWave:()=>[mk('fork',240,300),mk('scope',560,300,{shape:'square'})],
+    speakerCandle:()=>[mk('speaker',260,300),mk('candle',620,300)],
+    instrumentScope:()=>[mk('piano',250,300),mk('scope',620,300)]
+  };
+  build.comps=(m[name]||m.forkEar)();build.sel=null;state.records=[];recalc();renderBuildInspector();
+  showToast('已载入示例：'+((BUILD_EXamples.find(x=>x[2]===name)||[])[1]||'示例'));
+}
+function renderBuildExamples(){
+  if(SINGLE_LESSON){
+    const want=SINGLE_SAMPLE_OF_EXP[SINGLE_LESSON];
+    const rows=BUILD_EXamples.filter(x=>x[2]===want);
+    $('#buildExamples').innerHTML=rows.length
+      ?rows.map(x=>`<button class="exp-tab" data-sample="${x[2]}">${x[1]}</button>`).join('')
+      :'<span class="single-note">这一课在「声学实验台」页做；要搭别的装置，回初中物理实验室进对应实验。</span>';
+    $('#buildExamples').querySelectorAll('[data-sample]').forEach(b=>b.onclick=()=>loadBuildSample(b.dataset.sample));
+    return;
+  }
+  $('#buildExamples').innerHTML=BUILD_EXamples.map(x=>`<button class="exp-tab" data-sample="${x[2]}">${x[1]}</button>`).join('');
+  $('#buildExamples').querySelectorAll('[data-sample]').forEach(b=>b.onclick=()=>loadBuildSample(b.dataset.sample));
+}
+function drawBuild(){
+  const svg=$('#buildBoard');if(!svg)return;
+  let h='<line x1="40" y1="540" x2="920" y2="540" stroke="#cbd5e1" stroke-width="2"/>';
+  if(solution&&solution.audible&&solution.sourceId){
+    const s=build.comps.find(c=>c.id===solution.sourceId),t=build.comps.find(c=>c.id===solution.targetId);
+    if(s&&t){
+      // 声波动画：以声源为圆心一圈圈扩散到接收器。频率越高扩散越快，振幅越大圈越粗。
+      const dist=Math.max(60,Math.hypot(t.x-s.x,t.y-s.y));
+      const R=clamp(dist*1.06,55,680); // 波纹最大半径要盖过接收器，才能看见声音"传到"耳朵
+      const f=Math.max(20,Number(solution.frequency)||440);
+      // 扩散快慢与《听觉范围》页共用内核一份 hearingFrame(f)，不另写系数
+      const dur=AcousticsEngine.hearingFrame(f).ringDur;
+      const amp=Math.max(0.1,Math.min(1,Number(s.amplitude)||0.7));
+      h+=`<g transform="translate(${s.x.toFixed(1)},${s.y.toFixed(1)})">`;
+      for(let i=0;i<3;i++){
+        h+=`<circle class="wave-ring" cx="0" cy="0" r="${R.toFixed(1)}" fill="none" stroke="#2563eb" stroke-width="${(1.4+amp*1.8).toFixed(1)}" style="animation-duration:${dur.toFixed(2)}s;animation-delay:-${(i*dur/3).toFixed(2)}s"/>`;
+      }
+      h+='</g>';
+      // 三个淡点保留方向感：声音是从声源走向接收器的
+      for(let i=0;i<3;i++){
+        const x=s.x+(t.x-s.x)*(i+1)/4,y=s.y+(t.y-s.y)*(i+1)/4;
+        h+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.6" fill="#2563eb" opacity="0.4"/>`;
+      }
+    }
+  }
+  build.comps.forEach(c=>{
+    const st={ink:'#17233d',soft:'#eef3fb',pri:'#2563eb',
+      status:(solution&&c.id===solution.targetId)?solution:null,
+      /* 烛焰按「到达它的声能」摆动：同一份 soundEnergyFrame 给实验台页与自由搭建页共用 */
+      signal:(c.type==='candle'||c.type==='speaker')
+        ?{soundEnergy:AcousticsEngine.soundEnergyFrame({
+            volume:solution&&solution.sourceId?(build.comps.find(x=>x.id===solution.sourceId)||{}).amplitude:0,
+            distance:solution?solution.distance:1,
+            playing:!!(solution&&solution.audible)})}
+        :(c.type==='scope'&&solution&&solution.sourceId
+          ?Object.assign({},solution,{instrumentWave:AcousticsEngine.instrumentWaveFrame({
+              instrument:(()=>{const t=(build.comps.find(x=>x.id===solution.sourceId)||{}).type;
+                return t==='piano'||t==='flute'?t:'fork'})(),
+              frequency:solution.frequency,
+              amplitude:(build.comps.find(x=>x.id===solution.sourceId)||{}).amplitude,
+              playing:!!solution.audible})})
+          :((solution&&solution.audible)?solution:null))};
+    const inner=TYPES[c.type]?.paint||PAINTERS.fork;
+    const sel=build.sel===c.id?`<circle cx="${c.x}" cy="${c.y}" r="6" fill="#fff" stroke="#f59e0b" stroke-width="3"/>`:'';
+    h+=`<g data-comp="${c.id}">${inner(c,st)}<rect class="comp-hit" x="${c.x-44}" y="${c.y-44}" width="88" height="96"/>${sel}</g>`;
+  });
+  svg.innerHTML=h;
+  svg.querySelectorAll('[data-comp]').forEach(g=>{
+    g.addEventListener('pointerdown',e=>{
+      e.preventDefault();e.stopPropagation();
+      build.sel=g.dataset.comp;recalc();renderBuildInspector();
+      const c=build.comps.find(x=>x.id===build.sel),r=svg.getBoundingClientRect();
+      const move=ev=>{
+        c.x=clamp((ev.clientX-r.left)/r.width*960,40,920);
+        c.y=clamp((ev.clientY-r.top)/r.height*600,40,560);
+        recalc();
+      };
+      const up=()=>{document.removeEventListener('pointermove',move);document.removeEventListener('pointerup',up)};
+      document.addEventListener('pointermove',move);document.addEventListener('pointerup',up);
+    });
+  });
+}
+function renderBuildInspector(){
+  const host=$('#buildInspector'),c=build.comps.find(x=>x.id===build.sel);
+  if(!c){host.innerHTML='<p class="tip-small">点选一个元件，这里可以改它的参数。</p>';return}
+  let h=`<div class="kv"><span>元件</span><b>${TYPES[c.type].name}</b></div>`;
+  if(c.frequency!==undefined)h+=`<div class="field"><label>频率 ${Math.round(c.frequency)} Hz</label><input type="range" id="if" min="10" max="2000" step="10" value="${c.frequency}"></div>`;
+  if(c.length!==undefined)h+=`<div class="field"><label>伸出长度 ${c.length} cm</label><input type="range" id="il" min="5" max="50" step="1" value="${c.length}"></div>`;
+  if(c.amplitude!==undefined)h+=`<div class="field"><label>振幅 ${c.amplitude.toFixed(2)}</label><input type="range" id="ia" min="0.1" max="1" step="0.05" value="${c.amplitude}"></div>`;
+  if(c.pressure!==undefined)h+=`<div class="field"><label>罩内气压 ${Math.round(c.pressure*100)}%</label><input type="range" id="ip" min="0" max="1" step="0.05" value="${c.pressure}"></div>`;
+  if(c.shape!==undefined)h+=`<div class="field"><label>波形</label><select id="ish">${[['sine','正弦'],['square','方波'],['saw','锯齿'],['triangle','三角']].map(x=>`<option value="${x[0]}" ${c.shape===x[0]?'selected':''}>${x[1]}</option>`).join('')}</select></div>`;
+  h+='<div style="display:flex;gap:6px;margin-top:10px"><button class="btn danger" id="idel">删除元件</button></div>';
+  host.innerHTML=h;
+  const bind=(id,key,fn)=>{const n=$('#'+id);if(n)n.oninput=e=>{c[key]=fn?fn(e.target.value):Number(e.target.value);recalc()}};
+  bind('if','frequency');bind('il','length');bind('ia','amplitude');bind('ip','pressure');
+  if($('#ish'))$('#ish').onchange=e=>{c.shape=e.target.value;recalc()};
+  if($('#idel'))$('#idel').onclick=()=>{build.comps=build.comps.filter(x=>x.id!==c.id);build.sel=null;recalc();renderBuildInspector()};
+}
+function buildReadSample(){
+  if(!solution)return {f:0,I:0,kind:'generic'};
+  const src=build.comps.find(c=>c.id===solution.sourceId);
+  return {f:solution.frequency||0,I:Number(solution.intensity||0).toFixed(4),kind:'generic',
+    src:src?TYPES[src.type].name:'', dB:solution.dB==null?'—':solution.dB.toFixed(1)};
+}
+
+/* ===================== 预设与页签 ===================== */
+function loadPreset(name){
+  const m={pitch20:{exp:'pitch',L:20},pitch40:{exp:'pitch',L:40},loud70:{exp:'loudness',force:0.7},
+    medium100:{exp:'medium',pressure:1},medium10:{exp:'medium',pressure:0.1},generate:{exp:'generate',force:0.8},
+    timbre:{exp:'timbre',shape:'sine'},echo170:{exp:'echo',distance:170},hearing440:{exp:'hearing',frequency:440},
+    energySmall:{exp:'soundEnergy',volume:0.3,candleDist:1,playing:true},
+    instrumentFork:{exp:'instrumentWave',instrument:'fork',instFreq:440,instAmp:0.7,instPlaying:true}};
+  const p=m[name];if(!p)return;
+  state.exp=p.exp;tocSyncUrl(state.exp);state.records=[];state.conclusion='';
+  /* 预设＝替学生调好一组示例条件，等价于条件链里对应的那一步；
+   * 链的数值与 medium100/medium10/generate 三个预设共用一份，不另造两套数字。 */
+  state.chainStep=p.exp==='medium'?(name==='medium10'?1:0):(p.exp==='generate'?1:((p.exp==='soundEnergy'||p.exp==='instrumentWave')?1:-1));
+  state.chainNote='';
+  Object.keys(p).forEach(k=>{if(k!=='exp')state[k]=p[k]});
+  setChartFor(p.exp);
+  renderExpTabs();recalc();
+  showToast('已载入：'+EXPS[p.exp].name);
+}
+function switchView(v){
+  document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.view===v));
+  document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='view-'+v));
+  /* 动画要能停：离开实验台页就撤掉画布里的 CSS 动画节点，别让隐藏的
+   * 波纹／波形在背后一直跑。回来时 setTimeout 里的 recalc() 会重画。 */
+  if(v!=='lab'){const bd=$('#board');if(bd)bd.innerHTML='';}
+  // 页签决定当前实验上下文：进自由搭建标记为 build，进实验台回到上一个非 build 实验
+  if(v==='build')state.exp='build';
+  else if(v==='lab'&&state.exp==='build')state.exp='pitch';
+  if(v==='lab')setTimeout(()=>{InquiryCore.setDataHost('#dataPanel','#reportHost');setChartFor(state.exp);recalc()},0);
+  if(v==='build')setTimeout(()=>{InquiryCore.setDataHost('#buildData','#buildReportHost');drawBuild()},0);
+  if(v==='doc')setTimeout(()=>InquiryCore.bindVerify(),0);
+}
+
+/* ===================== 接入公共做中学骨架 ===================== */
+function takeSample(){
+  if(isBuild())return buildReadSample();
+  const e=state.exp,f=e==='hearing'?state.frequency:(e==='echo'?0:AcousticsEngine.rulerFrequency(state.L));
+  const pit=AcousticsEngine.pitchOf(f);
+  if(e==='pitch')return {kind:e,L:state.L,f:Math.round(f),tone:pit.tone};
+  if(e==='loudness')return {kind:e,A:state.force,I:Number(AcousticsEngine.intensityOf(state.force).toFixed(4)),loud:state.force>0.6?'大':(state.force>0.3?'中':'小')};
+  if(e==='medium')return {kind:e,p:state.pressure,I:Number((state.pressure*AcousticsEngine.intensityOf(ampNow())).toFixed(4)),audible:state.pressure>0&&state.sourceOn,step:chainStepLabel()};
+  if(e==='generate')return {kind:e,A:Number(ampNow().toFixed(2)),ball:(ampNow()*3).toFixed(1),k:'',step:chainStepLabel()};
+  if(e==='timbre')return {kind:e,shape:({sine:'正弦',square:'方波',saw:'锯齿',triangle:'三角'})[state.shape],f:440,tone:'音色不同'};
+  if(e==='echo'){const t=AcousticsEngine.echo(state.distance,'air');return {kind:e,d:state.distance,t:Number(t.time.toFixed(3)),ok:t.audible}}
+  if(e==='hearing')return {kind:e,f:Math.round(f),k:pit.level,ok:pit.audible};
+  if(e==='instrumentWave'){const F=waveFrame();return {kind:e,step:chainStepLabel(),n:state.records.length+1,
+    name:F.name,f:Math.round(F.frequency),peak:F.peak,idx:F.timbreIndex,
+    cycles:F.cycles,instrument:F.instrument};}
+  if(e==='soundEnergy'){const F=energyFrame();return {kind:e,volume:Number(state.volume.toFixed(2)),
+    d:Number(state.candleDist.toFixed(1)),I:F.I,swing:F.swing,step:chainStepLabel()}}
+  return {kind:'generic',f:Math.round(f),I:0};
+}
+function questContext(){
+  return {kind:state.exp,records:state.records.length,pressure:state.pressure,amp:state.force,
+    shape:state.shape,frequency:state.exp==='hearing'?state.frequency:0,
+    volume:state.volume,candleDist:state.candleDist,playing:state.playing,
+    instrument:state.instrument,instFreq:state.instFreq,
+    conclusion:(state.conclusion||'').trim()};
+}
+InquiryCore.init({
+  state,
+  container:{dataPanel:'#dataPanel',reportHost:'#reportHost',quests:'#quests',status:'#status',
+    recBtn:'#recBtn',recClear:'#recClear',reportBtn:'#reportBtn',steps:'#inquirySteps'},
+  guess:GUESSES,quests:QUESTS,kinds:EXP_KINDS,
+  /* 🔴 右侧「先猜 → 记录 → 写结论」三步栏以前是空的：不是没做骨架，是声学
+   * 接 InquiryCore 时漏了 container.steps，力学那份传了，所以只有力学有三步栏。
+   * questForKind 让切到哪个实验就显示哪个实验的猜想题，别永远停在 q1。 */
+  detectKind:()=>state.exp,questContext,questForKind:k=>SINGLE_QUEST_OF_EXP[k],
+  shouldCheck:()=>!!lastStatus.kind,
+  neutralGuessNote:true,
+  stepHint:soundStepHint,stepRecordReady:soundStepRecordReady,
+  stepPrompt:(kind)=>(kind==='soundEnergy')
+    ?'对照四组：声源开关、音量、距离分别改变时，烛焰摆幅怎么变？用一句话写下你看到的规律。'
+    :((kind==='instrumentWave')
+      ?'对照四组：同频同幅只换乐器时，波形的形状、疏密、起伏各变了什么？只改频率时又变了什么？用一句话写下你看到的规律。'
+    :((kind==='generate'||kind==='medium')
+      ?'对照上面几组：每步只改了一个条件，读数怎么变？用一句话写下你看到的规律。'
+      :conclusionPrompt(kind))),
+  emptyRecordsNote:soundEmptyRecordsNote,
+  canRecord:soundRecordGate,
+  /* 两课报告的数据行改成「一行一组」：300px 右栏里按 9 字符对齐的表格
+   * 会被中文挤成逐字竖排。别的实验仍走骨架原来的表格格式。 */
+  reportRows:(kind,rec)=>(kind==='instrumentWave')
+    ? rec.map((r,i)=>(i+1)+'. '+r.step+'：'+r.name+'，'+r.f+' Hz，峰值 '+r.peak+'，形状指标 '+r.idx)
+    : ((kind==='soundEnergy')
+    ? rec.map((r,i)=>(i+1)+'. '+r.step+'：音量 '+r.volume+'，距离 '+r.d+' m，相对声强 '+r.I+'，摆幅示意 '+r.swing)
+    : ((kind==='generate'||kind==='medium')
+      ? rec.map((r,i)=>(i+1)+'. '+r.step+'：'+(kind==='medium'
+          ? '气压 '+Math.round(r.p*100)+'%，相对声强 '+r.I+(r.audible?'，能听到':'，听不到')
+          : '力度 '+r.A+'，球弹开 '+r.ball+' cm'))
+      : null)),
+  reportTitle:'初中声学实验 · 实验报告',reportFile:'声学实验报告',
+  conclusionPlaceholder:'写一条能解释你记下的几组数据的规律，别只抄数字。',
+  chart:{x:'x',y:'y',xLabel:'',yLabel:'',title:''},
+  prompt:(kind)=>conclusionPrompt(kind),
+  readSample:takeSample,
+  gearList:()=>({pitch:['钢尺','桌面'],loudness:['钢尺','桌面'],medium:['玻璃罩','闹钟','抽气机'],
+    generate:['音叉','橡胶锤','乒乓球','细线'],timbre:['示波器','信号源'],echo:['声源','墙壁','停表'],
+    hearing:['信号源','频率计'],soundEnergy:['扬声器','蜡烛','火柴'],
+    instrumentWave:['音叉','钢琴','长笛','示波器（或计算机）']})[state.exp]||['声学实验器材'],
+  toast:showToast,loadPreset,switchView,
+  onRecord:()=>recalc(),
+  verify:{v1:{preset:'pitch20',tip:'音调与频率：伸出越长，频率越低。'},
+    v2:{preset:'loud70',tip:'响度与振幅：振幅越大，响度越大。'},
+    v3:{preset:'medium10',tip:'真空罩抽气：声音越来越小，推理得真空不能传声。'},
+    v4:{preset:'generate',tip:'音叉弹开乒乓球：发声体在振动。'},
+    v5:{preset:'timbre',tip:'波形形状不同，音色不同。'},
+    v6:{preset:'echo170',tip:'回声时间 t = 2d / v。'},
+    v7:{preset:'hearing440',tip:'拖到次声或超声区，人耳就听不到了。'},
+    v8:{preset:'energySmall',tip:'扬声器旁的烛焰：按四步条件链，一次只改一个条件，各记一组。'},
+    v9:{preset:'instrumentFork',tip:'乐器波形：按四步条件链各记一组，比较同频同幅时三件乐器的波形。'}}
+});
+
+/* ===================== 初始化 ===================== */
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>switchView(b.dataset.view));
+$('#btnReset').onclick=()=>{state.L=20;state.force=0.7;state.pressure=1;state.distance=170;state.frequency=440;state.shape='sine';
+  state.volume=0.3;state.candleDist=1;state.playing=false;
+  state.instrument='fork';state.instFreq=440;state.instAmp=0.7;state.instPlaying=true;
+  state.records=[];state.conclusion='';
+  state.sourceOn=true;state.chainStep=-1;state.chainNote='';state.ventFrom=null;
+  recalc();showToast('实验已重置，条件链回到第 ① 步之前。')};
+$('#labRec').onclick=()=>{InquiryCore.recordReading()};
+$('#labReport').onclick=()=>{InquiryCore.openReport()};
+$('#buildClear').onclick=()=>{build.comps=[];build.sel=null;state.records=[];state.conclusion='';recalc();renderBuildInspector();showToast('画布已清空。')};
+$('#board').addEventListener('click',()=>{});
+renderDoc();renderBuildPalette();renderBuildExamples();renderExpTabs();setChartFor('pitch');recalc();
+/* 单课模式别拿「音叉 + 乒乓球」这套别的实验的默认装置填画布 */
+if(!SINGLE_LESSON)loadBuildSample('forkEar');
+else if(SINGLE_SAMPLE_OF_EXP[SINGLE_LESSON])loadBuildSample(SINGLE_SAMPLE_OF_EXP[SINGLE_LESSON]);
+renderBuildInspector();
+/* ===== 课本目录深链：?exp=实验键 直接落到那一课 =====
+ * 没有参数时下面整段不生效，默认仍停在自由搭建页，行为与原来完全一样。 */
+function tocDeepExp(){try{return new URLSearchParams(location.search).get('exp')||''}catch(e){return ''}}
+/* 第七十节：网址不再跟着换课，?exp= 只是目录传进来的入口参数。
+ * 换课后刷新会回到目录指定的那一课，靠目录里的「继续上次」回到刚点的那一课。 */
+function tocSyncUrl(key){
+  /* 🔴 第七十节：撤掉 replaceState，只把当前这一课记在内存里。
+   * 宿主预览面板会把子页面网址同步进标签页、又把它变回 iframe 的 src
+   * （讲稿第六十九节 app.asar 源码实证），改一次网址面板就重载一次。
+   * 保留函数与所有调用点，换实验逻辑一行不动；?exp= 只当入口参数读一次。 */
+  try{window.__tocLessonKey=key||''}catch(e){}
+}
+/* 🔴 「点《回初中物理实验室》没反应」：预览面板把目录页套在 sandbox iframe 里，
+ * target=_top / _parent 都会被 Chrome 以「不允许导航祖先」拦掉，点了像石沉大海。
+ * 改成给外层目录页发一条消息，请它自己收起全屏、显示章/节（不再清 #exp=）。
+ * 第七十节起 iframe 内只发消息、不再兜底跳文件；顶层直接打开课件时链接照常跳转，
+ * 那是学生显式点「回实验室」的真实换页，不是自动写网址。
+ * 用 document 级委托，链接被移进深链横条、改了 href 之后仍然生效。 */
+window.addEventListener('message',function(e){
+  if(e&&e.data&&e.data.__tocBackAck)window.__tocBackAck=true;
+});
+document.addEventListener('click',function(ev){
+  const a=ev.target&&ev.target.closest&&ev.target.closest('#tocHomeLink');
+  if(!a||window.parent===window)return;
+  const href=a.getAttribute('href')||'初中物理实验室.html';
+  try{
+    window.__tocBackAck=false;
+    window.parent.postMessage({__tocBack:true,href:href},'*');
+    ev.preventDefault();
+    /* 第七十节：撤掉 900ms 兜底真换文件。外层目录页收到消息后自己收全屏、
+     * 显示章/节，网址一个字不动；外层不认消息时给一句可见说明，不再偷偷跳转。 */
+    setTimeout(function(){
+      if(window.__tocBackAck)return;
+      const bar=a.closest('.toc-back-bar');
+      const s=bar&&bar.querySelector('span');
+      if(s)s.textContent='外层没接住回目录请求 · 请点外层「← 收起全屏」';
+    },900);
+  }catch(e){}
+},true);
+function tocBackBar(deep,label){
+  const bar=document.createElement('div');
+  bar.className='toc-back-bar';
+  bar.style.cssText='display:flex;align-items:center;gap:12px;padding:8px 16px;background:#eaf1ff;border-bottom:1px solid #c9dcff;font-size:13px;color:#1d4ed8;flex-basis:100%;width:100%';
+  /* 全站只有一颗回目录链接：不带 ?exp= 时它常驻在顶栏；带 ?exp= 时把它移进
+   * 这条横条并带上 #exp=，回到目录仍停在这一课。不新建第二颗、不重复。 */
+  let a=document.querySelector('#tocHomeLink');
+  if(!a){a=document.createElement('a');a.className='toc-home-link';a.id='tocHomeLink'}
+  a.href='初中物理实验室.html#toc=1&exp='+encodeURIComponent(deep);
+  a.target='_self';a.textContent='← 回初中物理实验室';
+  a.style.cssText='color:#1d4ed8;font-weight:700;text-decoration:none;padding:0;border:0;background:transparent;min-height:0;font-size:13px';
+  const s=document.createElement('span');s.textContent='当前这一课：'+label;
+  bar.appendChild(a);bar.appendChild(s);
+  const tocTopBar=document.querySelector('.top')||document.body;
+  tocTopBar.insertBefore(bar,tocTopBar.firstChild);
+}
+const TOC_DEEP=tocDeepExp();
+if(TOC_DEEP&&EXP_ORDER.includes(TOC_DEEP)&&TOC_DEEP!=='build'){
+  /* 默认首屏是自由搭建，目录带参数进来必须换到实验台页并选中那一课 */
+  state.exp=TOC_DEEP;state.records=[];state.conclusion='';
+  InquiryCore.setDataHost('#dataPanel','#reportHost');
+  renderExpTabs();setChartFor(TOC_DEEP);recalc();
+  switchView('lab');
+  const btn=document.querySelector('#expTabs [data-exp="'+TOC_DEEP+'"]');
+  if(btn){btn.setAttribute('data-toc-target','1');btn.style.boxShadow='0 0 0 2px #f59e0b'}
+  tocBackBar(TOC_DEEP,EXPS[TOC_DEEP].name);
+}
+
+</script>
+</body>
+</html>

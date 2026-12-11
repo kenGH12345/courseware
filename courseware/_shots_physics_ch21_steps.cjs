@@ -1,0 +1,38 @@
+/* 第一百零三节截图证据：五步教材步骤条从静态死图 → 一步一现象 + 连播。 */
+const {chromium}=require('playwright');const {pathToFileURL}=require('url');
+const path=require('path'),fs=require('fs'),crypto=require('crypto');
+const f=n=>pathToFileURL(path.join(__dirname,n)).href;
+const topic=f('物理-电磁波与通信.html');
+const dir=path.join(__dirname,'shots');if(!fs.existsSync(dir))fs.mkdirSync(dir);
+const shots=[];let errs=[];
+(async()=>{
+  const b=await chromium.launch();const ctx=await b.newContext({viewport:{width:1440,height:1050}});
+  await ctx.addInitScript(()=>Object.defineProperty(navigator,'webdriver',{get:()=>false}));
+  const p=await ctx.newPage();p.on('pageerror',e=>errs.push(e.message));
+  const shot=async(name,full)=>{const fp=path.join(dir,'e103-'+name+'.png');
+    await p.screenshot({path:fp,fullPage:!!full});shots.push(fp)};
+  const step=async(v,name)=>{await p.selectOption('#controls select[data-key="step"]',v);
+    await p.waitForTimeout(220);await shot(name)};
+  await p.goto(topic+'?exp=emWaveGeneration');await p.waitForTimeout(450);
+  await shot('00-play-button',true);
+  await step('once','01-step-once');await step('steady','02-step-steady');
+  await step('rub','03-step-rub');await step('judge','04-step-judge');
+  await step('tune','05-step-tune');
+  await p.selectOption('#controls select[data-key="step"]','rub');await p.waitForTimeout(220);
+  await p.click('#motionBtn');await p.waitForTimeout(340);await shot('06b-rub-connected');
+  await p.waitForTimeout(390);await shot('07-rub-broken');
+  await p.waitForTimeout(2900);await shot('08-rub-settled');
+  await p.click('#i103PlayBtn');await p.waitForTimeout(5700);await shot('09-chain-step4',true);
+  await p.click('#i103PlayBtn');
+  await p.goto(topic+'?exp=emWaveVacuum');await p.waitForTimeout(420);
+  await shot('10-other-lesson-reverse');
+  const m=await ctx.newPage();await m.setViewportSize({width:390,height:844});
+  await m.goto(topic+'?exp=emWaveGeneration');await m.waitForTimeout(420);
+  const fp=path.join(dir,'e103-11-mobile.png');await m.screenshot({path:fp,fullPage:false});shots.push(fp);
+  const md5=x=>crypto.createHash('md5').update(fs.readFileSync(x)).digest('hex');
+  const uniq=new Set(shots.map(md5));
+  console.log('截图',shots.length,'张 / md5 唯一',uniq.size,'/ 页面错误',errs.length);
+  shots.forEach(x=>console.log(' ',path.basename(x)));
+  if(errs.length)console.log(errs.slice(0,4));
+  await b.close();
+})();
