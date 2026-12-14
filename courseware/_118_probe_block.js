@@ -21,6 +21,9 @@
     if(!mine())return;
     const A=frame();if(!A)return;
     syncSelect('currentLevel',A.currentLevel);syncSelect('turns',A.turns);
+    /* 深链复原只把参数写进 state.p，不会回显下拉；这里按 state.p 补回显，
+     * 让 ?exp=solenoidField&power=off&core=iron&current=cw&marks=field 的控件与画面同源。 */
+    ['current','power','core','marks'].forEach(k=>syncSelect(k,state.p[k]));
     const lv=Number(A.currentLevel)||1;
     tag('v-currentLevel',lv.toFixed(1)+' · '+A.currentTag);
     tag('v-turns',A.turns+' 匝（示意）');

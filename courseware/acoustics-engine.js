@@ -204,9 +204,65 @@ function instrumentWaveFrame(opts){
   };
 }
 
+/* =========================================================
+ * 《噪声的波形图》一帧：人教版 2024 八上 2.4 演示。
+ * 教材装置是「音叉」与「泡沫塑料块刮擦玻璃板」分别接到示波器，
+ * 比较波形是否有规则。两种声源共用同一时间窗与峰值，只改变波形的规则性，
+ * 不把振幅、疏密差异混进这次对照。
+ *
+ * 刮玻璃用固定种子的确定序列构造非周期波形：同一条件重画仍逐点相同，
+ * 不会每次刷新都伪造一组新的「实测」。repeatError 是同一屏相隔一个音叉周期
+ * 再比一次的重复误差，只用来帮助判据区分规则／无规则，不是教材给的测量量。
+ * 时间窗、频率、幅值与滚动速度均是课堂示意，不是声学采样数据。
+ * ========================================================= */
+const NOISE_WAVE_RULE=Object.freeze({
+  window:0.01,samples:240,frequency:400,cycles:4,amplitude:0.7,
+  sources:Object.freeze({
+    fork:Object.freeze({name:'音叉',action:'轻敲音叉',regular:true}),
+    scrape:Object.freeze({name:'泡沫塑料块刮玻璃',action:'用泡沫塑料块刮擦玻璃板',regular:false})
+  }),
+  note:'音叉与刮玻璃共用同一时间窗和峰值；波形由确定性模型构造，是课堂示意，不是真实声学采样；滚动与频率均为慢放示意'
+});
+function noiseWaveFrame(opts){
+  const o=opts||{},R=NOISE_WAVE_RULE;
+  const source=R.sources[o.source]?o.source:'fork',S=R.sources[source];
+  const playing=o.playing===true,amp=playing?R.amplitude:0;
+  const span=R.cycles/R.frequency,n=R.samples,raw=[];
+  let seed=20240204;
+  const rnd=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
+  let smooth=0;
+  for(let i=0;i<=n;i++){
+    let v;
+    if(source==='fork')v=Math.sin(2*Math.PI*R.cycles*i/n);
+    else{
+      /* 固定随机冲量经短窗平滑后叠加缓慢漂移：相邻点连续，整屏不重复。 */
+      smooth=smooth*0.36+(rnd()*2-1)*0.64;
+      const drift=0.22*Math.sin(2*Math.PI*(Math.SQRT2)*i/n)
+        +0.13*Math.sin(2*Math.PI*(Math.PI)*i/n+0.4);
+      v=smooth+drift;
+    }
+    raw.push(v);
+  }
+  /* 只让首尾相接，避免滚动到接缝时跳变；中间仍是非周期、不规则波形。 */
+  if(source==='scrape')raw[n]=raw[0];
+  const rawPeak=Math.max(...raw.map(v=>Math.abs(v)))||1;
+  const samples=raw.map(v=>Number((v/rawPeak*amp).toFixed(4)));
+  const period=Math.round(n/R.cycles);let err=0,count=0;
+  for(let i=period;i<=n;i++){err+=Math.abs(samples[i]-samples[i-period]);count++}
+  const repeatError=count?Number((err/count/R.amplitude).toFixed(4)):0;
+  return {
+    source,name:S.name,action:S.action,playing,regular:S.regular,
+    frequency:R.frequency,cycles:R.cycles,span:Number(span.toFixed(6)),
+    peak:Number(amp.toFixed(3)),samples,repeatError,
+    scroll:Number((8/R.cycles).toFixed(3)),note:R.note,
+    environmentNote:'从物理学角度看，发声体做无规则振动时产生的声音是噪声；从环境保护角度看，妨碍正常休息、学习和工作的声音，即使波形有规则，也可能成为噪声'
+  };
+}
+
 const AcousticsEngine={MEDIA,rulerFrequency,pitchOf,intensityOf,distanceFactor,decibels,
   vacuumTransmission,echo,propagate,waveform,HEARING_AXIS,hearingAxisX,hearingFrame,
-  SOUND_ENERGY_RULE,soundEnergyFrame,INSTRUMENT_WAVE_RULE,instrumentWaveFrame};
+  SOUND_ENERGY_RULE,soundEnergyFrame,INSTRUMENT_WAVE_RULE,instrumentWaveFrame,
+  NOISE_WAVE_RULE,noiseWaveFrame};
 global.AcousticsEngine=AcousticsEngine;
 if(typeof module!=='undefined'&&module.exports)module.exports=AcousticsEngine;
 })(typeof window!=='undefined'?window:globalThis);

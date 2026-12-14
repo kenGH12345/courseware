@@ -8,11 +8,12 @@ OUT=sys.argv[1] if len(sys.argv)>1 else '/tmp/reg_108_final'
 WORKERS=int(sys.argv[2]) if len(sys.argv)>2 else 6
 if os.path.isdir(OUT): shutil.rmtree(OUT)
 os.makedirs(OUT)
-files=sorted([os.path.basename(x) for x in glob.glob(os.path.join(HERE,'_test_*.cjs'))]
-             +[os.path.basename(x) for x in glob.glob(os.path.join(HERE,'_test_*.js'))])
+# 目录隔离后：141 套正式判据住 tests/，工作目录仍是项目根，日志名仍用 basename 保持口径。
+files=sorted([os.path.basename(x) for x in glob.glob(os.path.join(HERE,'tests','_test_*.cjs'))]
+             +[os.path.basename(x) for x in glob.glob(os.path.join(HERE,'tests','_test_*.js'))])
 def run(n):
     with io.open(os.path.join(OUT,n+'.log'),'w',encoding='utf-8',newline='') as f:
-        rc=subprocess.call(['node',n],cwd=HERE,stdout=f,stderr=subprocess.STDOUT)
+        rc=subprocess.call(['node',os.path.join('tests',n)],cwd=HERE,stdout=f,stderr=subprocess.STDOUT)
     with io.open(os.path.join(OUT,n+'.rc'),'w',encoding='utf-8',newline='') as f:f.write(str(rc)+'\n')
     return n,rc
 with ThreadPoolExecutor(max_workers=WORKERS) as ex:

@@ -1,0 +1,43 @@
+/* LAYOUT-SHIM */ const __PROJECT_DIR__=require('path').resolve(__dirname,'..');
+/* 归档（2026-12-14 逐份判定）：留作史实／可复现，不作判据；判定依据见 legacy/分类清单.txt。 */
+/* 第一百一十二节截图证据：三场景真人拖磁针前/后、光标反馈、深链场景观察点、两装置、反例。 */
+const {chromium}=require('playwright');const {pathToFileURL}=require('url');
+const path=require('path'),fs=require('fs'),crypto=require('crypto');
+const f=n=>pathToFileURL(path.join(__PROJECT_DIR__,n)).href;
+const topic=f('物理-电与磁.html');
+const dir=path.join(__PROJECT_DIR__,'shots');if(!fs.existsSync(dir))fs.mkdirSync(dir);
+const shots=[];let errs=[];
+(async()=>{
+  const b=await chromium.launch();const ctx=await b.newContext({viewport:{width:1440,height:1050}});
+  await ctx.addInitScript(()=>Object.defineProperty(navigator,'webdriver',{get:()=>false}));
+  const p=await ctx.newPage();p.on('pageerror',e=>errs.push(e.message));
+  p.on('console',m=>{if(m.type()==='error')errs.push(m.message)});
+  const shot=async name=>{const fp=path.join(dir,'e112-'+name+'.png');
+    await p.evaluate(()=>window.scrollTo(0,0));await p.waitForTimeout(90);
+    await p.screenshot({path:fp});shots.push(fp)};
+  const open=async u=>{await p.goto(u);await p.waitForTimeout(500)};
+  const at=(x,y)=>p.evaluate(([x,y])=>{const s=document.querySelector('#board'),m=s.getScreenCTM(),q=s.createSVGPoint();
+    q.x=360+x*72;q.y=300-y*72;const r=q.matrixTransform(m);return {x:r.x,y:r.y};},[x,y]);
+  const drag=async(from,to)=>{const a=await at(from[0],from[1]),c=await at(to[0],to[1]);
+    await p.mouse.move(a.x,a.y);await p.mouse.down();await p.mouse.move(c.x,c.y,{steps:8});await p.mouse.up();
+    await p.waitForTimeout(160)};
+  await open(topic+'?exp=fieldDirection&scene=horseshoe');await shot('01-horseshoe-before');
+  await drag([0.5,0],[1.5,1.2]);await shot('02-horseshoe-dragged');
+  await open(topic+'?exp=fieldDirection&scene=earth');await shot('03-earth-before');
+  await drag([1.7,0],[-1.9,1.3]);await shot('04-earth-dragged');
+  await open(topic+'?exp=fieldDirection&scene=bar');await shot('05-bar-before');
+  await drag([0,1.25],[-1.6,-1.4]);await shot('06-bar-dragged');
+  await open(topic+'?exp=fieldDirection&scene=horseshoe&x=-1.2&y=1.7');await shot('07-deep-link-xy-kept');
+  await open(topic+'?exp=oersted');await shot('08-oersted-before');
+  await drag([-1,-0.8],[1.2,-1.0]);await shot('09-oersted-dragged');
+  await open(topic+'?exp=solenoidField');await drag([-1.6,-1.5],[1.0,-0.9]);await shot('10-solenoid-dragged');
+  await p.click('#em109Rec');await p.waitForTimeout(120);await shot('11-record-after-drag');
+  await p.click('#em109NotesBtn');await p.waitForTimeout(120);await shot('12-notes');
+  const m=await ctx.newPage();await m.setViewportSize({width:390,height:844});
+  await m.goto(topic+'?exp=fieldDirection&scene=horseshoe');await m.waitForTimeout(500);
+  await m.screenshot({path:path.join(dir,'e112-13-mobile.png')});shots.push(path.join(dir,'e112-13-mobile.png'));
+  const md5=fp=>crypto.createHash('md5').update(fs.readFileSync(fp)).digest('hex');
+  const uniq=new Set(shots.map(md5));
+  console.log('截图',shots.length,'张 / md5 唯一',uniq.size,'/ 页面错误',errs.length);
+  if(errs.length)console.log(errs.slice(0,5));
+  await b.close();})();

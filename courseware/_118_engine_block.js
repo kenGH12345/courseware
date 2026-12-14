@@ -33,18 +33,44 @@ const EM118_SOLENOID=Object.freeze({
   /* 主画板 x=24..620、y=112..470；右侧 x=636..926 仍是通用观察卡与安培定则卡。 */
   layout:Object.freeze({
     cx:322,cy:236,L:140,R:38,scale:44,
-    layers:Object.freeze([20,40,60,80]),
+    /* 中等档仍是改前那 4 层 [20,40,60,80]；最外层到 80 就到头，
+     * 强弱只在同一片区域里改「疏密」，不把磁场的范围画大画小。 */
+    layers:Object.freeze([20,40,60,80]),layerMax:80,
     circuit:Object.freeze({left:182,right:462,topY:374,bottomY:452,
       resistorX:172,switchX:462,batteryX:322,resistorY:413}),
     card:Object.freeze({x:636,y:392,w:290,h:86}),
     end:Object.freeze({cx:556,cy:158,r:30}),
-    probe:Object.freeze({x:-1.6,y:-1.5})
+    probe:Object.freeze({x:-1.6,y:-1.5}),
+    /* 公共可拖磁针用 109 的 ±2.8／±2.3 世界坐标，118 画面用 44px 一档；
+     * 这个比例把 109 的四个预设正好折回教材「右端外 3.5／正上方 2.05」两处。 */
+    probeK:3.5/1.93
   }),
   ranges:Object.freeze({
     currentLevel:Object.freeze({min:0.5,max:1.5,step:0.1,def:1}),
     turns:Object.freeze({min:6,max:18,step:1,def:8})
   }),
   marks:Object.freeze(['all','field','current','none']),
+  /* 课堂示意的「磁场强弱」分档：电流档、匝数、铁芯三项只给等级，不给 B／μT／相对强度数值。
+   * 〔教材规范性·人教版 2024 九全 20.2 实验，强〕「为使磁场加强，可以在螺线管中插入一根铁棒」；
+   * 〔教材规范性·人教社《5.3 磁场 磁感应强度》教学设计／人教版 20.1 配套提纲，强〕
+   *   「磁感线的相对疏密程度表示磁场的强弱」「磁场强的地方曲线密集一些，较弱的地方稀疏一些」
+   *   「磁感线是假想曲线，用虚线画，每条一方向箭头，任何两条不相交，一般对称地画一些」；
+   * 〔本章复习提纲·中〕增强通电螺线管磁场的三种办法：插入铁芯、增加匝数、增大电流。
+   * 〔科普文章·科普中国，经验总结，弱于教材〕「磁感线画几条，没有标准答案……图的条数是人定的，
+   *   磁场的强弱大小跟画多画少毫无关系——数铁屑图上的线，数不出磁场强度来」。
+   *   据此用同一片区域里 2/4/6 层等间距虚线表示「疏→密」，最外层恒在 80px 处，
+   *   并在画面明写「条数不是实测数据」，不让学生把数线当成量场强。
+   * 默认 (1,8,空气芯) 落在中等档，4 层 [20,40,60,80] 与改前完全一致，旧判据零退化。 */
+  strength:Object.freeze({
+    /* 权重取到「任一控件单独拉满或拉到最小都能看出一档变化」，默认档仍是中等。 */
+    base:0.30,wCurrent:0.50,wTurns:0.34,wCore:0.30,low:0.25,high:0.55,
+    /* layers＝上下各几层（每层上下各 1 条，故条数＝layers×2）：较弱 4 条、中等 8 条、较强 12 条。 */
+    grades:Object.freeze([
+      Object.freeze({tag:'较弱',layers:2,width:1.5,alpha:0.34,bars:1}),
+      Object.freeze({tag:'中等',layers:4,width:2,alpha:0.54,bars:2}),
+      Object.freeze({tag:'较强',layers:6,width:3.2,alpha:0.9,bars:3})
+    ])
+  }),
   /* 教材「四周不同位置记录 N 极方向」的四个代表点；dir 是右端为 N 极时 N 极角（0＝向右）。 */
   probes:Object.freeze([
     Object.freeze({key:'right',label:'右端外',x:3.5,y:0,dir:0,line:'磁感线从 N 极出来'}),
@@ -65,15 +91,40 @@ function em118World(x,y,L){
   const G=L.layout;return {x:emf(G.cx+x*G.scale,1),y:emf(G.cy-y*G.scale,1)};
 }
 function em118CurrentTag(v){const x=Number(v)||1;return x<0.85?'较小':x>1.15?'较大':'中等'}
-/* 4 层上下对称闭合磁感线：每层上下各一条两段二次贝塞尔，端点都在两端极面上，
- * 与参考页 drawFieldLines 同形态；箭头方向按教材「外部 N→S、内部 S→N」。 */
-function em118FieldLines(dir,level,show){
+/* 综合强弱示意：三项归一到 0..1 再按课堂示意权重合成，只分三档不量化。
+ * 〔本项目工程判断·弱〕base/权重/阈值全是示意量，不是教材给的实测数据。 */
+function em118Strength(level,turns,core){
+  const O=EM118_SOLENOID,S=O.strength,R=O.ranges,
+    a=emcl((emcl(Number(level)||R.currentLevel.def,R.currentLevel.min,R.currentLevel.max)
+      -R.currentLevel.min)/(R.currentLevel.max-R.currentLevel.min),0,1),
+    t=emcl((Math.round(emcl(Number(turns)||R.turns.def,R.turns.min,R.turns.max))
+      -R.turns.min)/(R.turns.max-R.turns.min),0,1),
+    i=core?1:0,
+    a0=(R.currentLevel.def-R.currentLevel.min)/(R.currentLevel.max-R.currentLevel.min),
+    t0=(R.turns.def-R.turns.min)/(R.turns.max-R.turns.min),
+    s=emf(emcl(S.base+S.wCurrent*(a-a0)+S.wTurns*(t-t0)+S.wCore*i,0,1),2),
+    g=s<S.low?0:s<S.high?1:2;
+  return Object.freeze({s:s,grade:g,tag:S.grades[g].tag,layers:S.grades[g].layers,
+    width:S.grades[g].width,alpha:S.grades[g].alpha,bars:S.grades[g].bars});
+}
+/* 同一片区域里等间距排 n 层：最强只到 layerMax，档位只改疏密、不改磁场范围。
+ * 中等 4 层正好回到改前 [20,40,60,80]，上下对称且任意两条不相交（教材配套规矩）。 */
+function em118LayerOffsets(strength){
+  const O=EM118_SOLENOID,G=O.layout,
+    n=Math.round(emcl((strength&&strength.layers)||G.layers.length,1,8)),out=[];
+  for(let i=1;i<=n;i++)out.push(emf(G.layerMax*i/n,1));
+  return Object.freeze(out);
+}
+/* 随强弱示意档增减「上下对称闭合磁感线」的层数：每层上下各一条两段二次贝塞尔，
+ * 端点都在两端极面上，与参考页 drawFieldLines 同形态；
+ * 箭头方向按教材「外部 N→S、内部 S→N」，疏密/深浅只作定性示意。 */
+function em118FieldLines(dir,level,show,strength){
   const O=EM118_SOLENOID,G=O.layout,lines=[];
   if(!show)return lines;
-  const alpha=emf(emcl(0.38+level*0.16,0.38,0.72),2);
-  O.layout.layers.forEach((sp,i)=>{
-    const top=G.cy-G.R-sp,bottom=G.cy+G.R+sp,
-      iw=emf(1.5+level*0.5,1);
+  const S=strength||em118Strength(level,O.ranges.turns.def,false),
+    alpha=S.alpha,iw=S.width;
+  em118LayerOffsets(S).forEach((sp,i)=>{
+    const top=G.cy-G.R-sp,bottom=G.cy+G.R+sp;
     ['top','bottom'].forEach(side=>{
       const y=side==='top'?top:bottom;
       const d=`M ${G.circuit.right} ${G.cy} Q ${G.cx+G.L+52} ${y} ${G.cx} ${y}`
@@ -131,6 +182,54 @@ function em118EndView(q,dir,closed){
     pole:!closed?'':(dir>0?'N 极':'S 极'),
     winding:dir>0?'逆时针':'顺时针'};
 }
+/* 画面里真的画出来的那些闭合磁感线（每层上下各两段二次贝塞尔）：
+ * 传入当前档的 strength，用与 em118FieldLines 同一份层距，强弱一变线集就跟着变，
+ * 公共可拖磁针、装置场虚线与四条规则都读它，不会再出现「画面变了、组件还按旧线」。
+ * 不传时回退中等 4 层，旧深链与旧调用形态兼容。 */
+function em118FieldGeometry(strength){
+  const G=EM118_SOLENOID.layout,segs=[];
+  em118LayerOffsets(strength).forEach(sp=>{
+    ['top','bottom'].forEach(side=>{
+      const y=side==='top'?G.cy-G.R-sp:G.cy+G.R+sp;
+      segs.push([[G.circuit.right,G.cy],[G.cx+G.L+52,y],[G.cx,y]]);
+      segs.push([[G.cx,y],[G.cx-G.L-52,y],[G.circuit.left,G.cy]]);
+    });
+  });
+  return segs;
+}
+/* 按磁感线求任一点局部方向（数学角，0＝向右、90＝指北）：
+ * 外部取最近贝塞尔采样点的切线，两端轴线带与管内水平带按教材给轴向方向；
+ * 断电没有螺线管磁场时返回 null（叠加地磁则指北）；换向整场翻转。
+ * 〔本项目工程判断·弱〕这是课堂示意的方向函数，不是 B 的数值计算。 */
+function em118FieldDirection(u,v,dir,closed,geomag,strength){
+  if(!closed)return geomag==='on'?90:null;
+  const O=EM118_SOLENOID,G=O.layout,P=em118World(u,v,O);
+  let ang;
+  const onAxis=Math.abs(P.y-G.cy)<12&&Math.abs(P.x-G.cx)>G.L-10,
+    inner=Math.abs(P.y-G.cy)<G.R*0.6&&Math.abs(P.x-G.cx)<G.L;
+  if(onAxis||inner)ang=dir>0?0:180;   /* 两端沿轴、管内 S→N */
+  else{
+    let best=null,bd=Infinity;
+    em118FieldGeometry(strength).forEach(seg=>{
+      for(let i=0;i<=120;i++){
+        const t=i/120,m=1-t,
+          x=m*m*seg[0][0]+2*m*t*seg[1][0]+t*t*seg[2][0],
+          y=m*m*seg[0][1]+2*m*t*seg[1][1]+t*t*seg[2][1],
+          dx=2*m*(seg[1][0]-seg[0][0])+2*t*(seg[2][0]-seg[1][0]),
+          dy=2*m*(seg[1][1]-seg[0][1])+2*t*(seg[2][1]-seg[1][1]),
+          d=(x-P.x)**2+(y-P.y)**2;
+        if(d<bd){bd=d;best={dx:dx,dy:dy}}
+      }
+    });
+    const s=dir>0?1:-1;
+    ang=best?(Math.atan2(-best.dy*s,best.dx*s)*180/Math.PI+360)%360:(dir>0?180:0);
+  }
+  if(geomag==='on'){
+    const r=ang*Math.PI/180;
+    ang=(Math.atan2(Math.sin(r)+0.9,Math.cos(r))*180/Math.PI+360)%360;
+  }
+  return emf(ang,1);
+}
 function em118Observation(q,dir,closed,core,tag){
   if(!closed)return '断电后螺线管磁场消失，小磁针主要受地磁场作用，指向南北；两端暂不标 N、S 极。';
   return `从右端看电流${dir>0?'逆时针':'顺时针'}，右端为 ${dir>0?'N':'S'} 极、左端为 ${dir>0?'S':'N'} 极；`
@@ -145,19 +244,34 @@ function em118Augment(kind,q,R,F){
       O.ranges.currentLevel.min,O.ranges.currentLevel.max),
     core=q.core==='iron',turns=Number(q.turns)||O.ranges.turns.def,
     showField=q.showField!=='off',marks=q.marks||'all',tag=em118CurrentTag(level);
-  const field=em118FieldLines(dir,level,showField&&closed),
+  const strength=em118Strength(level,turns,core),
+    field=em118FieldLines(dir,level,showField&&closed,strength),
     inner={x1:emf(O.layout.cx-dir*30,1),x2:emf(O.layout.cx+dir*30,1),y:O.layout.cy,
       show:showField&&closed};
   const chain=[closed,closed,closed&&level>0,closed];
+  /* 公共可拖磁针（109 节 em97ProbeParts）在这一课的位置与方向：
+   * 109 世界坐标按比例折回 118 画面坐标，方向按上面那份磁感线几何算，
+   * 全部在这一份帧里定好，元件层与工具条只读不算。 */
+  const pk=O.layout.probeK,
+    pw={x:emf(emcl(Number(q.x)||0,-2.8,2.8)*pk,2),
+      y:emf(emcl(Number(q.y)||0,-2.3,2.3)*pk,2)},
+    ppix=em118World(pw.x,pw.y,O),
+    pangle=em118FieldDirection(pw.x,pw.y,dir,closed,q.geomag,strength);
+  /* 「显示装置磁感线」的青蓝虚线原本按 109 旧坐标系画，会与公共探针脱节；
+   * 同帧后处理成同一点、同一方向，仍由 109 的公共画法 em97DeviceFieldParts 画。 */
+  if(F.em109&&F.em109.deviceLines&&F.em109.deviceLines.length&&pangle!==null)
+    F.em109.deviceLines=[{x:pw.x,y:pw.y,a:pangle,device:'solenoid'}];
   F.em118={
     closed:closed,dir:dir,power:q.power,current:q.current,currentLevel:level,currentTag:tag,
-    turns:turns,core:core,marks:marks,showField:showField,
+    turns:turns,core:core,marks:marks,showField:showField,strength:strength,
+    layerOffsets:em118LayerOffsets(strength),
     poleR:dir>0?'N':'S',poleL:dir>0?'S':'N',
     geomag:q.geomag,step:q.step,show:q.show,probeKey:q.probeKey||'custom',
     field:field,inner:inner,coil:em118Coil(turns,dir,core),
     needles:em118Needles(q,dir,closed),circuit:em118Circuit(q,dir,closed),
     endView:em118EndView(q,dir,closed),
     rule:O.rule,chain:chain,chainOn:chain.filter(Boolean).length,
+    probe:Object.freeze({x:pw.x,y:pw.y,k:pk,pix:Object.freeze(ppix),angle:pangle}),
     observation:em118Observation(q,dir,closed,core,tag),
     title:!closed?'断电，没有螺线管磁场':`通电，右端为 ${dir>0?'N':'S'} 极`,
     layout:O.layout,palette:O.palette,ranges:O.ranges

@@ -1,0 +1,2022 @@
+[
+ {
+  "f": "_audit_chart_config.cjs",
+  "rc": 0,
+  "fails": 0,
+  "refs": 0,
+  "lines": 10,
+  "asserts": 0,
+  "shots": false,
+  "v": "keep"
+ },
+ {
+  "f": "_audit_circuit_legacy.cjs",
+  "rc": 0,
+  "fails": 0,
+  "refs": 0,
+  "lines": 49,
+  "asserts": 0,
+  "shots": true,
+  "v": "keep"
+ },
+ {
+  "f": "_audit_em97_physics.cjs",
+  "rc": 0,
+  "fails": 0,
+  "refs": 5,
+  "lines": 155,
+  "asserts": 23,
+  "shots": false,
+  "v": "keep"
+ },
+ {
+  "f": "_audit_lbd125.cjs",
+  "rc": 0,
+  "fails": 0,
+  "refs": 0,
+  "lines": 91,
+  "asserts": 0,
+  "shots": false,
+  "v": "keep"
+ },
+ {
+  "f": "_audit_lbd_visual.cjs",
+  "rc": 0,
+  "fails": 0,
+  "refs": 0,
+  "lines": 12,
+  "asserts": 0,
+  "shots": true,
+  "v": "keep"
+ },
+ {
+  "f": "_bridge_p0step.cjs",
+  "rc": -1,
+  "fails": 0,
+  "refs": 9,
+  "lines": 19,
+  "asserts": 0,
+  "shots": false,
+  "v": "keep"
+ },
+ {
+  "f": "_diag_100.cjs",
+  "rc": 0,
+  "fails": 0,
+  "refs": 0,
+  "lines": 44,
+  "asserts": 0,
+  "shots": false,
+  "v": "keep"
+ },
+ {
+  "f": "_diag_100_anim.cjs",
+  "rc": 1,
+  "fails": 0,
+  "refs": 1,
+  "lines": 61,
+  "asserts": 0,
+  "shots": false,
+  "v": "keep"
+ },
+ {
+  "f": "_diag_100_click.cjs",
+  "rc": 1,
+  "fails": 0,
+  "refs": 0,
+  "lines": 37,
+  "asserts": 0,
+  "shots": false,
+  "v": "delete"
+ },
+ {
+  "f": "_diag_100_overlap.cjs",
+  "rc": 0,
+  "fails": 0,
+  "refs": 1,
+  "lines": 53,
+  "asserts": 0,
+  "shots": false,
+  "v": "keep"
+ },
+ {
+  "f": "_diag_101_chain.cjs",
+  "rc": 0,
+  "fails": 0,
+  "refs": 2,
+  "lines": 60,
+  "asserts": 0,
+  "shots": false,
+  "v": "keep"
+ },
+ {
+  "f": "_diag_102_click.cjs",
+  "rc": 1,
+  "fails": 0,
+  "refs": 1,
+  "lines": 19,
+  "asserts": 0,
+  "shots": false,
+  "v": "keep"
+ },
+ {
+  "f": "_diag_102_rows.cjs",
+  "rc": 1,
+  "fails": 0,
+  "refs": 2,
+  "lines": 13,
+  "asserts": 0,
+  "shots": false,
+  "v": "keep"
+ },
+ {
+  "f": "_diag_103_err.cjs",
+  "rc": 0,
+  "fails": 0,
+  "refs": 1,
+  "lines": 10,
+  "asserts": 0,
+  "shots": false,
+  "v": "keep"
+ },
+ {
+  "f": "_diag_103_fails.cjs",
+  "rc": 1,
+  "fails": 0,
+  "refs": 0,
+  "lines": 20,
+  "asserts": 0,
+  "shots": false,
+  "v": "delete"
+ },
+ {
+  "f": "_diag_103_play.cjs",
+  "rc": 0,
+  "fails": 0,
+  "refs": 1,
+  "lines": 27,
+  "asserts": 0,
+  "shots": false,
+  "v": "keep"
+ },
+ {
+  "f": "_diag_103_steps.cjs",
+  "rc": 1,
+  "fails": 0,
+  "refs": 2,
+  "lines": 56,
+  "asserts": 0,
+  "shots": false,
+  "v": "keep"
+ },
+ {
+  "f": "_diag_104_diff.cjs",
+  "rc": 1,
+  "fails": 0,
+  "refs": 3,
+  "lines": 53,
+  "asserts": 0,
+  "shots": false,
+  "v": "keep"
+ },
+ {
+  "f": "_diag_104_probe.cjs",
+  "rc": 1,
+  "fails": 0,
+  "refs": 0,
+  "lines": 25,
+  "asserts": 0,
+  "shots": false,
+  "v": "delete"
+ },
+ {
+  "f": "_diag_105_switch.cjs",
+  "rc": 1,
+  "fails": 0,
+  "refs": 3,
+  "lines": 27,
+  "asserts": 0,
+  "shots": false,
+  "v": "keep"
+ },
+ {
+  "f": "_diag_106_auto.cjs",
+  "rc": 1,
+  "fails": 0,
+  "refs": 3,
+  "lines": 34,
+  "asserts": 0,
+  "shots": false,
+  "v": "keep"
+ },
+ {
+  "f": "_diag_106_walk.cjs",
+  "rc": 1,
+  "fails": 0,
+  "refs": 2,
+  "lines": 20,
+  "asserts": 0,
+  "shots": false,
+  "v": "keep"
+ },
+ {
+  "f": "_diag_107_after.cjs",
+  "rc": 1,
+  "fails": 0,
+  "refs": 2,
+  "lines": 44,
+  "asserts": 0,
+  "shots": false,
+  "v": "keep"
+ },
+ {
+  "f": "_diag_107_txrx.cjs",
+  "rc": 1,
+  "fails": 0,
+  "refs": 3,
+  "lines": 32,
+  "asserts": 0,
+  "shots": false,
+  "v": "keep"
+ },
+ {
+  "f": "_diag_108_after.cjs",
+  "rc": 1,
+  "fails": 0,
+  "refs": 2,
+  "lines": 37,
+  "asserts": 0,
+  "shots": false,
+  "v": "keep"
+ },
+ {
+  "f": "_diag_108_play.cjs",
+  "rc": 1,
+  "fails": 0,
+  "refs": 3,
+  "lines": 46,
+  "asserts": 0,
+  "shots": false,
+  "v": "keep"
+ },
+ {
+  "f": "_diag_109_after.cjs",
+  "rc": 1,
+  "fails": 0,
+  "refs": 2,
+  "lines": 84,
+  "asserts": 0,
+  "shots": false,
+  "v": "keep"
+ },
+ {
+  "f": "_diag_109_gap.cjs",
+  "rc": 0,
+  "fails": 0,
+  "refs": 3,
+  "lines": 27,
+  "asserts": 0,
+  "shots": false,
+  "v": "keep"
+ },
+ {
+  "f": "_diag_109_why.cjs",
+  "rc": 0,
+  "fails": 0,
+  "refs": 0,
+  "lines": 50,
+  "asserts": 0,
+  "shots": true,
+  "v": "keep"
+ },
+ {
+  "f": "_diag_110_after.cjs",
+  "rc": 0,
+  "fails": 0,
+  "refs": 2,
+  "lines": 70,
+  "asserts": 0,
+  "shots": false,
+  "v": "keep"
+ },
+ {
+  "f": "_diag_111_after.cjs",
+  "rc": 0,
+  "fails": 0,
+  "refs": 2,
+  "lines": 60,
+  "asserts": 0,
+  "shots": false,
+  "v": "keep"
+ },
+ {
+  "f": "_diag_111_gap.cjs",
+  "rc": 0,
+  "fails": 0,
+  "refs": 2,
+  "lines": 43,
+  "asserts": 0,
+  "shots": false,
+  "v": "keep"
+ },
+ {
+  "f": "_diag_111_overlap.cjs",
+  "rc": 0,
+  "fails": 0,
+  "refs": 2,
+  "lines": 51,
+  "asserts": 0,
+  "shots": false,
+  "v": "keep"
+ },
+ {
+  "f": "_diag_112_drag.cjs",
+  "rc": 0,
+  "fails": 0,
+  "refs": 3,
+  "lines": 53,
+  "asserts": 0,
+  "shots": false,
+  "v": "keep"
+ },
+ {
+  "f": "_diag_113_after.cjs",
+  "rc": 1,
+  "fails": 0,
+  "refs": 3,
+  "lines": 59,
+  "asserts": 0,
+  "shots": false,
+  "v": "keep"
+ },
+ {
+  "f": "_diag_113_gap.cjs",
+  "rc": 0,
+  "fails": 0,
+  "refs": 3,
+  "lines": 44,
+  "asserts": 0,
+  "shots": false,
+  "v": "keep"
+ },
+ {
+  "f": "_diag_114_after.cjs",
+  "rc": 1,
+  "fails": 0,
+  "refs": 2,
+  "lines": 56,
+  "asserts": 0,
+  "shots": false,
+  "v": "keep"
+ },
+ {
+  "f": "_diag_115_after.cjs",
+  "rc": 0,
+  "fails": 0,
+  "refs": 2,
+  "lines": 39,
+  "asserts": 0,
+  "shots": false,
+  "v": "keep"
+ },
+ {
+  "f": "_diag_115_gap.cjs",
+  "rc": 0,
+  "fails": 0,
+  "refs": 0,
+  "lines": 35,
+  "asserts": 0,
+  "shots": false,
+  "v": "keep"
+ },
+ {
+  "f": "_diag_116_after.cjs",
+  "rc": 1,
+  "fails": 0,
+  "refs": 2,
+  "lines": 82,
+  "asserts": 0,
+  "shots": false,
+  "v": "keep"
+ },
+ {
+  "f": "_diag_117_after.cjs",
+  "rc": 0,
+  "fails": 0,
+  "refs": 1,
+  "lines": 42,
+  "asserts": 0,
+  "shots": false,
+  "v": "keep"
+ },
+ {
+  "f": "_diag_117_gap.cjs",
+  "rc": 0,
+  "fails": 0,
+  "refs": 2,
+  "lines": 33,
+  "asserts": 0,
+  "shots": false,
+  "v": "keep"
+ },
+ {
+  "f": "_diag_117_slide.cjs",
+  "rc": 0,
+  "fails": 0,
+  "refs": 2,
+  "lines": 22,
+  "asserts": 0,
+  "shots": false,
+  "v": "keep"
+ },
+ {
+  "f": "_diag_118_after.cjs",
+  "rc": 0,
+  "fails": 0,
+  "refs": 2,
+  "lines": 54,
+  "asserts": 0,
+  "shots": true,
+  "v": "keep"
+ },
+ {
+  "f": "_diag_118_gap.cjs",
+  "rc": 0,
+  "fails": 0,
+  "refs": 2,
+  "lines": 57,
+  "asserts": 0,
+  "shots": true,
+  "v": "keep"
+ },
+ {
+  "f": "_diag_118_lines.cjs",
+  "rc": 0,
+  "fails": 0,
+  "refs": 2,
+  "lines": 43,
+  "asserts": 0,
+  "shots": false,
+  "v": "keep"
+ },
+ {
+  "f": "_diag_118_probe.cjs",
+  "rc": 0,
+  "fails": 0,
+  "refs": 2,
+  "lines": 53,
+  "asserts": 0,
+  "shots": false,
+  "v": "keep"
+ },
+ {
+  "f": "_diag_118_strength.cjs",
+  "rc": 0,
+  "fails": 0,
+  "refs": 2,
+  "lines": 40,
+  "asserts": 0,
+  "shots": false,
+  "v": "keep"
+ },
+ {
+  "f": "_diag_120_after.cjs",
+  "rc": 1,
+  "fails": 0,
+  "refs": 2,
+  "lines": 72,
+  "asserts": 0,
+  "shots": false,
+  "v": "keep"
+ },
+ {
+  "f": "_diag_120_gap.cjs",
+  "rc": 0,
+  "fails": 0,
+  "refs": 3,
+  "lines": 69,
+  "asserts": 0,
+  "shots": true,
+  "v": "keep"
+ },
+ {
+  "f": "_diag_121_after.cjs",
+  "rc": 0,
+  "fails": 0,
+  "refs": 2,
+  "lines": 64,
+  "asserts": 0,
+  "shots": false,
+  "v": "keep"
+ },
+ {
+  "f": "_diag_121_gap.cjs",
+  "rc": 0,
+  "fails": 0,
+  "refs": 3,
+  "lines": 67,
+  "asserts": 0,
+  "shots": true,
+  "v": "keep"
+ },
+ {
+  "f": "_diag_122_after.cjs",
+  "rc": 0,
+  "fails": 0,
+  "refs": 2,
+  "lines": 83,
+  "asserts": 0,
+  "shots": true,
+  "v": "keep"
+ },
+ {
+  "f": "_diag_122_gap.cjs",
+  "rc": 0,
+  "fails": 0,
+  "refs": 3,
+  "lines": 69,
+  "asserts": 0,
+  "shots": true,
+  "v": "keep"
+ },
+ {
+  "f": "_diag_122_scene_ov.cjs",
+  "rc": 0,
+  "fails": 0,
+  "refs": 2,
+  "lines": 26,
+  "asserts": 0,
+  "shots": false,
+  "v": "keep"
+ },
+ {
+  "f": "_diag_122_scenes.cjs",
+  "rc": 0,
+  "fails": 0,
+  "refs": 2,
+  "lines": 24,
+  "asserts": 0,
+  "shots": true,
+  "v": "keep"
+ },
+ {
+  "f": "_diag_123_after.cjs",
+  "rc": 0,
+  "fails": 0,
+  "refs": 1,
+  "lines": 54,
+  "asserts": 0,
+  "shots": false,
+  "v": "keep"
+ },
+ {
+  "f": "_diag_123_counts.cjs",
+  "rc": 0,
+  "fails": 0,
+  "refs": 2,
+  "lines": 26,
+  "asserts": 0,
+  "shots": false,
+  "v": "keep"
+ },
+ {
+  "f": "_diag_123_ops.cjs",
+  "rc": 0,
+  "fails": 0,
+  "refs": 3,
+  "lines": 40,
+  "asserts": 0,
+  "shots": false,
+  "v": "keep"
+ },
+ {
+  "f": "_diag_123_ops_after.cjs",
+  "rc": 0,
+  "fails": 0,
+  "refs": 2,
+  "lines": 40,
+  "asserts": 0,
+  "shots": false,
+  "v": "keep"
+ },
+ {
+  "f": "_diag_123_paint.cjs",
+  "rc": 0,
+  "fails": 0,
+  "refs": 2,
+  "lines": 18,
+  "asserts": 0,
+  "shots": false,
+  "v": "keep"
+ },
+ {
+  "f": "_diag_123_step.cjs",
+  "rc": 1,
+  "fails": 0,
+  "refs": 2,
+  "lines": 29,
+  "asserts": 0,
+  "shots": false,
+  "v": "keep"
+ },
+ {
+  "f": "_diag_123_ui.cjs",
+  "rc": 0,
+  "fails": 0,
+  "refs": 3,
+  "lines": 47,
+  "asserts": 0,
+  "shots": false,
+  "v": "keep"
+ },
+ {
+  "f": "_diag_124_tabs.cjs",
+  "rc": 0,
+  "fails": 0,
+  "refs": 3,
+  "lines": 59,
+  "asserts": 0,
+  "shots": false,
+  "v": "keep"
+ },
+ {
+  "f": "_diag_125_auto.cjs",
+  "rc": 0,
+  "fails": 0,
+  "refs": 0,
+  "lines": 23,
+  "asserts": 0,
+  "shots": false,
+  "v": "keep"
+ },
+ {
+  "f": "_diag_125_click.cjs",
+  "rc": 0,
+  "fails": 0,
+  "refs": 0,
+  "lines": 14,
+  "asserts": 0,
+  "shots": false,
+  "v": "keep"
+ },
+ {
+  "f": "_diag_125_dl.cjs",
+  "rc": 0,
+  "fails": 0,
+  "refs": 0,
+  "lines": 16,
+  "asserts": 0,
+  "shots": false,
+  "v": "keep"
+ },
+ {
+  "f": "_diag_125_err.cjs",
+  "rc": 0,
+  "fails": 0,
+  "refs": 0,
+  "lines": 14,
+  "asserts": 0,
+  "shots": false,
+  "v": "keep"
+ },
+ {
+  "f": "_diag_125_gap.cjs",
+  "rc": 0,
+  "fails": 0,
+  "refs": 1,
+  "lines": 66,
+  "asserts": 0,
+  "shots": false,
+  "v": "keep"
+ },
+ {
+  "f": "_diag_125_gaps.cjs",
+  "rc": 0,
+  "fails": 0,
+  "refs": 0,
+  "lines": 18,
+  "asserts": 0,
+  "shots": false,
+  "v": "keep"
+ },
+ {
+  "f": "_diag_125_keys.cjs",
+  "rc": 0,
+  "fails": 0,
+  "refs": 0,
+  "lines": 9,
+  "asserts": 0,
+  "shots": false,
+  "v": "keep"
+ },
+ {
+  "f": "_diag_125_ops.cjs",
+  "rc": 1,
+  "fails": 0,
+  "refs": 0,
+  "lines": 32,
+  "asserts": 0,
+  "shots": false,
+  "v": "delete"
+ },
+ {
+  "f": "_diag_125_overlap.cjs",
+  "rc": 0,
+  "fails": 0,
+  "refs": 0,
+  "lines": 25,
+  "asserts": 0,
+  "shots": false,
+  "v": "keep"
+ },
+ {
+  "f": "_diag_125_smoke.cjs",
+  "rc": 0,
+  "fails": 0,
+  "refs": 0,
+  "lines": 28,
+  "asserts": 0,
+  "shots": false,
+  "v": "keep"
+ },
+ {
+  "f": "_diag_125_text.cjs",
+  "rc": 0,
+  "fails": 0,
+  "refs": 0,
+  "lines": 15,
+  "asserts": 0,
+  "shots": false,
+  "v": "keep"
+ },
+ {
+  "f": "_diag_125_toc.cjs",
+  "rc": 0,
+  "fails": 0,
+  "refs": 0,
+  "lines": 18,
+  "asserts": 0,
+  "shots": false,
+  "v": "keep"
+ },
+ {
+  "f": "_diag_126_deep.cjs",
+  "rc": 0,
+  "fails": 0,
+  "refs": 2,
+  "lines": 33,
+  "asserts": 0,
+  "shots": false,
+  "v": "keep"
+ },
+ {
+  "f": "_diag_126_lab.cjs",
+  "rc": 0,
+  "fails": 0,
+  "refs": 2,
+  "lines": 31,
+  "asserts": 0,
+  "shots": false,
+  "v": "keep"
+ },
+ {
+  "f": "_diag_126_ui.cjs",
+  "rc": 0,
+  "fails": 0,
+  "refs": 2,
+  "lines": 43,
+  "asserts": 0,
+  "shots": false,
+  "v": "keep"
+ },
+ {
+  "f": "_diag_127_paths.cjs",
+  "rc": 1,
+  "fails": 8,
+  "refs": 0,
+  "lines": 39,
+  "asserts": 0,
+  "shots": false,
+  "v": "delete"
+ },
+ {
+  "f": "_diag_127_smoke.cjs",
+  "rc": 1,
+  "fails": 2,
+  "refs": 0,
+  "lines": 50,
+  "asserts": 8,
+  "shots": false,
+  "v": "delete"
+ },
+ {
+  "f": "_diag_96.cjs",
+  "rc": 1,
+  "fails": 0,
+  "refs": 0,
+  "lines": 64,
+  "asserts": 0,
+  "shots": false,
+  "v": "delete"
+ },
+ {
+  "f": "_diag_96_overlap.cjs",
+  "rc": 0,
+  "fails": 0,
+  "refs": 0,
+  "lines": 40,
+  "asserts": 0,
+  "shots": false,
+  "v": "keep"
+ },
+ {
+  "f": "_diag_97.cjs",
+  "rc": 0,
+  "fails": 0,
+  "refs": 0,
+  "lines": 33,
+  "asserts": 0,
+  "shots": false,
+  "v": "keep"
+ },
+ {
+  "f": "_diag_97_overlap.cjs",
+  "rc": 0,
+  "fails": 0,
+  "refs": 1,
+  "lines": 49,
+  "asserts": 0,
+  "shots": false,
+  "v": "keep"
+ },
+ {
+  "f": "_diag_99.cjs",
+  "rc": 0,
+  "fails": 0,
+  "refs": 0,
+  "lines": 43,
+  "asserts": 0,
+  "shots": false,
+  "v": "keep"
+ },
+ {
+  "f": "_diag_99_click.cjs",
+  "rc": 1,
+  "fails": 0,
+  "refs": 0,
+  "lines": 36,
+  "asserts": 0,
+  "shots": false,
+  "v": "delete"
+ },
+ {
+  "f": "_diag_99_overlap.cjs",
+  "rc": 0,
+  "fails": 0,
+  "refs": 1,
+  "lines": 47,
+  "asserts": 0,
+  "shots": false,
+  "v": "keep"
+ },
+ {
+  "f": "_diag_em97_physics.cjs",
+  "rc": 0,
+  "fails": 0,
+  "refs": 1,
+  "lines": 34,
+  "asserts": 0,
+  "shots": false,
+  "v": "keep"
+ },
+ {
+  "f": "_shots_acoustics.cjs",
+  "rc": 1,
+  "fails": 0,
+  "refs": 1,
+  "lines": 77,
+  "asserts": 0,
+  "shots": true,
+  "v": "keep"
+ },
+ {
+  "f": "_shots_mechanics.cjs",
+  "rc": 1,
+  "fails": 0,
+  "refs": 0,
+  "lines": 117,
+  "asserts": 0,
+  "shots": true,
+  "v": "delete"
+ },
+ {
+  "f": "_shots_mechanics_fixes.cjs",
+  "rc": 1,
+  "fails": 0,
+  "refs": 0,
+  "lines": 53,
+  "asserts": 0,
+  "shots": true,
+  "v": "delete"
+ },
+ {
+  "f": "_shots_mechanics_home.cjs",
+  "rc": 0,
+  "fails": 0,
+  "refs": 0,
+  "lines": 36,
+  "asserts": 0,
+  "shots": true,
+  "v": "keep"
+ },
+ {
+  "f": "_shots_mechanics_tilt_rig.cjs",
+  "rc": 1,
+  "fails": 0,
+  "refs": 0,
+  "lines": 67,
+  "asserts": 0,
+  "shots": true,
+  "v": "delete"
+ },
+ {
+  "f": "_shots_mechanics_topics.cjs",
+  "rc": 1,
+  "fails": 0,
+  "refs": 0,
+  "lines": 42,
+  "asserts": 0,
+  "shots": true,
+  "v": "delete"
+ },
+ {
+  "f": "_shots_optics_flow.cjs",
+  "rc": 1,
+  "fails": 0,
+  "refs": 0,
+  "lines": 30,
+  "asserts": 0,
+  "shots": true,
+  "v": "delete"
+ },
+ {
+  "f": "_shots_physics_auto_record.cjs",
+  "rc": 1,
+  "fails": 0,
+  "refs": 1,
+  "lines": 83,
+  "asserts": 0,
+  "shots": true,
+  "v": "keep"
+ },
+ {
+  "f": "_shots_physics_balance_follow.cjs",
+  "rc": 1,
+  "fails": 0,
+  "refs": 1,
+  "lines": 121,
+  "asserts": 0,
+  "shots": true,
+  "v": "keep"
+ },
+ {
+  "f": "_shots_physics_balance_friction.cjs",
+  "rc": 1,
+  "fails": 0,
+  "refs": 1,
+  "lines": 141,
+  "asserts": 0,
+  "shots": true,
+  "v": "keep"
+ },
+ {
+  "f": "_shots_physics_benchmark_upgrade.cjs",
+  "rc": 0,
+  "fails": 0,
+  "refs": 0,
+  "lines": 151,
+  "asserts": 0,
+  "shots": true,
+  "v": "keep"
+ },
+ {
+  "f": "_shots_physics_buoyancy_three.cjs",
+  "rc": 1,
+  "fails": 0,
+  "refs": 1,
+  "lines": 70,
+  "asserts": 0,
+  "shots": true,
+  "v": "keep"
+ },
+ {
+  "f": "_shots_physics_ch16_six.cjs",
+  "rc": 1,
+  "fails": 0,
+  "refs": 1,
+  "lines": 132,
+  "asserts": 0,
+  "shots": true,
+  "v": "keep"
+ },
+ {
+  "f": "_shots_physics_ch18_power125.cjs",
+  "rc": 0,
+  "fails": 0,
+  "refs": 2,
+  "lines": 68,
+  "asserts": 0,
+  "shots": true,
+  "v": "keep"
+ },
+ {
+  "f": "_shots_physics_ch20_deep_home.cjs",
+  "rc": 0,
+  "fails": 0,
+  "refs": 1,
+  "lines": 44,
+  "asserts": 0,
+  "shots": true,
+  "v": "keep"
+ },
+ {
+  "f": "_shots_physics_ch20_em109.cjs",
+  "rc": 1,
+  "fails": 0,
+  "refs": 2,
+  "lines": 61,
+  "asserts": 0,
+  "shots": true,
+  "v": "keep"
+ },
+ {
+  "f": "_shots_physics_ch20_em110.cjs",
+  "rc": 0,
+  "fails": 0,
+  "refs": 2,
+  "lines": 66,
+  "asserts": 0,
+  "shots": true,
+  "v": "keep"
+ },
+ {
+  "f": "_shots_physics_ch20_em111.cjs",
+  "rc": 0,
+  "fails": 0,
+  "refs": 1,
+  "lines": 50,
+  "asserts": 0,
+  "shots": true,
+  "v": "keep"
+ },
+ {
+  "f": "_shots_physics_ch20_em112.cjs",
+  "rc": 0,
+  "fails": 0,
+  "refs": 2,
+  "lines": 43,
+  "asserts": 0,
+  "shots": true,
+  "v": "keep"
+ },
+ {
+  "f": "_shots_physics_ch20_em113.cjs",
+  "rc": 1,
+  "fails": 0,
+  "refs": 3,
+  "lines": 52,
+  "asserts": 0,
+  "shots": true,
+  "v": "keep"
+ },
+ {
+  "f": "_shots_physics_ch20_em114.cjs",
+  "rc": 1,
+  "fails": 0,
+  "refs": 2,
+  "lines": 54,
+  "asserts": 0,
+  "shots": true,
+  "v": "keep"
+ },
+ {
+  "f": "_shots_physics_ch20_em115.cjs",
+  "rc": 1,
+  "fails": 0,
+  "refs": 3,
+  "lines": 47,
+  "asserts": 0,
+  "shots": true,
+  "v": "keep"
+ },
+ {
+  "f": "_shots_physics_ch20_em116.cjs",
+  "rc": 1,
+  "fails": 0,
+  "refs": 2,
+  "lines": 55,
+  "asserts": 0,
+  "shots": true,
+  "v": "keep"
+ },
+ {
+  "f": "_shots_physics_ch20_em118.cjs",
+  "rc": 1,
+  "fails": 0,
+  "refs": 3,
+  "lines": 58,
+  "asserts": 0,
+  "shots": true,
+  "v": "keep"
+ },
+ {
+  "f": "_shots_physics_ch20_em120.cjs",
+  "rc": 1,
+  "fails": 0,
+  "refs": 2,
+  "lines": 61,
+  "asserts": 0,
+  "shots": true,
+  "v": "keep"
+ },
+ {
+  "f": "_shots_physics_ch20_em121.cjs",
+  "rc": 0,
+  "fails": 0,
+  "refs": 2,
+  "lines": 49,
+  "asserts": 0,
+  "shots": true,
+  "v": "keep"
+ },
+ {
+  "f": "_shots_physics_ch20_em122.cjs",
+  "rc": 0,
+  "fails": 0,
+  "refs": 3,
+  "lines": 73,
+  "asserts": 0,
+  "shots": true,
+  "v": "keep"
+ },
+ {
+  "f": "_shots_physics_ch20_em123.cjs",
+  "rc": 0,
+  "fails": 0,
+  "refs": 1,
+  "lines": 55,
+  "asserts": 0,
+  "shots": true,
+  "v": "keep"
+ },
+ {
+  "f": "_shots_physics_ch21_anim.cjs",
+  "rc": 1,
+  "fails": 0,
+  "refs": 1,
+  "lines": 47,
+  "asserts": 0,
+  "shots": true,
+  "v": "keep"
+ },
+ {
+  "f": "_shots_physics_ch21_auto.cjs",
+  "rc": 1,
+  "fails": 0,
+  "refs": 2,
+  "lines": 44,
+  "asserts": 0,
+  "shots": true,
+  "v": "keep"
+ },
+ {
+  "f": "_shots_physics_ch21_chain.cjs",
+  "rc": 1,
+  "fails": 0,
+  "refs": 2,
+  "lines": 36,
+  "asserts": 0,
+  "shots": true,
+  "v": "keep"
+ },
+ {
+  "f": "_shots_physics_ch21_chain_auto.cjs",
+  "rc": 1,
+  "fails": 0,
+  "refs": 2,
+  "lines": 41,
+  "asserts": 0,
+  "shots": true,
+  "v": "keep"
+ },
+ {
+  "f": "_shots_physics_ch21_diff.cjs",
+  "rc": 1,
+  "fails": 0,
+  "refs": 2,
+  "lines": 49,
+  "asserts": 0,
+  "shots": true,
+  "v": "keep"
+ },
+ {
+  "f": "_shots_physics_ch21_steps.cjs",
+  "rc": 1,
+  "fails": 0,
+  "refs": 2,
+  "lines": 40,
+  "asserts": 0,
+  "shots": true,
+  "v": "keep"
+ },
+ {
+  "f": "_shots_physics_ch21_switch.cjs",
+  "rc": 1,
+  "fails": 0,
+  "refs": 2,
+  "lines": 39,
+  "asserts": 0,
+  "shots": true,
+  "v": "keep"
+ },
+ {
+  "f": "_shots_physics_ch21_txrx_chain.cjs",
+  "rc": 1,
+  "fails": 0,
+  "refs": 2,
+  "lines": 52,
+  "asserts": 0,
+  "shots": true,
+  "v": "keep"
+ },
+ {
+  "f": "_shots_physics_circuit_128.cjs",
+  "rc": 0,
+  "fails": 0,
+  "refs": 0,
+  "lines": 65,
+  "asserts": 0,
+  "shots": true,
+  "v": "keep"
+ },
+ {
+  "f": "_shots_physics_circuit_five.cjs",
+  "rc": 1,
+  "fails": 0,
+  "refs": 1,
+  "lines": 101,
+  "asserts": 0,
+  "shots": true,
+  "v": "keep"
+ },
+ {
+  "f": "_shots_physics_conclusion_evidence.cjs",
+  "rc": 0,
+  "fails": 0,
+  "refs": 0,
+  "lines": 64,
+  "asserts": 0,
+  "shots": true,
+  "v": "keep"
+ },
+ {
+  "f": "_shots_physics_contact.cjs",
+  "rc": 1,
+  "fails": 0,
+  "refs": 0,
+  "lines": 59,
+  "asserts": 0,
+  "shots": true,
+  "v": "delete"
+ },
+ {
+  "f": "_shots_physics_density_cube.cjs",
+  "rc": 1,
+  "fails": 0,
+  "refs": 1,
+  "lines": 85,
+  "asserts": 0,
+  "shots": true,
+  "v": "keep"
+ },
+ {
+  "f": "_shots_physics_egg_rig.cjs",
+  "rc": 1,
+  "fails": 0,
+  "refs": 1,
+  "lines": 95,
+  "asserts": 0,
+  "shots": true,
+  "v": "keep"
+ },
+ {
+  "f": "_shots_physics_electric_magnetism.cjs",
+  "rc": 1,
+  "fails": 0,
+  "refs": 1,
+  "lines": 68,
+  "asserts": 0,
+  "shots": true,
+  "v": "keep"
+ },
+ {
+  "f": "_shots_physics_element_props.cjs",
+  "rc": 1,
+  "fails": 0,
+  "refs": 0,
+  "lines": 101,
+  "asserts": 0,
+  "shots": true,
+  "v": "delete"
+ },
+ {
+  "f": "_shots_physics_element_skin.cjs",
+  "rc": 1,
+  "fails": 0,
+  "refs": 1,
+  "lines": 132,
+  "asserts": 0,
+  "shots": true,
+  "v": "keep"
+ },
+ {
+  "f": "_shots_physics_energy.cjs",
+  "rc": 1,
+  "fails": 0,
+  "refs": 1,
+  "lines": 94,
+  "asserts": 0,
+  "shots": true,
+  "v": "keep"
+ },
+ {
+  "f": "_shots_physics_entry.cjs",
+  "rc": 1,
+  "fails": 0,
+  "refs": 1,
+  "lines": 89,
+  "asserts": 0,
+  "shots": true,
+  "v": "keep"
+ },
+ {
+  "f": "_shots_physics_eye_vision.cjs",
+  "rc": 1,
+  "fails": 0,
+  "refs": 2,
+  "lines": 92,
+  "asserts": 0,
+  "shots": true,
+  "v": "keep"
+ },
+ {
+  "f": "_shots_physics_five_measure.cjs",
+  "rc": 1,
+  "fails": 0,
+  "refs": 1,
+  "lines": 143,
+  "asserts": 0,
+  "shots": true,
+  "v": "keep"
+ },
+ {
+  "f": "_shots_physics_five_motion.cjs",
+  "rc": 0,
+  "fails": 0,
+  "refs": 1,
+  "lines": 41,
+  "asserts": 0,
+  "shots": true,
+  "v": "keep"
+ },
+ {
+  "f": "_shots_physics_float_flyout.cjs",
+  "rc": 1,
+  "fails": 0,
+  "refs": 0,
+  "lines": 70,
+  "asserts": 0,
+  "shots": true,
+  "v": "delete"
+ },
+ {
+  "f": "_shots_physics_float_motion.cjs",
+  "rc": 1,
+  "fails": 0,
+  "refs": 0,
+  "lines": 46,
+  "asserts": 0,
+  "shots": true,
+  "v": "delete"
+ },
+ {
+  "f": "_shots_physics_float_resume.cjs",
+  "rc": 1,
+  "fails": 0,
+  "refs": 0,
+  "lines": 74,
+  "asserts": 0,
+  "shots": true,
+  "v": "delete"
+ },
+ {
+  "f": "_shots_physics_force_two.cjs",
+  "rc": 0,
+  "fails": 0,
+  "refs": 1,
+  "lines": 82,
+  "asserts": 0,
+  "shots": true,
+  "v": "keep"
+ },
+ {
+  "f": "_shots_physics_four_textbook.cjs",
+  "rc": 1,
+  "fails": 0,
+  "refs": 1,
+  "lines": 118,
+  "asserts": 0,
+  "shots": true,
+  "v": "keep"
+ },
+ {
+  "f": "_shots_physics_hearing_anim.cjs",
+  "rc": 0,
+  "fails": 0,
+  "refs": 2,
+  "lines": 92,
+  "asserts": 0,
+  "shots": true,
+  "v": "keep"
+ },
+ {
+  "f": "_shots_physics_heat_engine_two.cjs",
+  "rc": 1,
+  "fails": 0,
+  "refs": 1,
+  "lines": 74,
+  "asserts": 0,
+  "shots": true,
+  "v": "keep"
+ },
+ {
+  "f": "_shots_physics_incline_eff.cjs",
+  "rc": 1,
+  "fails": 0,
+  "refs": 1,
+  "lines": 123,
+  "asserts": 0,
+  "shots": true,
+  "v": "keep"
+ },
+ {
+  "f": "_shots_physics_inertia_speed.cjs",
+  "rc": 1,
+  "fails": 0,
+  "refs": 1,
+  "lines": 82,
+  "asserts": 0,
+  "shots": true,
+  "v": "keep"
+ },
+ {
+  "f": "_shots_physics_inertia_vehicle.cjs",
+  "rc": 1,
+  "fails": 0,
+  "refs": 1,
+  "lines": 111,
+  "asserts": 0,
+  "shots": true,
+  "v": "keep"
+ },
+ {
+  "f": "_shots_physics_info_transmission.cjs",
+  "rc": 1,
+  "fails": 0,
+  "refs": 1,
+  "lines": 83,
+  "asserts": 0,
+  "shots": true,
+  "v": "keep"
+ },
+ {
+  "f": "_shots_physics_inquiry_p0.cjs",
+  "rc": 1,
+  "fails": 0,
+  "refs": 1,
+  "lines": 92,
+  "asserts": 0,
+  "shots": true,
+  "v": "keep"
+ },
+ {
+  "f": "_shots_physics_inquiry_p0_11.cjs",
+  "rc": 0,
+  "fails": 0,
+  "refs": 0,
+  "lines": 109,
+  "asserts": 0,
+  "shots": true,
+  "v": "keep"
+ },
+ {
+  "f": "_shots_physics_instrument_wave.cjs",
+  "rc": 0,
+  "fails": 0,
+  "refs": 2,
+  "lines": 97,
+  "asserts": 0,
+  "shots": true,
+  "v": "keep"
+ },
+ {
+  "f": "_shots_physics_jet_flow.cjs",
+  "rc": 1,
+  "fails": 0,
+  "refs": 1,
+  "lines": 132,
+  "asserts": 0,
+  "shots": true,
+  "v": "keep"
+ },
+ {
+  "f": "_shots_physics_kinetic.cjs",
+  "rc": 1,
+  "fails": 0,
+  "refs": 0,
+  "lines": 93,
+  "asserts": 0,
+  "shots": true,
+  "v": "delete"
+ },
+ {
+  "f": "_shots_physics_kstop.cjs",
+  "rc": 1,
+  "fails": 0,
+  "refs": 1,
+  "lines": 167,
+  "asserts": 0,
+  "shots": true,
+  "v": "keep"
+ },
+ {
+  "f": "_shots_physics_length_time.cjs",
+  "rc": 1,
+  "fails": 0,
+  "refs": 1,
+  "lines": 105,
+  "asserts": 0,
+  "shots": true,
+  "v": "keep"
+ },
+ {
+  "f": "_shots_physics_lens_projector.cjs",
+  "rc": 1,
+  "fails": 0,
+  "refs": 2,
+  "lines": 88,
+  "asserts": 0,
+  "shots": true,
+  "v": "keep"
+ },
+ {
+  "f": "_shots_physics_lever_bench.cjs",
+  "rc": 1,
+  "fails": 0,
+  "refs": 1,
+  "lines": 95,
+  "asserts": 0,
+  "shots": true,
+  "v": "keep"
+ },
+ {
+  "f": "_shots_physics_light_three.cjs",
+  "rc": 1,
+  "fails": 0,
+  "refs": 1,
+  "lines": 92,
+  "asserts": 0,
+  "shots": true,
+  "v": "keep"
+ },
+ {
+  "f": "_shots_physics_links.cjs",
+  "rc": 1,
+  "fails": 0,
+  "refs": 0,
+  "lines": 100,
+  "asserts": 0,
+  "shots": true,
+  "v": "delete"
+ },
+ {
+  "f": "_shots_physics_melting_rig.cjs",
+  "rc": 1,
+  "fails": 0,
+  "refs": 1,
+  "lines": 96,
+  "asserts": 0,
+  "shots": true,
+  "v": "keep"
+ },
+ {
+  "f": "_shots_physics_new_chapters.cjs",
+  "rc": 1,
+  "fails": 0,
+  "refs": 1,
+  "lines": 188,
+  "asserts": 0,
+  "shots": true,
+  "v": "keep"
+ },
+ {
+  "f": "_shots_physics_opt135.cjs",
+  "rc": 0,
+  "fails": 0,
+  "refs": 1,
+  "lines": 87,
+  "asserts": 0,
+  "shots": true,
+  "v": "keep"
+ },
+ {
+  "f": "_shots_physics_paper_link.cjs",
+  "rc": 1,
+  "fails": 0,
+  "refs": 1,
+  "lines": 125,
+  "asserts": 0,
+  "shots": true,
+  "v": "keep"
+ },
+ {
+  "f": "_shots_physics_phase_demos.cjs",
+  "rc": 0,
+  "fails": 0,
+  "refs": 1,
+  "lines": 113,
+  "asserts": 0,
+  "shots": true,
+  "v": "keep"
+ },
+ {
+  "f": "_shots_physics_pressure_ext.cjs",
+  "rc": 0,
+  "fails": 0,
+  "refs": 1,
+  "lines": 114,
+  "asserts": 0,
+  "shots": true,
+  "v": "keep"
+ },
+ {
+  "f": "_shots_physics_pulley_motion.cjs",
+  "rc": 1,
+  "fails": 0,
+  "refs": 1,
+  "lines": 65,
+  "asserts": 0,
+  "shots": true,
+  "v": "keep"
+ },
+ {
+  "f": "_shots_physics_pulley_two.cjs",
+  "rc": 1,
+  "fails": 0,
+  "refs": 1,
+  "lines": 73,
+  "asserts": 0,
+  "shots": true,
+  "v": "keep"
+ },
+ {
+  "f": "_shots_physics_resistance_factors.cjs",
+  "rc": 1,
+  "fails": 0,
+  "refs": 1,
+  "lines": 63,
+  "asserts": 0,
+  "shots": true,
+  "v": "keep"
+ },
+ {
+  "f": "_shots_physics_rig_autodrop.cjs",
+  "rc": 1,
+  "fails": 0,
+  "refs": 1,
+  "lines": 80,
+  "asserts": 0,
+  "shots": true,
+  "v": "keep"
+ },
+ {
+  "f": "_shots_physics_rig_delete.cjs",
+  "rc": 1,
+  "fails": 0,
+  "refs": 1,
+  "lines": 73,
+  "asserts": 0,
+  "shots": true,
+  "v": "keep"
+ },
+ {
+  "f": "_shots_physics_sound_energy.cjs",
+  "rc": 0,
+  "fails": 0,
+  "refs": 1,
+  "lines": 94,
+  "asserts": 0,
+  "shots": true,
+  "v": "keep"
+ },
+ {
+  "f": "_shots_physics_sound_two.cjs",
+  "rc": 0,
+  "fails": 0,
+  "refs": 2,
+  "lines": 119,
+  "asserts": 0,
+  "shots": true,
+  "v": "keep"
+ },
+ {
+  "f": "_shots_physics_spring_restart.cjs",
+  "rc": 1,
+  "fails": 0,
+  "refs": 1,
+  "lines": 180,
+  "asserts": 0,
+  "shots": true,
+  "v": "keep"
+ },
+ {
+  "f": "_shots_physics_spring_resume.cjs",
+  "rc": 1,
+  "fails": 0,
+  "refs": 1,
+  "lines": 119,
+  "asserts": 0,
+  "shots": true,
+  "v": "keep"
+ },
+ {
+  "f": "_shots_physics_spring_state.cjs",
+  "rc": 1,
+  "fails": 0,
+  "refs": 1,
+  "lines": 187,
+  "asserts": 0,
+  "shots": true,
+  "v": "keep"
+ },
+ {
+  "f": "_shots_physics_step_tabs.cjs",
+  "rc": 1,
+  "fails": 0,
+  "refs": 1,
+  "lines": 100,
+  "asserts": 0,
+  "shots": true,
+  "v": "keep"
+ },
+ {
+  "f": "_shots_physics_sublimation.cjs",
+  "rc": 1,
+  "fails": 0,
+  "refs": 1,
+  "lines": 104,
+  "asserts": 0,
+  "shots": true,
+  "v": "keep"
+ },
+ {
+  "f": "_shots_physics_textbook.cjs",
+  "rc": 1,
+  "fails": 0,
+  "refs": 0,
+  "lines": 89,
+  "asserts": 0,
+  "shots": true,
+  "v": "delete"
+ },
+ {
+  "f": "_shots_physics_textbook_16.cjs",
+  "rc": 0,
+  "fails": 0,
+  "refs": 2,
+  "lines": 78,
+  "asserts": 0,
+  "shots": true,
+  "v": "keep"
+ },
+ {
+  "f": "_shots_physics_textbook_basis.cjs",
+  "rc": 0,
+  "fails": 0,
+  "refs": 1,
+  "lines": 57,
+  "asserts": 0,
+  "shots": true,
+  "v": "keep"
+ },
+ {
+  "f": "_shots_physics_toc.cjs",
+  "rc": 1,
+  "fails": 3,
+  "refs": 2,
+  "lines": 1154,
+  "asserts": 114,
+  "shots": true,
+  "v": "keep"
+ },
+ {
+  "f": "_shots_physics_tube_links.cjs",
+  "rc": 1,
+  "fails": 0,
+  "refs": 1,
+  "lines": 107,
+  "asserts": 0,
+  "shots": true,
+  "v": "keep"
+ },
+ {
+  "f": "_shots_physics_two_new.cjs",
+  "rc": 1,
+  "fails": 0,
+  "refs": 1,
+  "lines": 133,
+  "asserts": 0,
+  "shots": true,
+  "v": "keep"
+ },
+ {
+  "f": "_shots_physics_ui124.cjs",
+  "rc": 0,
+  "fails": 0,
+  "refs": 1,
+  "lines": 49,
+  "asserts": 0,
+  "shots": true,
+  "v": "keep"
+ },
+ {
+  "f": "_shots_physics_ui126.cjs",
+  "rc": 0,
+  "fails": 0,
+  "refs": 1,
+  "lines": 56,
+  "asserts": 0,
+  "shots": true,
+  "v": "keep"
+ },
+ {
+  "f": "_smoke.cjs",
+  "rc": 0,
+  "fails": 0,
+  "refs": 2,
+  "lines": 159,
+  "asserts": 26,
+  "shots": true,
+  "v": "keep"
+ },
+ {
+  "f": "_zoom_109.cjs",
+  "rc": 0,
+  "fails": 0,
+  "refs": 2,
+  "lines": 16,
+  "asserts": 0,
+  "shots": true,
+  "v": "keep"
+ },
+ {
+  "f": "_zoom_110.cjs",
+  "rc": 0,
+  "fails": 0,
+  "refs": 2,
+  "lines": 20,
+  "asserts": 0,
+  "shots": true,
+  "v": "keep"
+ },
+ {
+  "f": "_zoom_113.cjs",
+  "rc": 0,
+  "fails": 0,
+  "refs": 2,
+  "lines": 17,
+  "asserts": 0,
+  "shots": true,
+  "v": "keep"
+ },
+ {
+  "f": "_zoom_114.cjs",
+  "rc": 0,
+  "fails": 0,
+  "refs": 2,
+  "lines": 21,
+  "asserts": 0,
+  "shots": true,
+  "v": "keep"
+ },
+ {
+  "f": "_zoom_116.cjs",
+  "rc": 0,
+  "fails": 0,
+  "refs": 2,
+  "lines": 22,
+  "asserts": 0,
+  "shots": true,
+  "v": "keep"
+ },
+ {
+  "f": "_zoom_117.cjs",
+  "rc": 0,
+  "fails": 0,
+  "refs": 2,
+  "lines": 30,
+  "asserts": 0,
+  "shots": true,
+  "v": "keep"
+ },
+ {
+  "f": "_zoom_118.cjs",
+  "rc": 0,
+  "fails": 0,
+  "refs": 3,
+  "lines": 55,
+  "asserts": 0,
+  "shots": true,
+  "v": "keep"
+ },
+ {
+  "f": "_zoom_120.cjs",
+  "rc": 0,
+  "fails": 0,
+  "refs": 2,
+  "lines": 55,
+  "asserts": 0,
+  "shots": true,
+  "v": "keep"
+ },
+ {
+  "f": "_zoom_121.cjs",
+  "rc": 0,
+  "fails": 0,
+  "refs": 2,
+  "lines": 44,
+  "asserts": 0,
+  "shots": true,
+  "v": "keep"
+ },
+ {
+  "f": "_zoom_122.cjs",
+  "rc": 0,
+  "fails": 0,
+  "refs": 3,
+  "lines": 67,
+  "asserts": 0,
+  "shots": true,
+  "v": "keep"
+ },
+ {
+  "f": "_zoom_123.cjs",
+  "rc": 0,
+  "fails": 0,
+  "refs": 1,
+  "lines": 46,
+  "asserts": 0,
+  "shots": true,
+  "v": "keep"
+ },
+ {
+  "f": "_zoom_124.cjs",
+  "rc": 0,
+  "fails": 0,
+  "refs": 1,
+  "lines": 42,
+  "asserts": 0,
+  "shots": true,
+  "v": "keep"
+ },
+ {
+  "f": "_zoom_125.cjs",
+  "rc": 1,
+  "fails": 0,
+  "refs": 1,
+  "lines": 65,
+  "asserts": 0,
+  "shots": true,
+  "v": "keep"
+ },
+ {
+  "f": "_zoom_126.cjs",
+  "rc": 1,
+  "fails": 0,
+  "refs": 1,
+  "lines": 63,
+  "asserts": 0,
+  "shots": true,
+  "v": "keep"
+ }
+]

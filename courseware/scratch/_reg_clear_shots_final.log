@@ -1,0 +1,26 @@
+=== DONE ===
+rc_count=141
+rc!=0: ['_test_physics_answer_leaks.cjs', '_test_physics_ch20_em116.cjs', '_test_physics_ch20_em120.cjs', '_test_physics_ch20_em121.cjs', '_test_physics_ch20_em122.cjs', '_test_physics_ch20_em123.cjs', '_test_physics_legacy_single_file.cjs', '_test_physics_textbook_19_visual.cjs', '_test_physics_ui124.cjs', '_test_physics_ui126.cjs']
+^FAIL lines: 20
+   _test_physics_answer_leaks.cjs: FAIL 电路结果行、连播提示与状态栏不印规律 | 转数多说明|电流表示数变小说明|铝盘转数越多，说明
+   _test_physics_textbook_19_visual.cjs: FAIL noiseWave 桌面、390px窄屏与2倍像素截图齐全 | {"k":"noiseWave","desktop":"e124-noise-02-scrape.png","mobile":"e124-noise-mobile.png","zoom":"e124-noise-zoom.png"}
+   _test_physics_textbook_19_visual.cjs: FAIL plasticBagWater 桌面、390px窄屏与2倍像素截图齐全 | {"k":"plasticBagWater","desktop":"e127-01-plasticBagWater.png","mobile":"e127-mobile-plasticBagWater.png","zoom":"e127-zoom-plasticBagWater.png"}
+   _test_physics_textbook_19_visual.cjs: FAIL sideHoleJets 桌面、390px窄屏与2倍像素截图齐全 | {"k":"sideHoleJets","desktop":"e127-02-sideHoleJets.png","mobile":"e127-mobile-sideHoleJets.png","zoom":"e127-zoom-sideHoleJets.png"}
+   _test_physics_textbook_19_visual.cjs: FAIL magdeburg 桌面、390px窄屏与2倍像素截图齐全 | {"k":"magdeburg","desktop":"e127-03-magdeburg.png","mobile":"e127-mobile-magdeburg.png","zoom":"e127-zoom-magdeburg.png"}
+   _test_physics_textbook_19_visual.cjs: FAIL suctionCup 桌面、390px窄屏与2倍像素截图齐全 | {"k":"suctionCup","desktop":"e127-04-suctionCup.png","mobile":"e127-mobile-suctionCup.png","zoom":"e127-zoom-suctionCup.png"}
+   _test_physics_textbook_19_visual.cjs: FAIL testTubeRise 桌面、390px窄屏与2倍像素截图齐全 | {"k":"testTubeRise","desktop":"e127-05-testTubeRise.png","mobile":"e127-mobile-testTubeRise.png","zoom":"e127-zoom-testTubeRise.png"}
+   _test_physics_textbook_19_visual.cjs: FAIL bottleCollapse 桌面、390px窄屏与2倍像素截图齐全 | {"k":"bottleCollapse","desktop":"e127-06-bottleCollapse.png","mobile":"e127-mobile-bottleCollapse.png","zoom":"e127-zoom-bottleCollapse.png"}
+   _test_physics_textbook_19_visual.cjs: FAIL paperBlow 桌面、390px窄屏与2倍像素截图齐全 | {"k":"paperBlow","desktop":"e127-07-paperBlow.png","mobile":"e127-mobile-paperBlow.png","zoom":"e127-zoom-paperBlow.png"}
+   _test_physics_textbook_19_visual.cjs: FAIL funnelPingpong 桌面、390px窄屏与2倍像素截图齐全 | {"k":"funnelPingpong","desktop":"e127-08-funnelPingpong.png","mobile":"e127-mobile-funnelPingpong.png","zoom":"e127-zoom-funnelPingpong.png"}
+   _test_physics_textbook_19_visual.cjs: FAIL wingLift 桌面、390px窄屏与2倍像素截图齐全 | {"k":"wingLift","desktop":"e127-09-wingLift.png","mobile":"e127-mobile-wingLift.png","zoom":"e127-zoom-wingLift.png"}
+   _test_physics_textbook_19_visual.cjs: FAIL boatsSpray 桌面、390px窄屏与2倍像素截图齐全 | {"k":"boatsSpray","desktop":"e127-10-boatsSpray.png","mobile":"e127-mobile-boatsSpray.png","zoom":"e127-zoom-boatsSpray.png"}
+   _test_physics_textbook_19_visual.cjs: FAIL inkDiffusion 桌面、390px窄屏与2倍像素截图齐全 | {"k":"inkDiffusion","desktop":"e127-11-inkDiffusion.png","mobile":"e127-mobile-inkDiffusion.png","zoom":"e127-zoom-inkDiffusion.png"}
+   _test_physics_textbook_19_visual.cjs: FAIL leadBond 桌面、390px窄屏与2倍像素截图齐全 | {"k":"leadBond","desktop":"e127-12-leadBond.png","mobile":"e127-mobile-leadBond.png","zoom":"e127-zoom-leadBond.png"}
+   _test_physics_textbook_19_visual.cjs: FAIL compressionIgnition 桌面、390px窄屏与2倍像素截图齐全 | {"k":"compressionIgnition","desktop":"e127-13-compressionIgnition.png","mobile":"e127-mobile-compressionIgnition.png","zoom":"e127-zoom-compressionIgniti
+   _test_physics_textbook_19_visual.cjs: FAIL airExpansionWork 桌面、390px窄屏与2倍像素截图齐全 | {"k":"airExpansionWork","desktop":"e127-14-airExpansionWork.png","mobile":"e127-mobile-airExpansionWork.png","zoom":"e127-zoom-airExpansionWork.png"}
+   _test_physics_textbook_19_visual.cjs: FAIL sensorSpecificHeat 桌面、390px窄屏与2倍像素截图齐全 | {"k":"sensorSpecificHeat","desktop":"e127-15-sensorSpecificHeat.png","mobile":"e127-mobile-sensorSpecificHeat.png","zoom":"e127-zoom-sensorSpecificHeat.pn
+   _test_physics_textbook_19_visual.cjs: FAIL currentVoltage 桌面、390px窄屏与2倍像素截图齐全 | {"k":"currentVoltage","desktop":"e128-02-voltage-2v.png","mobile":"e128-15-mobile-currentVoltage.png","zoom":"e128-zoom-voltage.png"}
+   _test_physics_textbook_19_visual.cjs: FAIL currentResistance 桌面、390px窄屏与2倍像素截图齐全 | {"k":"currentResistance","desktop":"e128-06-resistance-5.png","mobile":"e128-16-mobile-currentResistance.png","zoom":"e128-zoom-resistance.png"}
+   _test_physics_textbook_19_visual.cjs: FAIL fuseAction 桌面、390px窄屏与2倍像素截图齐全 | {"k":"fuseAction","desktop":"e128-12-fuse-blown.png","mobile":"e128-17-mobile-fuseAction.png","zoom":"e128-zoom-fuse.png"}
+node errors: ['_test_physics_ch20_em116.cjs', '_test_physics_ch20_em120.cjs', '_test_physics_ch20_em121.cjs', '_test_physics_ch20_em122.cjs', '_test_physics_ch20_em123.cjs', '_test_physics_legacy_single_file.cjs', '_test_physics_textbook_19_visual.cjs', '_test_physics_ui124.cjs', '_test_physics_ui126.cjs']
+PASS total: 5016

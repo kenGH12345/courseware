@@ -70,8 +70,14 @@ function em97HandGeneratorRigPaint(c,view){
     /* 导线、开关与三种负载：都画在磁极板下方的空白里，不再挤在磁体右臂上。 */
     s+=`<path d="M${Q.cx} ${Q.ringY[1]} H${Q.sw} V410 H508" fill="none" stroke="#94a3b8" stroke-width="2" data-em114-wire="1"/>`;
     const sw=A.closed!==false;
-    s+=`<line x1="${Q.sw}" y1="400" x2="${Q.sw}" y2="${sw?400:390}" stroke="${sw?P.teal:P.red}" stroke-width="3"/>`
-      +em97T(Q.sw,432,sw?'开关闭合':'开关断开',10,sw?P.teal:P.red,'middle','600');
+    /* 第一百二十三节：教材装置的开关闭环就在画面里，用公共开关元件命中锚点包一层，
+     * 点它直接改 state.p.closed，由 _123_ops_block.js 统一接管；不新增器材、不改画法。 */
+    s+=`<g data-em97-switch-hit="1" data-em123-switch="1" style="cursor:pointer">`
+      +`<rect x="${Q.sw-14}" y="380" width="74" height="64"`
+      +` fill="transparent" data-em97-switch-pad="1"/>`
+      +`<line x1="${Q.sw}" y1="400" x2="${Q.sw}" y2="${sw?400:390}" stroke="${sw?P.teal:P.red}" stroke-width="3"/>`
+      +em97T(Q.sw,432,sw?'开关闭合':'开关断开',10,sw?P.teal:P.red,'middle','600')
+      +`</g>`;
     if(R.load==='lamp')s+=em97Lamp(Q.load.x,Q.load.y,sw?F.lampRatio:0);
     if(R.load==='meter')s+=em97Meter(Q.load.x,Q.load.y,sw?F.current*22:0,'灵敏电流计');
     if(R.load==='leds'){

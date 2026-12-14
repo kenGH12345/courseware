@@ -1,0 +1,649 @@
+{
+  "mech": {
+    "keys": [
+      "gravity",
+      "balance2",
+      "friction",
+      "pressure",
+      "buoyancy",
+      "lever",
+      "pulley",
+      "newton2",
+      "speed",
+      "temperatureMeasure",
+      "balanceMeasure",
+      "massVolume",
+      "density",
+      "pulleyFeature",
+      "workPulley",
+      "steamPlug",
+      "heatEngine",
+      "magnetBall",
+      "bottleDeform",
+      "liquidPressure",
+      "atmosPressure",
+      "waterTricks",
+      "measureForce",
+      "kinetic",
+      "energySkate",
+      "springDrop",
+      "inclineEff",
+      "gravityLab",
+      "inertia",
+      "fluidFlow",
+      "melting",
+      "boiling",
+      "evaporation",
+      "cupDrops",
+      "paperPot",
+      "alcoholCool",
+      "specificHeat",
+      "thermalMotion",
+      "sublimation",
+      "rulerMeasure",
+      "stopwatchMeasure",
+      "fieldDirection",
+      "poleInteraction",
+      "oersted",
+      "solenoidField",
+      "solenoidDistribution",
+      "electromagnet",
+      "wireForce",
+      "coilTwist",
+      "motorContinuous",
+      "inductionCondition",
+      "handGenerator",
+      "weighBuoyancy",
+      "buoyancyFactors",
+      "archimedes",
+      "emWaveGeneration",
+      "emWaveVacuum",
+      "emWaveTxRx",
+      "waterLightGuide",
+      "plasticBagWater",
+      "sideHoleJets",
+      "magdeburg",
+      "suctionCup",
+      "testTubeRise",
+      "bottleCollapse",
+      "paperBlow",
+      "funnelPingpong",
+      "wingLift",
+      "boatsSpray",
+      "inkDiffusion",
+      "leadBond",
+      "compressionIgnition",
+      "airExpansionWork",
+      "sensorSpecificHeat"
+    ],
+    "charts": [
+      {
+        "k": "gravity",
+        "title": "重力 G — 质量 m （数字对应上表次数）",
+        "x": "m"
+      },
+      {
+        "k": "balance2",
+        "title": "F2 — F1 （数字对应上表次数）",
+        "x": "F1"
+      },
+      {
+        "k": "friction",
+        "title": "摩擦力 f — 压力 N （数字对应上表次数）",
+        "x": "N"
+      },
+      {
+        "k": "pressure",
+        "title": "压强 p — 受力面积 S （数字对应上表次数）",
+        "x": "S"
+      },
+      {
+        "k": "buoyancy",
+        "title": "浮力 F浮 — 排开体积 V （数字对应上表次数）",
+        "x": "V"
+      },
+      {
+        "k": "lever",
+        "title": "动力 F1 — 动力臂 l1 （数字对应上表次数）",
+        "x": "l1"
+      },
+      {
+        "k": "pulley",
+        "title": "拉力 F — 绳段数 n （数字对应上表次数）",
+        "x": "n"
+      },
+      {
+        "k": "newton2",
+        "title": "加速度 a — 质量 m （数字对应上表次数）",
+        "x": "m"
+      },
+      {
+        "k": "speed",
+        "title": "各段平均速度 v — 该段时间 t （数字对应上表次数）",
+        "x": "t"
+      },
+      {
+        "k": "temperatureMeasure",
+        "title": "测量温度 — 估测温度 （数字对应上表次数）",
+        "x": "estimate"
+      },
+      {
+        "k": "balanceMeasure",
+        "title": "天平读数 — 砝码总质量 （数字对应上表次数）",
+        "x": "weights"
+      },
+      {
+        "k": "massVolume",
+        "title": "质量 m — 体积 V （数字对应上表次数）",
+        "x": "v"
+      },
+      {
+        "k": "density",
+        "title": "质量 m — 体积 V （数字对应上表次数）",
+        "x": "V"
+      },
+      {
+        "k": "pulleyFeature",
+        "title": "拉力 F — 钩码重 G （数字对应上表次数）",
+        "x": "G"
+      },
+      {
+        "k": "workPulley",
+        "title": "W2 — W1 （数字对应上表次数）",
+        "x": "W1"
+      },
+      {
+        "k": "steamPlug",
+        "title": "气压条 — 加热相对快慢 （数字对应上表次数）",
+        "x": "tPop"
+      },
+      {
+        "k": "heatEngine",
+        "title": "每秒做功次数 — 飞轮转速 （数字对应上表次数）",
+        "x": "rpm"
+      },
+      {
+        "k": "magnetBall",
+        "title": "方向偏角 — 终态速度 （数字对应上表次数）",
+        "x": "speed"
+      },
+      {
+        "k": "bottleDeform",
+        "title": "液柱 h — 管截面积 S （数字对应上表次数）",
+        "x": "S"
+      },
+      {
+        "k": "liquidPressure",
+        "title": "压强 p — 深度 h （数字对应上表次数）",
+        "x": "h"
+      },
+      {
+        "k": "atmosPressure",
+        "title": "竖直高度差 h — 倾斜角 θ （数字对应上表次数）",
+        "x": "tilt"
+      },
+      {
+        "k": "waterTricks",
+        "title": "两液面高度差 — 左杯抬高 （数字对应上表次数）",
+        "x": "lift"
+      },
+      {
+        "k": "measureForce",
+        "title": "示数 F — 质量 m （数字对应上表次数）",
+        "x": "m"
+      },
+      {
+        "k": "kinetic",
+        "title": "木块被推距离 s — 释放高度 h （数字对应上表次数）",
+        "x": "h"
+      },
+      {
+        "k": "energySkate",
+        "title": "速度 v — 高度 h （数字对应上表次数）",
+        "x": "h"
+      },
+      {
+        "k": "springDrop",
+        "title": "最大压缩 Δx — 释放高度 h （数字对应上表次数）",
+        "x": "hCm"
+      },
+      {
+        "k": "inclineEff",
+        "title": "机械效率 η — 倾斜角 θ （数字对应上表次数）",
+        "x": "angle"
+      },
+      {
+        "k": "gravityLab",
+        "title": "重力 G — 质量 m （数字对应上表次数）",
+        "x": "m"
+      },
+      {
+        "k": "inertia",
+        "title": "滑行距离 s — 阻力（μ）（数字对应上表次数）",
+        "x": "mu"
+      },
+      {
+        "k": "fluidFlow",
+        "title": "落点 R — 水深 h （数字对应上表次数）",
+        "x": "h"
+      },
+      {
+        "k": "melting",
+        "title": "温度 T — 时间 t （数字对应上表次数）",
+        "x": "t"
+      },
+      {
+        "k": "boiling",
+        "title": "温度 T — 时间 t （数字对应上表次数）",
+        "x": "t"
+      },
+      {
+        "k": "evaporation",
+        "title": "剩余液体 — 时间 t （数字对应上表次数）",
+        "x": "t"
+      },
+      {
+        "k": "cupDrops",
+        "title": "片下水珠 — 玻璃片温度 （数字对应上表次数）",
+        "x": "plateT"
+      },
+      {
+        "k": "paperPot",
+        "title": "纸锅最高温 — 水温 （数字对应上表次数）",
+        "x": "Tw"
+      },
+      {
+        "k": "alcoholCool",
+        "title": "最低读数 — 涂开的表面积 （数字对应上表次数）",
+        "x": "area"
+      },
+      {
+        "k": "specificHeat",
+        "title": "干沙温升 — 吸热 Q （数字对应上表次数）",
+        "x": "Q"
+      },
+      {
+        "k": "thermalMotion",
+        "title": "右半区金色比例 — B 组温度 （数字对应上表次数）",
+        "x": "tempB"
+      },
+      {
+        "k": "sublimation",
+        "title": "紫色碘蒸气 — 接触温度 （数字对应上表次数）",
+        "x": "bathT"
+      },
+      {
+        "k": "rulerMeasure",
+        "title": "多次测量求平均值 — 重复次数 （数字对应上表次数）",
+        "x": "repeat"
+      },
+      {
+        "k": "stopwatchMeasure",
+        "title": "大盘读数 — 按停时刻 （数字对应上表次数）",
+        "x": "t"
+      },
+      {
+        "k": "fieldDirection",
+        "title": "重力 G — 质量 m （数字对应上表次数）",
+        "x": "m"
+      },
+      {
+        "k": "poleInteraction",
+        "title": "重力 G — 质量 m （数字对应上表次数）",
+        "x": "m"
+      },
+      {
+        "k": "oersted",
+        "title": "重力 G — 质量 m （数字对应上表次数）",
+        "x": "m"
+      },
+      {
+        "k": "solenoidField",
+        "title": "重力 G — 质量 m （数字对应上表次数）",
+        "x": "m"
+      },
+      {
+        "k": "solenoidDistribution",
+        "title": "重力 G — 质量 m （数字对应上表次数）",
+        "x": "m"
+      },
+      {
+        "k": "electromagnet",
+        "title": "重力 G — 质量 m （数字对应上表次数）",
+        "x": "m"
+      },
+      {
+        "k": "wireForce",
+        "title": "重力 G — 质量 m （数字对应上表次数）",
+        "x": "m"
+      },
+      {
+        "k": "coilTwist",
+        "title": "重力 G — 质量 m （数字对应上表次数）",
+        "x": "m"
+      },
+      {
+        "k": "motorContinuous",
+        "title": "重力 G — 质量 m （数字对应上表次数）",
+        "x": "m"
+      },
+      {
+        "k": "inductionCondition",
+        "title": "重力 G — 质量 m （数字对应上表次数）",
+        "x": "m"
+      },
+      {
+        "k": "handGenerator",
+        "title": "重力 G — 质量 m （数字对应上表次数）",
+        "x": "m"
+      },
+      {
+        "k": "weighBuoyancy",
+        "title": "浮力 F浮 — 测力计示数 F拉 （数字对应上表次数）",
+        "x": "测力计示数 F拉 / N"
+      },
+      {
+        "k": "buoyancyFactors",
+        "title": "浮力 F浮 — 浸入体积档位 （数字对应上表次数）",
+        "x": "vNum"
+      },
+      {
+        "k": "archimedes",
+        "title": "浮力 F浮 — 排开水重 G排 （数字对应上表次数）",
+        "x": "排开水重 G排 / N"
+      },
+      {
+        "k": "emWaveGeneration",
+        "title": "激起电磁波 — 电流变化档位 （数字对应上表次数）",
+        "x": "num"
+      },
+      {
+        "k": "emWaveVacuum",
+        "title": "收到呼叫信号 — 罩内空气 （数字对应上表次数）",
+        "x": "num"
+      },
+      {
+        "k": "emWaveTxRx",
+        "title": "屏上波形疏密 — 发射器频率档 （数字对应上表次数）",
+        "x": "num"
+      },
+      {
+        "k": "waterLightGuide",
+        "title": "地面光斑 — 水流内壁反射次数 （数字对应上表次数）",
+        "x": "num"
+      },
+      {
+        "k": "plasticBagWater",
+        "title": "侧面外鼓 — 熔化进度 （数字对应上表次数）",
+        "x": "melt"
+      },
+      {
+        "k": "sideHoleJets",
+        "title": "下孔落点 — 放水时间 （数字对应上表次数）",
+        "x": "t"
+      },
+      {
+        "k": "magdeburg",
+        "title": "大气压力估算 — 内部压强 （数字对应上表次数）",
+        "x": "pInside"
+      },
+      {
+        "k": "suctionCup",
+        "title": "吸盘状态 — 内外压强差 （数字对应上表次数）",
+        "x": "内外压强差 / kPa"
+      },
+      {
+        "k": "testTubeRise",
+        "title": "小试管位置变化记录 （数字对应上表次数）",
+        "x": "num"
+      },
+      {
+        "k": "bottleCollapse",
+        "title": "瓶壁凹陷 — 瓶内压强 （数字对应上表次数）",
+        "x": "瓶内压强 / kPa"
+      },
+      {
+        "k": "paperBlow",
+        "title": "两纸间距 — 中间风速 （数字对应上表次数）",
+        "x": "speed"
+      },
+      {
+        "k": "funnelPingpong",
+        "title": "球的高度变化 — 气流速度 （数字对应上表次数）",
+        "x": "speed"
+      },
+      {
+        "k": "wingLift",
+        "title": "升力 — 来流速度 （数字对应上表次数）",
+        "x": "speed"
+      },
+      {
+        "k": "boatsSpray",
+        "title": "两船当前中心距 — 中间喷水速度 （数字对应上表次数）",
+        "x": "speed"
+      },
+      {
+        "k": "inkDiffusion",
+        "title": "热水扩散半径 — 时间 （数字对应上表次数）",
+        "x": "t"
+      },
+      {
+        "k": "leadBond",
+        "title": "钩码检验 — 接触面处理 （数字对应上表次数）",
+        "x": "num"
+      },
+      {
+        "k": "compressionIgnition",
+        "title": "脱脂棉现象 — 估算末温 （数字对应上表次数）",
+        "x": "估算末温 / ℃"
+      },
+      {
+        "k": "airExpansionWork",
+        "title": "瓶口现象 — 打气增加气压 （数字对应上表次数）",
+        "x": "gauge"
+      },
+      {
+        "k": "sensorSpecificHeat",
+        "title": "水温 — 采集时间 （数字对应上表次数）",
+        "x": "t"
+      }
+    ],
+    "sets": {
+      "em": [
+        "fieldDirection",
+        "poleInteraction",
+        "oersted",
+        "solenoidField",
+        "solenoidDistribution",
+        "electromagnet",
+        "wireForce",
+        "coilTwist",
+        "motorContinuous",
+        "inductionCondition",
+        "handGenerator"
+      ],
+      "f127": [
+        "plasticBagWater",
+        "sideHoleJets",
+        "magdeburg",
+        "suctionCup",
+        "testTubeRise",
+        "bottleCollapse",
+        "paperBlow",
+        "funnelPingpong",
+        "wingLift",
+        "boatsSpray",
+        "inkDiffusion",
+        "leadBond",
+        "compressionIgnition",
+        "airExpansionWork",
+        "sensorSpecificHeat"
+      ],
+      "i100": [
+        "emWaveGeneration",
+        "emWaveVacuum",
+        "emWaveTxRx",
+        "waterLightGuide"
+      ],
+      "b99": [
+        "weighBuoyancy",
+        "buoyancyFactors",
+        "archimedes"
+      ],
+      "thermal": [
+        "melting",
+        "boiling",
+        "evaporation"
+      ],
+      "phase": [
+        "cupDrops",
+        "paperPot",
+        "alcoholCool"
+      ]
+    }
+  },
+  "cir": {
+    "keys": [
+      "chargeInteraction",
+      "chargeInMetal",
+      "ledDirection",
+      "seriesCurrent",
+      "parallelCurrent",
+      "batteryCompare",
+      "seriesVoltage",
+      "parallelVoltage",
+      "compareBulb",
+      "useRheostat",
+      "pencilDimmer",
+      "resistanceFactors",
+      "meterDiscCompare",
+      "bulbVoltageBrightness",
+      "jouleHeatR",
+      "jouleHeatI",
+      "currentVoltage",
+      "currentResistance",
+      "fuseAction"
+    ],
+    "charts": [
+      {
+        "k": "chargeInteraction",
+        "chart": null,
+        "kindChart": "false"
+      },
+      {
+        "k": "chargeInMetal",
+        "chart": null,
+        "kindChart": "false"
+      },
+      {
+        "k": "ledDirection",
+        "chart": null,
+        "kindChart": "false"
+      },
+      {
+        "k": "seriesCurrent",
+        "chart": {
+          "x": "n",
+          "y": "I",
+          "xLabel": "测量次数",
+          "yLabel": "I / A",
+          "title": "每次测得的电流（横轴次数，纵轴 I/A）"
+        },
+        "kindChart": "unset"
+      },
+      {
+        "k": "parallelCurrent",
+        "chart": {
+          "x": "n",
+          "y": "I",
+          "xLabel": "测量次数",
+          "yLabel": "I / A",
+          "title": "每次测得的电流（横轴次数，纵轴 I/A）"
+        },
+        "kindChart": "unset"
+      },
+      {
+        "k": "batteryCompare",
+        "chart": null,
+        "kindChart": "false"
+      },
+      {
+        "k": "seriesVoltage",
+        "chart": null,
+        "kindChart": "false"
+      },
+      {
+        "k": "parallelVoltage",
+        "chart": null,
+        "kindChart": "false"
+      },
+      {
+        "k": "compareBulb",
+        "chart": null,
+        "kindChart": "false"
+      },
+      {
+        "k": "useRheostat",
+        "chart": null,
+        "kindChart": "false"
+      },
+      {
+        "k": "pencilDimmer",
+        "chart": null,
+        "kindChart": "false"
+      },
+      {
+        "k": "resistanceFactors",
+        "chart": null,
+        "kindChart": "false"
+      },
+      {
+        "k": "meterDiscCompare",
+        "chart": null,
+        "kindChart": "false"
+      },
+      {
+        "k": "bulbVoltageBrightness",
+        "chart": null,
+        "kindChart": "false"
+      },
+      {
+        "k": "jouleHeatR",
+        "chart": null,
+        "kindChart": "false"
+      },
+      {
+        "k": "jouleHeatI",
+        "chart": null,
+        "kindChart": "false"
+      },
+      {
+        "k": "currentVoltage",
+        "chart": {
+          "x": "U",
+          "y": "I",
+          "xLabel": "电压 U / V",
+          "yLabel": "电流 I / A",
+          "title": "I—U 关系（只画学生记下的点）"
+        },
+        "kindChart": "unset"
+      },
+      {
+        "k": "currentResistance",
+        "chart": {
+          "x": "R",
+          "y": "I",
+          "xLabel": "电阻 R / Ω",
+          "yLabel": "电流 I / A",
+          "title": "I—R 关系（各点均为同一控制电压）"
+        },
+        "kindChart": "unset"
+      },
+      {
+        "k": "fuseAction",
+        "chart": null,
+        "kindChart": "false"
+      }
+    ]
+  }
+}

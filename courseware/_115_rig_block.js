@@ -92,9 +92,15 @@ function em97OerstedRigPaint(c,view){
       +` M${Q.cx} ${Q.battery+13} V${Q.battery+28} H${Q.ret} V${Q.top} H${Q.cx}"`
       +` fill="none" stroke="${col}" stroke-width="2.5" stroke-linejoin="round"/>`
       +em97T(Q.x+12,Q.top+30,'南北向直导线',10,closed?P.copper:P.muted,'','700')
+      /* 第一百二十三节：教材用「触接」短时通电，这只画在回路里的开关就是操作入口；
+       * 公共开关元件命中锚点包一层，点击由 _123_ops_block.js 统一接管，不新增器材。 */
+      +`<g data-em97-switch-hit="1" data-em123-switch="1" style="cursor:pointer">`
+      +`<rect x="${Q.cx-14}" y="${Q.switchY-32}" width="132" height="50"`
+      +` fill="transparent" data-em97-switch-pad="1"/>`
       +`<line x1="${Q.cx}" y1="${Q.switchY-18}" x2="${Q.cx+(closed?0:25)}"`
       +` y2="${Q.switchY+(closed?18:2)}" stroke="${closed?P.copper:P.muted}" stroke-width="3"/>`
       +em97T(Q.cx+40,Q.switchY-16,closed?'开关闭合':'开关断开',10,closed?P.teal:P.red,'','700')
+      +`</g>`
       +`<line x1="${Q.cx-27}" y1="${Q.battery-8}" x2="${Q.cx+27}" y2="${Q.battery-8}" stroke="${P.ink}" stroke-width="3"/>`
       +`<line x1="${Q.cx-15}" y1="${Q.battery+8}" x2="${Q.cx+15}" y2="${Q.battery+8}" stroke="${P.ink}" stroke-width="5"/>`
       +em97T(Q.cx+40,Q.battery-28,'＋',16,P.red,'center','800')

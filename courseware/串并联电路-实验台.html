@@ -22,9 +22,6 @@ button{font:inherit;cursor:pointer}
 .toc-home-link:hover{background:#dbe8ff}
 .brand{font-weight:800;font-size:18px;letter-spacing:.3px;white-space:nowrap}
 .brand small{font-weight:500;color:var(--muted);font-size:12px;margin-left:8px}
-.tabs{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap}
-.tab{border:1px solid var(--line);background:#fff;color:var(--muted);border-radius:999px;padding:7px 16px;font-size:14px}
-.tab.on{background:var(--primary);border-color:var(--primary);color:#fff;font-weight:700}
 .wrap{max-width:1500px;margin:0 auto;padding:16px}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:0 2px 10px rgba(23,35,61,.04)}
 .view{display:none}.view.on{display:block}
@@ -53,6 +50,22 @@ button{font:inherit;cursor:pointer}
 #board{display:block;width:100%;height:auto;background:#fbfdff;border:1px solid var(--line);border-radius:12px;touch-action:none;user-select:none}
 #board text{font-family:inherit;pointer-events:none}
 .board-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:10px}
+/* 第一百二十六节：做中学三步栏与力学／声学同一份样式，按钮归位后不折行。 */
+#inquirySteps{margin-bottom:8px}
+#inquirySteps .step-tabs{display:flex;gap:4px;margin-bottom:5px}
+#inquirySteps .step-tab{flex:1 1 0;min-width:0;display:flex;justify-content:center;align-items:center;gap:4px;
+  border:1px solid var(--line);background:#fff;color:#475569;border-radius:7px;
+  padding:4px 3px;font-family:inherit;font-size:11px;line-height:1.3;white-space:nowrap;cursor:pointer}
+#inquirySteps .step-tab:hover{border-color:var(--primary);background:#f7faff}
+#inquirySteps .step-tab.on{border-color:var(--primary);background:#e0edff;color:#1d4ed8;font-weight:700}
+#inquirySteps .step-tab [data-step-state]{font-size:10px;font-weight:600;color:#94a3b8}
+#inquirySteps .step-tab.on [data-step-state]{color:#1d4ed8}
+#inquirySteps [hidden]{display:none!important}
+/* 电路旧规则 .step-tab span{display:block} 会把「① 先猜」「待做」折成两行。 */
+#inquirySteps .step-tab span{display:inline}
+.panel-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.panel-head h3{margin:0}
+.panel-head .btn{margin-left:auto;font-size:11px;padding:3px 9px;white-space:nowrap}
 .badge{border-radius:999px;padding:4px 11px;font-size:12px;font-weight:700;background:var(--primary-soft);color:var(--primary)}
 .badge.ok{background:var(--ok-soft);color:var(--ok)}
 .badge.bad{background:var(--bad-soft);color:var(--bad)}
@@ -121,7 +134,7 @@ button{font:inherit;cursor:pointer}
 @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
 .teacher{font-size:13px;color:var(--muted)}
 @media(max-width:1080px){.lab{grid-template-columns:150px minmax(0,1fr)}.inspector{grid-column:1 / -1}.palette-grid{grid-template-columns:1fr 1fr}}
-@media(max-width:700px){.wrap{padding:9px}.lab{grid-template-columns:1fr}.col{padding:11px}.palette-grid{grid-template-columns:repeat(4,1fr)}.row2{grid-template-columns:1fr}.top{padding:9px 11px}.brand small{display:none}.tab{padding:6px 11px;font-size:13px}.readout{grid-template-columns:1fr 1fr}}
+@media(max-width:700px){.wrap{padding:9px}.lab{grid-template-columns:1fr}.col{padding:11px}.palette-grid{grid-template-columns:repeat(4,1fr)}.row2{grid-template-columns:1fr}.top{padding:9px 11px}.brand small{display:none}.readout{grid-template-columns:1fr 1fr}}
 
 /* ---------- 第九十四节：课本实验页（五条教材演示） ---------- */
 #tbBoard{display:block;width:100%;height:auto;background:#fbfdff;border:1px solid var(--line);border-radius:12px}
@@ -148,12 +161,7 @@ button{font:inherit;cursor:pointer}
 <header class="top">
   <div class="brand">串联与并联电路<small>自由搭建 · 实时测量 · 九年级物理</small></div>
   <a class="toc-home-link" id="tocHomeLink" href="初中物理实验室.html" target="_self">← 初中物理实验室</a>
-  <nav class="tabs">
-    <button class="tab on" data-view="lab">电路实验台</button>
-    <button class="tab" data-view="learn">看懂串并联</button>
-    <button class="tab" data-view="quest">动手闯关</button>    <button class="tab" data-view="textbook">课本实验</button>
-
-  </nav>
+  <!-- 第一百二十四节：顶部页签统一去掉 -->
 </header>
 
 <div class="wrap">
@@ -169,14 +177,15 @@ button{font:inherit;cursor:pointer}
     </aside>
 
     <div class="panel col">
+      <div class="panel-head"><h3>实验操作</h3><button class="btn" id="btnReset">重置实验</button></div>
       <div class="board-bar">
         <span class="badge" id="badgeCircuit">未搭建</span>
         <span class="badge gray" id="badgeType">—</span>
         <button class="btn" id="btnFlow">显示电流</button>
-        <button class="btn" id="recBtn" title="记录电流表和电压表的当前读数">记录这组读数</button>
-        <button class="btn" id="recClear">清空记录</button>
-        <button class="btn" id="reportBtn">生成实验报告</button>
-        <button class="btn" id="btnClear" title="删除画布上所有元件和导线">清空电路</button>
+        <button class="btn" id="recBtn" data-i126-step="2" title="记录电流表和电压表的当前读数">记录这组读数</button>
+        <button class="btn" id="recClear" data-i126-step="2">清空记录</button>
+        <button class="btn" id="reportBtn" data-i126-step="3">生成实验报告</button>
+        <button class="btn" id="btnClear" title="只删除画布上的元件和导线，保留实验记录">清空电路</button>
       </div>
       <div class="board-box">
         <svg id="board" viewBox="0 0 960 600" aria-label="电路搭建画布"></svg>
@@ -199,6 +208,8 @@ button{font:inherit;cursor:pointer}
     </div>
 
     <aside class="panel col inspector">
+      <h3>做中学 · 先猜 → 记录 → 写结论</h3>
+      <div id="labInquiryMount"></div>
       <div id="dataBlock">
         <h3>数据记录</h3>
         <div id="dataPanel" class="tip-small"></div>
@@ -271,9 +282,9 @@ button{font:inherit;cursor:pointer}
 <section class="view" id="view-textbook">
   <div class="lab">
     <aside class="panel col">
-      <h3>课本实验 · 第十五章</h3>
+      <h3 id="tbChapter">课本实验</h3>
       <div id="tbTabs" class="tb-tabs"></div>
-      <p class="tip-small">这五课按人教版 2024 九全 15.1／15.2／15.5 的教材演示与实验做，点卡片换课；从课本目录进来只显示这一课。</p>
+      <p class="tip-small" id="tbChapterNote"></p>
       <h3 style="margin-top:14px">实验控件</h3>
       <div id="tbControls"></div>
       <h3 style="margin-top:14px">教材依据</h3>
@@ -281,17 +292,17 @@ button{font:inherit;cursor:pointer}
     </aside>
 
     <div class="panel col">
+      <!-- 第一百二十六节：课本实验页也统一「重置在右上、步骤在左上」；
+           记录／清空／报告三个真按钮停到做中学 ②／③ 步卡里。 -->
+      <div class="panel-head"><h3>实验操作</h3><button class="btn" id="tbResetTextbook">重置实验</button></div>
+      <div id="tbSteps" class="tb-steps" role="group" aria-label="教材实验步骤（可点）"></div>
       <div class="board-bar">
         <span class="badge" id="tbBadge">课本实验</span>
-        <button class="btn" id="tbRecBtnTextbook" title="把这一帧记进实验记录表">记录这组读数</button>
-        <button class="btn" id="tbRecClearTextbook">清空记录</button>
-        <button class="btn" id="tbReportBtnTextbook">生成实验报告</button>
       </div>
       <div class="board-box">
         <svg id="tbBoard" viewBox="0 0 960 600" aria-label="课本实验装置画布"></svg>
       </div>
       <div class="status" id="tbStatus"></div>
-      <div id="tbSteps" class="tb-steps" role="group" aria-label="教材实验步骤（可点）"></div>
       <div id="tbMotion" class="tb-motion"></div>
       <div class="readout" id="tbReadout"></div>
       <div class="tip-small" id="tbRule"></div>
@@ -299,7 +310,14 @@ button{font:inherit;cursor:pointer}
 
     <aside class="panel col inspector">
       <h3>做中学 · 先猜 → 记录 → 写结论</h3>
-      <div id="inquirySteps"></div>
+      <div id="textbookInquiryMount">
+        <div id="inquiryActionPark" style="display:none">
+          <button class="btn" id="tbRecBtnTextbook" data-i126-step="2" title="把这一帧记进实验记录表">记录这组读数</button>
+          <button class="btn" id="tbRecClearTextbook" data-i126-step="2">清空记录</button>
+          <button class="btn" id="tbReportBtnTextbook" data-i126-step="3">生成实验报告</button>
+        </div>
+        <div id="inquirySteps"></div>
+      </div>
       <h3 style="margin-top:16px">数据记录</h3>
       <div id="dataPanelTextbook" class="tip-small"></div>
     </aside>
@@ -307,7 +325,606 @@ button{font:inherit;cursor:pointer}
 </section>
 </div>
 
-<script src="inquiry-core.js"></script>
+<script data-inline="inquiry-core.js">
+/* =========================================================
+ * InquiryCore — 初中物理"做中学"通用骨架
+ * ---------------------------------------------------------
+ * 负责：猜想选择 → 记录数据 → 画图 → 写结论 → 生成报告 → 闯关判定
+ * 不负责：具体实验的物理模型、取数、器材描述（这些由宿主 config 提供）
+ *
+ * 用法：
+ *   InquiryCore.init({
+ *     state,                    // 宿主的 state 对象（必须有 records/conclusion/guesses/done）
+ *     container: {              // DOM 节点选择器
+ *       dataPanel:'#dataPanel', reportHost:'#reportHost',
+ *       quests:'#quests', status:'#status',
+ *       recBtn:'#recBtn', recClear:'#recClear', reportBtn:'#reportBtn',
+ *       steps:'#inquirySteps'  // 可选：实验台右侧「先猜→记录→写结论」三步栏
+ *     },
+ *     guess: GUESSES,           // {qid:{q, options:[], answer}}
+ *     quests: QUESTS,           // [{id,title,desc,preset,test(a)}]
+ *     kinds: EXP_KINDS,         // {kind:{name, cols:[{t,v}], summary(rec)}}
+ *     detectKind: ()=>kind,     // 当前实验类型
+ *     readSample: ()=>({U,I,R,P,kind,...}),  // 取一组读数
+ *     gearList: ()=>['...'],    // 器材清单文本行
+ *     chart: {x:'I', y:'U', xLabel:'I / A', yLabel:'U / V', xUnit:'A', yUnit:'V'},
+ *     prompt: (kind,rec)=>'...',// 结论引导问题
+ *     onRecord: ()=>{},         // 记录后的额外动作（如 recalc）
+ *     onGuessLoad: (qid)=>{},   // 选完猜想载入电路（宿主实现）
+ *     toast: (msg)=>{},         // 状态提示
+ *     loadPreset: (name)=>{},   // 载入预设（宿主实现）
+ *     switchView: (v)=>{},      // 切页签（宿主实现，可选）
+ *     verify: {},               // {key:{preset,tip,view}} 讲解页验证按钮
+ *     questForKind: kind=>qid,  // 可选：实验类型 → 猜想题 id（三步栏用）
+ *     stepHint: kind=>'...',    // 可选：第 2 步「什么时候能记」的实验专属提示
+ *     stepPrompt: kind=>'...',  // 可选：第 3 步卡片里的短提示（报告里仍用完整 prompt）
+ *     stepRecordReady: (kind,rec)=>bool, // 可选：「第 2 步算做完了」的实验专属尺
+ *     autoStep: false,          // 可选：关掉「做完一步自动切下一步」（默认开）
+ *     neutralGuessNote: true 或 qid=>bool, // 可选：猜完不立刻判对错；传函数可只给指定课开
+ *   // InquiryCore.focusStep(n,'reject')：宿主把某一步亮出来讲原因，不写数据
+ *     format: {                 // 可选：数值格式
+ *       x: v=>v.toFixed(2), y: v=>v.toFixed(2)
+ *     }
+ *   });
+ * ========================================================= */
+(function(global){
+'use strict';
+
+const DEFAULT={
+  chart:{x:'I',y:'U',xLabel:'I / A',yLabel:'U / V'},
+  format:{}
+};
+
+let C=null; // 当前配置
+const $=s=>document.querySelector(s);
+
+function fmtX(v){return C.format.x?C.format.x(v):Number(v).toFixed(2)}
+function fmtY(v){return C.format.y?C.format.y(v):Number(v).toFixed(2)}
+
+/* ---------- 图像：通用二维折线图 ---------- */
+function drawCurve(rec){
+  if(!rec||!rec.length)return '';
+  const ch=C.chart,W=264,H=150,x0=42,y0=124,pw=W-x0-14,ph=y0-24;
+  const xs=rec.map(r=>Math.abs(Number(r[ch.x])||0));
+  const ys=rec.map(r=>Math.abs(Number(r[ch.y])||0));
+  const maxX=Math.max(...xs,0.01)*1.15, maxY=Math.max(...ys,0.01)*1.15;
+  const X=v=>x0+Math.abs(v)/maxX*pw, Y=v=>y0-Math.abs(v)/maxY*ph;
+  const pts=rec.map((r,i)=>({x:X(xs[i]),y:Y(ys[i]),i:i+1}));
+  const line=pts.length>1?`<polyline id="curveLine" points="${pts.map(p=>p.x.toFixed(1)+','+p.y.toFixed(1)).join(' ')}" fill="none" stroke="#2563eb" stroke-width="2"/>`:'';
+  /* data-curve-i 给宿主「点图上的点＝回看那一组记录」用；只是定位下标，
+   * 不改 DOM 结构、不算物理、不印结论。没配 hoverTime 的课件读不到这个钩子。 */
+  const dots=pts.map(p=>`<circle class="curve-pt" data-curve-i="${p.i-1}" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4" fill="#fff" stroke="#c62828" stroke-width="2"/><text x="${(p.x+6).toFixed(1)}" y="${(p.y-6).toFixed(1)}" font-size="9" fill="#61708f">${p.i}</text>`).join('');
+  const grid=[0.25,0.5,0.75,1].map(t=>`<line x1="${x0}" y1="${(y0-t*ph).toFixed(1)}" x2="${(x0+pw).toFixed(1)}" y2="${(y0-t*ph).toFixed(1)}" stroke="#e8edf5" stroke-width="1"/><line x1="${(x0+t*pw).toFixed(1)}" y1="${y0-ph}" x2="${(x0+t*pw).toFixed(1)}" y2="${y0}" stroke="#e8edf5" stroke-width="1"/>`).join('');
+  return `<div style="margin-top:10px"><div class="tip-small">${ch.title||('关系图（横轴 '+ch.xLabel+'，纵轴 '+ch.yLabel+'，数字对应上表次数）')}</div>
+    <svg id="curveSvg" viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;background:#fff;border:1px solid var(--line);border-radius:6px">
+      ${grid}
+      <line x1="${x0}" y1="${y0}" x2="${x0+pw}" y2="${y0}" stroke="#17233d" stroke-width="1.4"/>
+      <line x1="${x0}" y1="${y0}" x2="${x0}" y2="${y0-ph}" stroke="#17233d" stroke-width="1.4"/>
+      <text x="${x0-9}" y="${y0-ph/2}" font-size="10" fill="#61708f" text-anchor="middle" transform="rotate(-90 ${x0-9} ${y0-ph/2})">${ch.yLabel}</text>
+      <text x="${x0+pw/2}" y="${y0+17}" font-size="10" fill="#61708f" text-anchor="middle">${ch.xLabel}</text>
+      <text x="${x0-5}" y="${y0+11}" font-size="9" fill="#61708f" text-anchor="end">0</text>
+      <text x="${x0+pw}" y="${y0+11}" font-size="9" fill="#61708f" text-anchor="end">${fmtX(maxX)}</text>
+      <text x="${x0-5}" y="${y0-ph+8}" font-size="9" fill="#61708f" text-anchor="end">${fmtY(maxY)}</text>
+      ${line}${dots}
+    </svg></div>`;
+}
+
+/* ---------- 记录表 ---------- */
+function recordKind(rec){return (rec[0]&&rec[0].kind)||'generic'}
+/* 一条记录都还没有时也要能打开报告（只写结论、先看提示）。
+ * 有些宿主只登记了本课件用到的实验类型，没有 generic 这一项；
+ * 以前这里直接读 def.name 会抛错，报告弹窗整块打不开。 */
+const GENERIC_KIND={name:'本实验',cols:[]};
+function kindDef(kind){return C.kinds[kind]||C.kinds.generic||GENERIC_KIND}
+/* 结论提示要跟着「现在做的是哪个实验」，不是「记录表最后一行是哪个实验」。
+ * 一条记录都还没有、或换了实验但旧记录还在时，用 recordKind 会串到别的实验。 */
+function promptKind(rec){
+  if(C.detectKind){const k=C.detectKind();if(k)return k}
+  return recordKind(rec);
+}
+function recordsHTML(){
+  const rec=C.state.records||[];
+  if(!rec.length){
+    /* 宿主可给空表一句自己的提示（如动能实验「跑完会自动记」）。
+     * 没声明、或声明了却返回空的课件，仍是原来那句，DOM 不变。 */
+    const note=C.emptyRecordsNote&&C.emptyRecordsNote();
+    const defNote=C.mountStepActions
+      ?'还没有记录。调好条件后，在做中学第 ② 步里点「记录这组读数」，测几组取平均值。'
+      :'还没有记录。调好条件后点「记录这组读数」，测几组取平均值。';
+    return `<p class="tip-small">${note||defNote}</p>`;
+  }
+  const kind=recordKind(rec),def=kindDef(kind);
+  const cols=def.cols;
+  /* 宽表（8 列以上或宿主标 wide:true）在 270px 右栏里要横向滑动看全，
+   * 单元格必须不折行：否则浏览器把短表头列压到 33px，「教材步骤」「25.94 cm」
+   * 会被挤成两行竖排字，横滑也读不成一行一组。只给宽表加，旧窄表 DOM 一字不变。 */
+  const wide=cols.length>=8||def.wide===true;
+  const td='padding:2px 4px;border-bottom:1px solid var(--line);text-align:center'
+    +(wide?';white-space:nowrap':'');
+  const rows=rec.map((r,i)=>`<tr><td style="${td}">${i+1}</td>${cols.map(c=>`<td style="${td}">${c.v(r)}</td>`).join('')}</tr>`).join('');
+  const summary=def.summary?def.summary(rec):'';
+  const showChart=def.chart!==false;
+  /* 300px 右栏里列数一多，「接触面」「W有/J」这些表头会被挤成一列竖排字，
+   * 最右几列还直接看不见。只给 8 列以上的宽表包一层可横向滑动的容器；
+   * 列数少的旧课件 HTML 一个字符都不变（未声明宽表的课件行为不变）。 */
+  /* 8 列以上是老规矩；宿主也可以在 EXP_KINDS 里显式标 wide:true，
+   * 避免为了给某一课加一列就去改全局阈值、把别的课件一起带变形。 */
+  const thStyle=wide?' style="white-space:nowrap;padding:2px 4px"':'';
+  const table=`<table style="width:100%;${wide?`min-width:${(cols.length+1)*54}px;`:''}border-collapse:collapse;font-size:12px;margin-top:6px"><tr style="color:#61708f"><th${thStyle}>次</th>${cols.map(c=>`<th${thStyle}>${c.t}</th>`).join('')}</tr>${rows}</table>`;
+  const tablePart=wide
+    ?`<div class="tip-small" data-rec-scroll-tip="1" style="margin:6px 0 0">这组的量较多，表格可左右滑动看全 ${cols.length} 列</div>
+      <div data-rec-scroll="1" data-rec-cols="${cols.length}" style="overflow-x:auto;max-width:100%;-webkit-overflow-scrolling:touch">${table}</div>`
+    :table;
+  return `<div class="tip-small" style="margin:0 0 2px">实验：${def.name}</div>
+    ${tablePart}
+    ${summary?`<div class="kv"${wide?' style="display:block"':''}><span>结果</span><b>${summary}</b></div>`:''}${showChart?drawCurve(rec):''}`;
+}
+
+/* ---------- 报告拼装 ---------- */
+function buildReport(){
+  const rec=C.state.records||[],L=[],kind=recordKind(rec),def=kindDef(kind);
+  L.push(C.reportTitle||('实验报告'));
+  L.push('生成时间：'+new Date().toLocaleString('zh-CN'));
+  L.push('');
+  L.push('一、实验与器材');
+  (C.gearList?C.gearList():[]).forEach(x=>L.push('· '+x));
+  L.push('');
+  const allPicked=Object.keys(C.state.guesses||{}).filter(k=>C.state.guesses[k]!=null&&C.guess[k]);
+  const kindQuest=(C.kindQuest||{})[kind];
+  const picked=kindQuest?(allPicked.includes(kindQuest)?[kindQuest]:[]):allPicked.slice(-1);
+  if(picked.length){
+    L.push('实验前的猜想：');
+    picked.forEach(k=>{
+      const g=C.guess[k],q=(C.quests||[]).find(x=>x.id===k);
+      L.push('· ['+(q?q.title:k)+'] 我猜：'+g.options[C.state.guesses[k]]);
+    });
+    L.push('');
+  }
+  L.push('二、测量数据（'+(rec.length?def.name:kindDef(promptKind(rec)).name)+'）');
+  if(!rec.length)L.push(C.mountStepActions
+    ?'（还没有记录。在做中学第 ② 步里点「记录这组读数」记录。）'
+    :'（还没有记录。用画布上方的「记录这组读数」记录。）');
+  else{
+    const cols=def.cols;
+    /* 宿主可给窄栏实验一份「一行一组」的报告格式：300px 右栏里按 9 字符
+     * padEnd 拼的表格会被中文挤成逐字竖排。没声明的课件仍是原来的表格。 */
+    const custom=C.reportRows?C.reportRows(kind,rec):null;
+    if(custom&&custom.length)custom.forEach(x=>L.push(x));
+    else{
+      L.push('次数    '+cols.map(c=>c.t.padEnd(9)).join(''));
+      rec.forEach((r,i)=>L.push(String(i+1).padEnd(6)+' '+cols.map(c=>String(c.v(r)).padEnd(9)).join('')));
+    }
+    if(def.summary)L.push(def.summary(rec));
+  }
+  L.push('');
+  L.push('三、结论（学生填写）');
+  L.push('【提示】'+(C.prompt?C.prompt(promptKind(rec),rec):'请根据数据写出你的结论。'));
+  L.push('我的结论：'+(C.state.conclusion&&C.state.conclusion.trim()?C.state.conclusion.trim():'（请在这里写下你的结论）'));
+  /* 宿主可选：给老师讲评用的证据组清单，不改学生原文、不打分。
+   * 未声明的课件报告一字不变。 */
+  const ev=C.reportEvidence?C.reportEvidence(promptKind(rec),rec,C.state.conclusion):null;
+  if(ev&&ev.length)ev.forEach(x=>L.push(x));
+  return L.join('\n');
+}
+
+/* ---------- 数据面板 ---------- */
+function renderDataPanel(){
+  const host=$(C.container.dataPanel);if(!host)return;
+  const reportId=(C.container.reportHost||'#reportHost').replace('#','');
+  host.innerHTML=`<div class="tip-small" style="margin-bottom:6px">${C.mountStepActions
+    ?'记录、清空、生成报告都在做中学第 ②／③ 步里':'记录、清空、生成报告都在工具栏里'}，不用选中任何东西就能用。</div>
+    ${recordsHTML()}
+    <div id="${reportId}"></div>`;
+  syncSteps();
+}
+// 多工作区切换：把数据面板/报告宿主指向另一组容器
+function setDataHost(dataSel,reportSel){
+  C.container.dataPanel=dataSel;C.container.reportHost=reportSel;
+  renderDataPanel();
+}
+
+/* ---------- 报告弹窗 ---------- */
+function openReport(){
+  const box=$(C.container.reportHost);if(!box)return;
+  box.innerHTML='';
+  const rec=C.state.records||[];
+  const kind=recordKind(rec),pk=promptKind(rec);
+  const def=kindDef(kind);
+  const hint=document.createElement('div');hint.className='tip-small';hint.style.cssText='margin:8px 0 4px';
+  hint.innerHTML='<b>先写你的结论</b>（'+(rec.length?def.name:kindDef(pk).name)+'）：'
+    +(C.prompt?C.prompt(pk,rec):'');
+  const ct=document.createElement('textarea');
+  ct.id='conclusionText';ct.value=C.state.conclusion||'';
+  ct.placeholder=C.conclusionPlaceholder||'请根据记录的数据写下你的结论。';
+  ct.style.cssText='width:100%;box-sizing:border-box;min-height:88px;padding:8px;font:13px/1.6 inherit;color:#17233d;background:#fff;border:1px solid var(--line);border-radius:6px;resize:vertical';
+  const ta=document.createElement('textarea');
+  ta.id='reportText';ta.readOnly=true;ta.value=buildReport();
+  ta.style.cssText='width:100%;box-sizing:border-box;margin-top:8px;padding:8px;font:12px/1.6 monospace;color:#17233d;background:#fff;border:1px solid var(--line);border-radius:6px';
+  const fit=()=>{const lines=ta.value.split('\n').reduce((n,s)=>n+Math.max(1,Math.ceil(s.length/24)),0);ta.style.height=Math.min(760,Math.max(260,lines*19+24))+'px'};
+  fit();
+  ct.oninput=()=>{
+    C.state.conclusion=ct.value;
+    ta.value=buildReport();fit();
+    syncSteps();checkQuests();
+  };
+  const bar=document.createElement('div');bar.style.cssText='display:flex;gap:6px;flex-wrap:wrap;margin-top:6px';
+  const cb=document.createElement('button');cb.className='btn';cb.id='reportCopy';cb.textContent='复制报告';
+  cb.onclick=async()=>{
+    let done=false;
+    try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(ta.value);done=true}}catch(e){}
+    if(!done){ta.focus();ta.select();done=document.execCommand('copy')}
+    C.toast(done?'实验报告已复制到剪贴板。':'复制失败，请手动选中文本复制。');
+  };
+  const db=document.createElement('button');db.className='btn';db.id='reportDl';db.textContent='下载 .txt';
+  db.onclick=()=>{
+    const blob=new Blob([ta.value],{type:'text/plain;charset=utf-8'}),url=URL.createObjectURL(blob);
+    const a=document.createElement('a');a.href=url;a.download=(C.reportFile||'实验报告')+'.txt';document.body.appendChild(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),2000);
+    C.toast('实验报告已下载为文本文件。');
+  };
+  bar.append(cb,db);box.append(hint,ct,ta,bar);
+}
+
+/* ---------- 记录一组读数 ---------- */
+function recordReading(opts){
+  /* 宿主可声明 canRecord()：教材要求「杠杆水平平衡后才能记录数据」这类闸门。
+   * 没声明的课件行为不变（电路/光学/声学照旧随时可记）。 */
+  const gate=C.canRecord&&C.canRecord();
+  if(gate&&!gate.ok){C.toast(gate.msg||'现在还不能记录这组数据。');return}
+  const sample=C.readSample();
+  if(!sample){C.toast('暂时没有读数，先让实验有反应再记录。');return}
+  C.state.records=C.state.records||[];
+  C.state.records.push(sample);
+  /* skipOnRecord：跑完自动记这一组时跳过宿主的 onRecord（本项目是重算整页）。
+   * 重算会 resetLabMotion()，把刚跑完的 done 抹掉，等于「跑完又变回没跑」。
+   * 不传这个标记的手动记录路径照旧。 */
+  if(!(opts&&opts.skipOnRecord))C.onRecord&&C.onRecord();
+  renderDataPanel();
+}
+
+/* ---------- 闯关 ---------- */
+function checkQuests(){
+  if(C.shouldCheck&&!C.shouldCheck())return;
+  C.state.done=C.state.done||{};
+  (C.quests||[]).forEach(q=>{if(!C.state.done[q.id]&&q.test(C.questContext?C.questContext():C.lastStatus&&C.lastStatus()))C.state.done[q.id]=true});
+  renderQuests();
+}
+function renderQuests(){
+  const host=$(C.container.quests);if(!host)return;
+  host.innerHTML=(C.quests||[]).map((q,i)=>{
+    const g=C.guess&&C.guess[q.id],picked=C.state.guesses&&C.state.guesses[q.id];
+    const neutral=typeof C.neutralGuessNote==='function'?C.neutralGuessNote(q.id):C.neutralGuessNote;
+    const guessHTML=g?`<div class="guess-box" data-guess-for="${q.id}">
+      <div class="guess-q"><b>先猜一下：</b>${g.q}</div>
+      ${g.options.map((o,j)=>`<label class="guess-opt ${picked===j?'on':''}"><input type="radio" name="g-${q.id}" value="${j}" ${picked===j?'checked':''}>${o}</label>`).join('')}
+      <div class="guess-note">${neutral
+        ?(picked==null?'先选一个，再载入实验；别急着看对错。':'你选了「'+g.options[picked]+'」。先别改，跑完实验用记录的数据检验它。')
+        :(picked==null?'选一个再载入实验；猜错没关系，实验后看对不对。':(picked===g.answer?'✓ 你猜的符合规律，等实验验证。':'你选了一个猜想，等实验用数据检验它。'))}</div>
+    </div>`:'';
+    return `<div class="quest ${C.state.done&&C.state.done[q.id]?'done':''}" id="q-${q.id}">
+      <div class="qnum">${i+1}</div><div style="flex:1"><h4>${q.title}</h4><p>${q.desc}</p>
+      ${guessHTML}
+      <div class="qtools"><button class="btn" data-load="${q.preset}" data-quest="${q.id}">载入起始实验</button></div></div>
+      <div class="state">${C.state.done&&C.state.done[q.id]?'✓ 已完成':'未完成'}</div></div>`;
+  }).join('');
+  host.querySelectorAll('[name^="g-"]').forEach(r=>r.onchange=()=>{
+    C.state.guesses[r.name.slice(2)]=Number(r.value);
+    // 闯关页和右侧三步栏是同一份 state.guesses：在任一处选了猜想，
+    // 另一处的选中态也要跟着变，否则学生会以为自己没选过。
+    renderQuests();renderSteps();
+  });
+  host.querySelectorAll('[data-load]').forEach(b=>b.onclick=()=>{
+    const qid=b.dataset.quest;
+    if(C.guess&&C.guess[qid]&&C.state.guesses[qid]==null){
+      const box=b.closest('.quest').querySelector('.guess-box');
+      if(box){box.classList.remove('shake');void box.offsetWidth;box.classList.add('shake')}
+      C.toast('先选一个猜想，再载入实验。');
+      return;
+    }
+    const load=()=>{
+      C.loadPreset(b.dataset.load);
+      const g=C.guess&&C.guess[qid];
+      if(g)setTimeout(()=>C.toast('先猜了「'+g.options[C.state.guesses[qid]]+'」，现在用实验数据检验它。'),60);
+    };
+    if(C.switchView)C.switchView('lab');
+    load();
+  });
+  syncSteps();
+}
+
+/* ---------- 实验台右侧「做中学三步」 ----------
+ * 以前猜想要切到「动手闯关」页、记录按钮在左栏、写结论要点「生成实验报告」
+ * 才出现，学生常常记完数据就走，漏掉最后一步。这里把三步收进同一栏。
+ * 三张卡一次全展开时右栏最高 831px，记录表与推导都被顶到首屏外；改成 tab 后
+ * 一次只展开一步，但**三块面板都留在 DOM 里**：选过的猜想、写过的结论、记过的数据
+ * 切换时都不清空；记录表本来就在 #dataPanel 常显，不进 tab。
+ * 只说「该做什么、做到哪一步」，**不显示答案、不判猜想对错、不替学生做决定**。
+ * 未声明 container.steps 的课件行为不变（电路/光学/声学旧单文件不受影响）。 */
+function stepsHost(){return C&&C.container.steps?$(C.container.steps):null}
+function currentQuestId(){
+  const kind=C.detectKind?C.detectKind():null;
+  if(C.questForKind&&kind){const q=C.questForKind(kind);if(q)return q}
+  const q=(C.quests||[]).find(x=>x.preset==='p'+kind);
+  return q?q.id:((C.quests||[])[0]||{}).id||null;
+}
+/* 界面状态只放这一处。activeStep＝当前展开哪一步；prevDone 认「刚完成」这一步
+ * （只在 false→true 时自动切）；lastQuestKey 认「换了实验」（换实验回到第 1 步）。 */
+let activeStep=1,prevDone=null,lastQuestKey=null,stepSwitchWhy='';
+function stepDoneFlags(){
+  const rec=C.state.records||[],qid=currentQuestId();
+  const picked=C.state.guesses&&qid?C.state.guesses[qid]:null;
+  const conclusion=(C.state.conclusion||'').trim();
+  const kind=C.detectKind?C.detectKind():recordKind(rec);
+  /* 宿主可给「第 2 步算不算做完」一条自己的尺（动能要两组对照齐、杠杆要 3 组）。
+   * 没声明的课件退回「记满 2 组」，不擅自把「跑了一组」当成做完。 */
+  const ready=C.stepRecordReady?C.stepRecordReady(kind,rec):rec.length>=2;
+  /* 宿主可按课给第 3 步一条自己的尺（结论要用上记录里的哪几组）；
+   * 没声明的课件仍是「写了字就算」，行为与原来完全一样。 */
+  const conclusionOK=C.stepConclusionReady
+    ?C.stepConclusionReady(kind,rec,conclusion)
+    :conclusion.length>0;
+  return {1:picked!=null,2:!!ready,3:!!conclusionOK};
+}
+/* 提示文字由「这次为什么切换」推出来，不写在事件处理里：
+ * 选完猜想会连着重绘一次三步栏，事件里直接改文字会被 innerHTML 重建抹掉。 */
+/* 四种提示都压在 300px 右栏的一行里：放大截图实测原来的长句会折行，
+ * 第二行只剩「都还在。」这种孤尾巴（快捷行上踩过同一个坑）。 */
+function stepAutoNote(){
+  if(stepSwitchWhy==='reject')return '这组没进表，留在第 ② 步看原因；点标签可回看。';
+  if(stepSwitchWhy==='auto'&&activeStep>1)
+    return '第 '+(activeStep-1)+' 步做完，自动切到第 '+activeStep+' 步；点标签可回看。';
+  if(stepSwitchWhy==='manual')return '点标签可回看，填过的都在。';
+  return '做完自动切下一步；点标签可回看，填过的都在。';
+}
+function applyStep(){
+  const host=stepsHost();if(!host)return;
+  host.setAttribute('data-active-step',String(activeStep));
+  host.setAttribute('data-step-switch',stepSwitchWhy);
+  host.querySelectorAll('[data-step-tab]').forEach(btn=>{
+    const on=Number(btn.dataset.stepTab)===activeStep;
+    btn.classList.toggle('on',on);
+    btn.setAttribute('aria-selected',on?'true':'false');
+    // ARIA tabs 的 roving tabindex：键盘 Tab 只落在当前那一步，
+    // 其余两步用左右方向键切，别让键盘用户连 Tab 三次才走完一栏。
+    btn.setAttribute('tabindex',on?'0':'-1');
+  });
+  host.querySelectorAll('[data-step]').forEach(panel=>{
+    const on=Number(panel.dataset.step)===activeStep;
+    panel.hidden=!on;
+    panel.style.display=on?'':'none';
+    if(on)panel.removeAttribute('aria-hidden');else panel.setAttribute('aria-hidden','true');
+  });
+  const note=host.querySelector('[data-step-auto-note]');
+  if(note)note.textContent=stepAutoNote();
+  /* 选完猜想会连着重绘一次三步栏，刚聚焦的标签按钮随 innerHTML 一起被删掉；
+   * 这时把焦点接回新展开的标签，别让它掉回 body（键盘／读屏用户会迷路）。
+   * 学生正在别的输入框打字时焦点没丢，就不抢。 */
+  if(stepSwitchWhy==='auto'||stepSwitchWhy==='reject'){
+    const a=document.activeElement;
+    const lost=!a||a===document.body||!document.contains(a);
+    if(lost){const btn=host.querySelector('[data-step-tab="'+activeStep+'"]');if(btn)btn.focus()}
+  }
+}
+/* 宿主可用 focusStep(n) 把某一步亮出来（如「这组数据不合格」要讲原因）；
+ * 学生手动点标签也走这里，标 manual，便于专项区分「自己选的」和「自动切的」。 */
+function setActiveStep(n,why,moveFocus){
+  if(!stepsHost())return;
+  activeStep=Math.max(1,Math.min(3,Number(n)||1));
+  stepSwitchWhy=why||'';
+  applyStep();
+  /* W3C WCAG 3.2.2（A 级）：改变设置自动引起上下文变化，须在使用控件前告知；
+   * 官方理解文档还写明「展开选项卡不算上下文变化，除非也改变了焦点」。
+   * 我们自动收起旧面板时，焦点还留在那个被隐藏的单选框上，键盘／读屏用户会丢位置。
+   * 所以自动切换要把焦点交给新展开的标签（事先告知由栏顶那句 note 承担），
+   * 手动点标签时焦点本来就在按钮上，不重复抢。 */
+  if(moveFocus!==false&&(why==='auto'||why==='reject')){
+    const btn=stepsHost().querySelector('[data-step-tab="'+activeStep+'"]');
+    if(btn)btn.focus();
+  }
+}
+function syncSteps(){
+  const host=stepsHost();if(!host)return;
+  const rec=C.state.records||[],qid=currentQuestId();
+  const picked=C.state.guesses&&qid?C.state.guesses[qid]:null;
+  const conclusion=(C.state.conclusion||'').trim();
+  /* 标签上的徽章只写短状态，具体「已记 N 组」留在第 ② 步卡片里，
+   * 免得 300px 的右栏把三个标签挤折行。 */
+  const put=(i,txt)=>{const el=host.querySelector('[data-step-state="'+i+'"]');if(el)el.textContent=txt};
+  put(1,picked==null?'待做':'已选');
+  put(2,rec.length?'已记':'待做');
+  put(3,conclusion?'已写':'待做');
+  const cnt=host.querySelector('[data-step-count]');if(cnt)cnt.textContent=String(rec.length);
+  // 结论可能在报告弹窗那边改过，反向同步回来。但不能抢焦点：
+  // 学生每敲一个字都重设 value，光标会跳回开头。
+  const sct=host.querySelector('#stepConclusion');
+  if(sct&&document.activeElement!==sct)sct.value=C.state.conclusion||'';
+  const rct=document.querySelector('#conclusionText');
+  if(rct&&document.activeElement!==rct)rct.value=C.state.conclusion||'';
+  const rpt=document.querySelector('#reportText');
+  if(rpt)rpt.value=buildReport();
+  /* 宿主可以在每次同步时刷新第 ② 步里的说明（如自动记录的开关状态、被拦下的那组及原因）。
+   * 没声明的课件什么都不多做。 */
+  if(C.onStepsSync)C.onStepsSync(host);
+  /* 自动切换只在「刚完成这一步、而且学生还停在这一步」时发生。
+   * 学生在第 ③ 步打字、手动回看第 ① 步、不合格数据没进表，都不切；
+   * 切换只改展开哪块，不写数据、不判对错、不自动记录。 */
+  const done=stepDoneFlags();
+  if(prevDone&&C.autoStep!==false){
+    for(let n=1;n<=2;n++){
+      if(done[n]&&!prevDone[n]&&activeStep===n){
+        setActiveStep(n+1,'auto');
+        break;
+      }
+    }
+  }
+  prevDone=done;
+  applyStep();
+}
+function renderSteps(){
+  const host=stepsHost();if(!host)return;
+  const kind=C.detectKind?C.detectKind():recordKind(C.state.records||[]);
+  const qid=currentQuestId(),g=C.guess&&qid?C.guess[qid]:null;
+  const picked=C.state.guesses&&qid?C.state.guesses[qid]:null;
+  /* 换实验（猜想题换了）回到第 1 步，并清掉上一实验的「刚完成」记忆；
+   * 选猜想、切页、切图表这些重画保留当前展开的那一步。 */
+  const key=qid||kind;
+  if(lastQuestKey!==key){activeStep=1;prevDone=null;stepSwitchWhy='';lastQuestKey=key}
+  const hint=C.stepHint?C.stepHint(kind):'';
+  /* 卡片里用短提示，报告里仍用完整 prompt：长的引导问题放在报告弹窗里读，
+   * 不把右栏撑到屏幕外。 */
+  const prompt=C.stepPrompt?C.stepPrompt(kind,C.state.records||[])
+    :(C.prompt?C.prompt(kind,C.state.records||[]):'请根据记录的数据写下你的结论。');
+  const card=(n,title,body)=>`<div class="step-card" data-step="${n}" role="tabpanel" id="stepPanel${n}" aria-labelledby="stepTab${n}" style="border:1px solid #dfe7f3;background:#fff;border-radius:8px;padding:5px 8px;margin-bottom:4px">`
+    +`<div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:700;color:#334155">`
+    +`<span>${title}</span></div>`
+    +`<div style="margin-top:3px">${body}</div></div>`;
+  const guessHTML=g?`<div class="step-guess"><div style="font-size:12px;color:#334155;margin-bottom:4px">${g.q}</div>`
+      +`<div style="display:flex;gap:6px;flex-wrap:wrap">${g.options.map((o,j)=>`<label style="font-size:12px;display:inline-flex;gap:3px;align-items:center;padding:2px 7px;border:1px solid ${picked===j?'#2563eb':'#dfe7f3'};border-radius:12px;background:${picked===j?'#e0edff':'#fff'};color:${picked===j?'#1d4ed8':'#475569'}"><input type="radio" name="step-g-${qid}" value="${j}" ${picked===j?'checked':''}>${o}</label>`).join('')}</div>`
+      +`<div class="tip-small" style="margin-top:2px">选完先别看对错，跑完用记录表的数据检验它。</div></div>`
+    :'<div class="tip-small">这一关没有猜想题，直接从第 2 步开始。</div>';
+  /* 宿主可给第 ② 步一段自己的说明（如「跑完自动记下能用的一组」）。
+   * 没声明的课件保持原来的那句，连下面的说明位都不渲染，DOM 与旧版一致。 */
+  const twoNote=C.recordStepNote?C.recordStepNote(kind,C.state.records||[]):null;
+  const autoSlots=twoNote
+    ?'<div data-auto-hint class="tip-small" style="margin-top:3px"></div>'
+      +'<div data-auto-reject class="tip-small" style="margin-top:3px;color:#b45309"></div>':'';
+  const tabs=[{n:1,label:'① 先猜'},{n:2,label:'② 记录'},{n:3,label:'③ 写结论'}].map(t=>
+    `<button type="button" class="step-tab" role="tab" id="stepTab${t.n}" data-step-tab="${t.n}" aria-controls="stepPanel${t.n}" aria-selected="false">`
+    +`<span>${t.label}</span><span data-step-state="${t.n}">待做</span></button>`).join('');
+  /* 第一百二十三节审核修正：卡片里的按钮是真实 DOM 节点，host.innerHTML= 会把它们
+   * 连同步卡一起销毁，重画后就再也找不到 #labRec / #labReport。重画前先把两个
+   * 节点停回骨架容器外的 #inquiryActionPark，重画后由 mountStepActions 挂回去，
+   * 宿主与 InquiryCore 绑的 onclick 仍不丢。没声明钩子的课件这一段是空操作。 */
+  if(C.mountStepActions){
+    /* 第一百二十六节：停靠名单由宿主配置给（actionIds），默认仍是力学系那两个 id。
+     * 声学／光学／电路课本实验页用的按钮 id 不同，统一交互时不必为了骨架改名。 */
+    const park=document.getElementById('inquiryActionPark');
+    if(park)(C.actionIds||['labRec','labReport']).forEach(id=>{
+      const n=document.getElementById(id);
+      if(n&&n.parentNode!==park)park.appendChild(n);
+    });
+  }
+  host.innerHTML=`<div class="step-tabs" role="tablist" aria-label="做中学三步" data-step-tabs>${tabs}</div>`
+    +`<div class="tip-small" data-step-auto-note aria-live="polite" style="margin:0 0 5px">做完自动切下一步；点标签可回看，填过的都在。</div>`
+    +card(1,'① 先猜一下',guessHTML)
+    /* 分行，别把「自动记什么／已记几组／什么时候能记／留痕」五句话
+     * 挤成一段小字墙：收成 tab 后这块是唯一展开的面板，更得一眼读得下去。 */
+    /* 第一百二十三节：宿主声明 mountStepActions 时，把「记录这组读数」真实按钮
+     * 挂进第 ② 步卡；没声明的课件仍是原来那句提示，DOM 与旧版一致。 */
+    +card(2,'② 记录数据',(C.mountStepActions?'<div data-step-action="2"></div>':'')
+      /* 说明文字与按钮并存：宿主给的「跑完自动记／不合格写明原因」是课标要求的
+       * 数据判断提示，不能因为按钮搬进卡片就把这行说明删掉。 */
+      +(twoNote?`<div class="tip-small">${twoNote}</div>`
+        :`<div class="tip-small">${C.mountStepActions?'点上面这个按钮记一组':'点左边「记录这组读数」'}</div>`)
+      +`<div class="tip-small">已记 <b data-step-count>0</b> 组。${hint}</div>`
+      +autoSlots)
+    +card(3,'③ 自己写结论',`<div class="tip-small" style="margin-bottom:3px">${prompt}</div>`
+      +`<textarea id="stepConclusion" placeholder="别抄课件上的数字，写一条能解释你记下的几组数据的规律。" style="width:100%;box-sizing:border-box;min-height:52px;padding:6px;font:12px/1.5 inherit;color:#17233d;background:#fff;border:1px solid #dfe7f3;border-radius:6px;resize:vertical"></textarea>`
+      +(C.mountStepActions?'<div data-step-action="3" style="margin-top:5px"></div>':''));
+  /* 每重画一次三步栏都把真实按钮节点搬回对应步骤卡，事件绑定不丢。 */
+  if(C.mountStepActions)C.mountStepActions(host);
+  host.querySelectorAll('[data-step-tab]').forEach(btn=>btn.onclick=()=>{
+    setActiveStep(Number(btn.dataset.stepTab),'manual');syncSteps();
+  });
+  /* tab 的标准键盘操作：← → 换上一步下一步，Home / End 到首尾。
+   * 只收拢显示，焦点跟着走，不改任何数据。 */
+  const tablist=host.querySelector('[data-step-tabs]');
+  if(tablist)tablist.onkeydown=e=>{
+    let next=null;
+    if(e.key==='Home')next=1;
+    else if(e.key==='End')next=3;
+    else if(e.key==='ArrowRight')next=activeStep%3+1;
+    else if(e.key==='ArrowLeft')next=(activeStep+1)%3+1;
+    if(next==null)return;
+    e.preventDefault();
+    setActiveStep(next,'manual');
+    const btn=host.querySelector('[data-step-tab="'+next+'"]');
+    if(btn)btn.focus();
+    syncSteps();
+  };
+  host.querySelectorAll('[name^="step-g-"]').forEach(r=>r.onchange=()=>{
+    C.state.guesses[r.name.slice(7)]=Number(r.value);
+    renderQuests();renderSteps();
+  });
+  const sct=host.querySelector('#stepConclusion');
+  if(sct)sct.oninput=()=>{C.state.conclusion=sct.value;syncSteps();checkQuests()};
+  syncSteps();
+}
+
+/* ---------- 讲解页验证按钮 ---------- */
+function bindVerify(){
+  document.querySelectorAll('[data-verify]').forEach(b=>b.onclick=()=>{
+    const v=C.verify&&C.verify[b.dataset.verify];if(!v)return;
+    if(C.switchView)C.switchView(v.view||'lab');
+    C.loadPreset(v.preset);
+    setTimeout(()=>C.toast(v.tip),80);
+  });
+}
+
+/* ---------- 初始化 ---------- */
+function init(config){
+  C=Object.assign({},DEFAULT,config);
+  C.container=Object.assign({dataPanel:'#dataPanel',reportHost:'#reportHost',quests:'#quests',status:'#status',recBtn:'#recBtn',recClear:'#recClear',reportBtn:'#reportBtn'},config.container||{});
+  activeStep=1;prevDone=null;lastQuestKey=null;stepSwitchWhy='';
+  const rb=$(C.container.recBtn);if(rb)rb.onclick=recordReading;
+  const cl=$(C.container.recClear);if(cl)cl.onclick=()=>{C.state.records=[];C.state.conclusion='';C.onRecord&&C.onRecord();renderDataPanel()};
+  const rp=$(C.container.reportBtn);if(rp)rp.onclick=openReport;
+  bindVerify();
+  renderQuests();
+  renderDataPanel();
+  renderSteps();
+}
+
+// 换实验一定会换图表配置：此刻重建三步栏，猜想题和结论提示才跟着换。
+function setChart(chart){if(C&&chart){Object.assign(C.chart,chart);renderSteps()}}
+global.InquiryCore={init,drawCurve,recordsHTML,renderDataPanel,buildReport,openReport,recordReading,checkQuests,renderQuests,renderSteps,syncSteps,recordKind,bindVerify,setChart,setDataHost,
+  focusStep:setActiveStep,stepDoneFlags};
+})(window);
+</script>
+<script id="i126-ui-block">
+/* =========================================================================
+ * 第一百二十六节 · 统一交互：做中学 ②③ 步卡里挂的是「真按钮」
+ * ken哥 截图：「这个还有实验没清理完」——第 123 节的按钮归位只做了力学系，
+ * 声学／光学／电路课本实验页还把「重置实验／记录这组读数／清空记录／生成实验报告」
+ * 排在实验面板里；「这节课按 4 步做」步骤条也散在面板底部。
+ * 本块只做一件事：把 #inquiryActionPark 里的真实按钮节点搬进对应步卡。
+ * 移动 DOM 节点而不是 clone / 新建，宿主与 InquiryCore 绑的 onclick 都还在；
+ * 重画三步栏前由 inquiry-core.js 按 actionIds 把节点停回 park，再挂回来。
+ * 〔本项目工程判断·弱〕挂载位与按钮分档；〔本项目实测〕_diag_126_ui.cjs / _diag_126_deep.cjs。
+ * ========================================================================= */
+(function(){
+'use strict';
+function mountStepActions(host){
+  if(!host)return;
+  const park=document.getElementById('inquiryActionPark');if(!park)return;
+  const a=host.querySelector('[data-step-action="2"]'),
+        b=host.querySelector('[data-step-action="3"]');
+  park.querySelectorAll('button[data-i126-step]').forEach(n=>{
+    const to=n.dataset.i126Step==='3'?b:a;
+    if(to&&n.parentNode!==to)to.appendChild(n);
+  });
+}
+/* 重画三步栏后兜底：少数课件在块执行之后才第一次 renderSteps，
+ * 这里只在「挂位空着且 park 里还有按钮」时补挂一次，不改骨架调度。 */
+function ensure(){
+  const host=document.getElementById('inquirySteps');
+  if(host&&host.querySelector('[data-step-action]'))mountStepActions(host);
+}
+window.__I126__={mountStepActions,ensure,
+  /* 判据读的是「真按钮现在挂在哪一步卡里」，不是 park 里还剩几个节点。 */
+  buttons:()=>[...document.querySelectorAll('button[data-i126-step]')]
+    .map(n=>({id:n.id,step:n.dataset.i126Step,
+      inStep:n.closest('[data-step-action]')?.dataset.stepAction||'',
+      hidden:getComputedStyle(n).display==='none'})),
+  state:()=>({
+    park:!!document.getElementById('inquiryActionPark'),
+    inStep:window.__I126__.buttons().map(b=>b.id+':'+b.inStep),
+    resetInHead:!!document.querySelector('.panel-head button'),
+    stepsTop:!!document.querySelector('.panel-head ~ #lessonChain, .panel-head ~ #tbSteps')
+  })};
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',ensure);else ensure();
+})();
+</script>
 <script id="circuit-engine-inline">
 /* =========================================================
  * CircuitEngine — 九全第十五章「电流和电路」五条课本演示的物理规则（纯函数，不碰 DOM）
@@ -722,7 +1339,10 @@ function f94motionFrame(kind,p,u){
     rig.ledOn=ph>0.05&&R.ledOn;rig.Ishunt=lerp(F.Ishunt,R.Ishunt);
     rig.Ilamp=lerp(F.Ilamp,R.Ilamp);
   }else{
-    rig.flowU=R.canRun?live:0;rig.amX=lerp(F.amX,R.amX);
+    rig.flowU=R.canRun?live:0;
+    /* 第九十五／九十六节的静态步骤不读 amX：别给静止帧凭空多出一个无用字段，
+     * 否则画面同态、帧数据却不同态（第九十四节五课仍按原样插值）。 */
+    if(!F95_MOTION[kind])rig.amX=lerp(F.amX,R.amX);
   }
   return Object.assign({},base,{motion:M,rig});
 }
@@ -1174,7 +1794,324 @@ const F95_API={F95_TEXTBOOK,F95_RULE,F95_DEMO,F95_VOLTMETER_NOTE,F95_BATTERY,F95
   F96_RESIST_NOTE,F96_SAMPLES,F96_GROUPS,f96SampleR,f96Chain,
   resistanceFactorsParams,resistanceFactorsFrame,resistanceFactorsConclusionReady};
 
-const CircuitEngine={f,clamp,num,pick,...F95_API,
+/* ==========================================================================
+ * 第一百二十五节 · 九全第十八章《电功率》四条课本演示（内核层，纯函数）
+ * --------------------------------------------------------------------------
+ * 教材依据：〔教材规范性·人教版 2024 九全 18.1／18.2／18.4 电子课本演示原文、
+ * 教材配套课件／教案／学案多来源一致，强〕
+ *   18.2 演示「电功率」（图 18.2-1）：分别把一只 24 W 节能灯和一只 500 W 电吹风
+ *     接在同样的电路里，比较电能表铝盘转动的快慢；转得快说明电流做功快，
+ *     物理学里用电功率表示电流做功的快慢。目录灰卡把这一条挂在 18.1 节。
+ *   18.2 演示「额定电压 额定功率」：取一个标有「36 V 25 W」的灯泡，接在 36 V
+ *     电路中正常发光、24 V 发光较暗、40 V 发光强烈；在不同电压下同一个用电器的
+ *     电功率不一样大，实际功率随它两端电压改变。灯泡亮度由实际功率决定（转换法）。
+ *   18.4 演示「焦耳定律演示器」：两个透明容器内密封等量空气，各接 U 形管，
+ *     液面高度差反映密闭空气温度变化（转换法）；甲图 5 Ω 与 10 Ω 串联，
+ *     电流与通电时间相同，比较两侧 Δh；乙图两容器内电阻相同（5 Ω），
+ *     在其中一个容器外并联一个 5 Ω 电阻分流，使 I₁=2I₂，比较两侧 Δh。
+ *     控制变量法；结论：电流、时间相同时电阻越大产热越多，电阻、时间相同时
+ *     电流越大产热越多。教材只给 Δh 大小关系，不给 Δh 与焦耳的换算系数。
+ * 参考对标：〔用户提供的外部作品源码·《电学四项演示实验.html》，中〕
+ *   只借交互、功能与课堂体验：画面内点开关断合电路、点用电器换负载、
+ *   「自动对照：各通电 30 s／各加热 60 s」、演示时钟 1×/5×/10× 加速、
+ *   先预测、状态徽标、实时读数、对照柱、实验记录表、到时自动记录、
+ *   换组恢复相同初温、教师讲解、模型边界与免责；不照搬它的 canvas 四实验结构、
+ *   四个实验页签、温度计＋单个容器的自创装置、12 W/800 W 与 2.5 V/0.30 A 数值。
+ * 〔本项目工程判断·弱〕1200 r/(kW·h)、220 V、非线性 I–U 指数 0.65、
+ *   等效热容 12 J/℃、Δh 换算系数 18 J/格、忽略散热、流动光点与辉光、
+ *   时钟倍率与自动对照时长全是课堂示意量，画面／状态栏／读数如实标注，
+ *   不是教材给的实测数据，也不进教材结论与结论闸门。
+ * ========================================================================== */
+const F125_TEXTBOOK=Object.freeze({
+  meterDiscCompare:'18.2《电功率》演示「电功率」（图 18.2-1，目录灰卡挂在 18.1）：'
+    +'分别把一只 24 W 节能灯和一只 500 W 电吹风接在同样的电路里，比较电能表铝盘转动的快慢；'
+    +'铝盘转得快，说明电流做功快，转得慢说明电流做功慢。电流做功除了有多少之分，还有快慢之分，'
+    +'物理学里用电功率表示电流做功的快慢，电功与时间之比叫电功率。'
+    +'教材只给「比较铝盘转动快慢」的定性演示与两只用电器的额定功率，不给电能表表常数与实测转数。'
+    +'真实市电实验只由教师按规范演示，学生不自行拆接 220 V 电路。',
+  bulbVoltageBrightness:'18.2《电功率》演示「额定电压 额定功率」：'
+    +'取一个标有「36 V 25 W」的灯泡，把它接在 36 V 的电路中正常发光；接在 24 V 的电路中发光较暗；'
+    +'接在 40 V 的电路中发光强烈。实验表明，在不同电压下同一个用电器的电功率不一样大，'
+    +'用电器实际的电功率随着它两端的电压而改变。用电器正常工作时的电压叫额定电压，'
+    +'在额定电压下工作时的电功率叫额定电功率；灯泡亮度由实际功率决定，用亮度间接判断功率属转换法。'
+    +'不同电压下的三次实际功率不能求平均值当作额定功率；高于额定电压只作短时观察。',
+  jouleHeatR:'18.4《焦耳定律》演示「探究电热与电阻的关系」（焦耳定律演示器甲图）：'
+    +'两个透明容器中密封着等量的空气，U 形管中液面高度的变化反映密闭空气温度的变化；'
+    +'两容器中分别有 5 Ω 与 10 Ω 的电阻丝，把它们串联起来接到电源两端，通过两段电阻丝的电流相同，'
+    +'通电相同时间，比较两个 U 形管中液面高度差 Δh。Δh 越大说明这一侧电阻丝产生的热量越多（转换法）；'
+    +'改变滑动变阻器可换电流多做几次（控制变量法）。结论：在电流和通电时间相同的情况下，电阻越大，'
+    +'这段电阻产生的热量越多。教材不给 Δh 与焦耳的换算系数。',
+  jouleHeatI:'18.4《焦耳定律》演示「探究电热与电流的关系」（焦耳定律演示器乙图）：'
+    +'两个透明容器中密封等量空气、各接 U 形管，两容器内的电阻丝阻值一样大（5 Ω）；'
+    +'在其中一个容器的外部，将一个 5 Ω 电阻与这个容器内的电阻并联，因分流作用，'
+    +'通过两容器中电阻丝的电流不同（I₁=2I₂）。在通电时间相同的情况下比较两个 U 形管液面高度差。'
+    +'结论：在电阻和通电时间相同的情况下，通过一个电阻的电流越大，这个电阻产生的热量越多。'
+    +'焦耳定律 Q=I²Rt 由焦耳经大量实验得出，电流变为 2 倍、其它条件不变时热量变为 4 倍，不是 2 倍。'
+});
+const F125_RULE=Object.freeze({
+  meterDiscCompare:'电功率表示电流做功的快慢，等于电功与时间之比 P=W/t；相同时间内电能表铝盘转得越多，'
+    +'说明消耗的电能越多、电流做功越快，用电器的电功率越大。比较「做功快慢」必须先规定相同时间。'
+    +'电功（消耗电能多少）与电功率（消耗电能快慢）不是同一个物理量。',
+  bulbVoltageBrightness:'在不同电压下同一个用电器的实际电功率不一样大，实际功率随它两端电压改变；'
+    +'U实=U额时 P实=P额，正常发光；U实<U额时灯较暗；U实>U额时发光强烈且可能损坏。'
+    +'灯泡亮度由实际功率决定，用亮度判断实际功率是转换法。额定功率只有一个，不能把三次实际功率求平均。',
+  jouleHeatR:'电流通过导体产生的热量跟电流、电阻和通电时间都有关；在电流与通电时间相同时，'
+    +'电阻越大产生的热量越多。用 U 形管液面高度差反映产热多少是转换法，只改变一个条件的是控制变量法。'
+    +'焦耳定律 Q=I²Rt（电流做功全部转化为内能时 Q=W=UIt）。',
+  jouleHeatI:'在电阻与通电时间相同时，通过电阻的电流越大，这个电阻产生的热量越多。'
+    +'焦耳定律 Q=I²Rt：电流变为 2 倍，热量变为 4 倍；本页乙图一次通电就同时给出 I₁=2I₂ 的对照，'
+    +'改变干路电流再跑一组，仍只改变电流。比较的是热量（或 Δh），不把末温度直接代入 Q=I²Rt。'
+});
+const F125_DEMO='模型边界：电能表表常数 1200 r/(kW·h)、220 V、灯泡非线性 I–U 示意模型、'
+  +'等效热容 12 J/℃、Δh 换算 18 J/格、忽略散热、转数／功率／热量／液面格数与流动光点全是课堂示意量，'
+  +'不是教材给的实测数据；演示时钟加速只缩短等待，不改变 Q=I²Rt 与 P=W/t；'
+  +'亮度与辉光只是视觉映射，流动光点不是电子或空气分子的真实运动。仿真不替代真实实验与安全规范。';
+const F125_STEPS=Object.freeze({
+  meterDiscCompare:Object.freeze({observe:'① 观察电能表与铝盘',led:'② 只接 24 W 节能灯通电',
+    dryer:'③ 换 500 W 电吹风通电',judge:'④ 相同时间比转数，自己写结论'}),
+  bulbVoltageBrightness:Object.freeze({low:'① 接 24 V，看发光较暗',rated:'② 接 36 V，正常发光',
+    high:'③ 接 40 V，发光强烈',judge:'④ 读三组 U、I、P，自己写结论'}),
+  jouleHeatR:Object.freeze({check:'① 检查液面相平，5 Ω 与 10 Ω 串联',
+    heat:'② 闭合开关，通电 60 s',compare:'③ 比较两侧 U 形管 Δh',judge:'④ 换电流再记一组，自己写结论'}),
+  jouleHeatI:Object.freeze({check:'① 看清乙图：外并 5 Ω 分流，I₁=2I₂',
+    heat:'② 闭合开关，通电 60 s',compare:'③ 比较两侧 U 形管 Δh',judge:'④ 换干路电流再记一组，自己写结论'})
+});
+const F125_KEYS=Object.freeze(['meterDiscCompare','bulbVoltageBrightness','jouleHeatR','jouleHeatI']);
+const F125_APPLIANCE=Object.freeze({
+  led:Object.freeze({key:'led',name:'24 W 节能灯',short:'节能灯',power:24}),
+  dryer:Object.freeze({key:'dryer',name:'500 W 电吹风',short:'电吹风',power:500})
+});
+const F125_METER=Object.freeze({constant:1200,joulePerKWh:3600000,voltage:220,compareTime:30});
+const F125_LAMP=Object.freeze({ratedU:36,ratedP:25,volts:Object.freeze([24,36,40]),
+  word:Object.freeze({'24':'发光较暗','36':'正常发光','40':'发光强烈'})});
+const F125_HEAT=Object.freeze({tEnd:60,capacity:12,initial:20,RA:5,RB:10,Rsame:5,
+  dhPerJoule:1/18,currents:Object.freeze([0.3,0.6])});
+const F125_SCALES=Object.freeze([1,5,10]);
+const F125_DEFAULTS=Object.freeze({
+  meterDiscCompare:Object.freeze({step:'observe',appliance:'led',on:false,t:0,timeScale:10,flowMode:'current',bars:{}}),
+  bulbVoltageBrightness:Object.freeze({step:'low',U:24,on:true,t:0,flowMode:'current',bars:{}}),
+  jouleHeatR:Object.freeze({step:'check',current:0.6,on:false,t:0,timeScale:10,flowMode:'current',bars:{}}),
+  jouleHeatI:Object.freeze({step:'check',current:0.3,on:false,t:0,timeScale:10,flowMode:'current',bars:{}})
+});
+function f125Params(kind,p){
+  p=p||{};const D=F125_DEFAULTS[kind]||{},steps=F125_STEPS[kind]||{};
+  const q={step:pick(steps,p.step,Object.keys(steps)[0]),
+    on:!!p.on,t:clamp(num(p.t,0),0,F125_METER.compareTime*1e6),
+    timeScale:F125_SCALES.indexOf(Number(p.timeScale))>=0?Number(p.timeScale):10,
+    flowMode:pick(F94_FLOW_MODES,p.flowMode,'current'),
+    bars:p.bars&&typeof p.bars==='object'?p.bars:{}};
+  if(kind==='meterDiscCompare')q.appliance=pick(F125_APPLIANCE,p.appliance,'led');
+  if(kind==='bulbVoltageBrightness')q.U=clamp(Math.round(num(p.U,F125_LAMP.volts[0])),
+    F125_LAMP.volts[0],F125_LAMP.volts[2]);
+  if(kind==='jouleHeatR'||kind==='jouleHeatI')
+    q.current=F125_HEAT.currents.indexOf(Number(p.current))>=0?Number(p.current)
+      :(F125_DEFAULTS[kind]&&F125_DEFAULTS[kind].current)||F125_HEAT.currents[0];
+  return Object.assign({},D,q);
+}
+function f125Common(kind,q,extra){
+  return Object.assign({kind,...q,ruleText:F125_RULE[kind],textbook:F125_TEXTBOOK[kind],
+    demo:F125_DEMO,stepName:F125_STEPS[kind][q.step],motion:null},extra);
+}
+/* 电能表：n = P·t·表常数/1 kW·h 的焦耳数；这是课堂示意模型，不是教材给的实测转数。 */
+function f125MeterRevs(P,t){return P*t*F125_METER.constant/F125_METER.joulePerKWh}
+function f125MeterRps(P){return P*F125_METER.constant/F125_METER.joulePerKWh}
+function f125Bars(kind,q,rec){
+  const out={};if(!rec||typeof rec!=='object')return out;
+  Object.keys(rec).forEach(k=>{out[k]=clamp(num(rec[k],0),0,1e9)});
+  return out;
+}
+function meterDiscFrame(p){
+  const q=f125Params('meterDiscCompare',p),a=F125_APPLIANCE[q.appliance],
+    tEnd=F125_METER.compareTime,t=clamp(q.t,0,tEnd),
+    rps=f125MeterRps(a.power),revs=f125MeterRevs(a.power,t),energy=a.power*t,
+    rpm=rps*60,discAngle=revs*2*Math.PI,
+    flowU=q.on&&t>0&&t<tEnd?(t/tEnd):0,
+    bars=f125Bars('meterDiscCompare',q,q.bars),
+    maxBar=Math.max(bars.led||0,bars.dryer||0,1);
+  const rig={appliance:q.appliance,applianceName:a.name,short:a.short,power:a.power,
+    rps:f(rps,4),rpm:f(rpm,3),revs:f(revs,3),energy:f(energy,1),t:f(t,2),tEnd,
+    on:q.on,discAngle:f(discAngle,3),flowU:f(flowU,3),flowMode:q.flowMode,
+    bars,barMax:maxBar,barLed:f((bars.led||0)/maxBar*100,1),barDryer:f((bars.dryer||0)/maxBar*100,1),
+    timeScale:q.timeScale,canRun:false,from:{}};
+  const status=q.step==='observe'
+    ?'① 先认同一只机械式电能表和铝盘上的红色标记，别急着通电；两只用电器分别是 24 W 节能灯与 500 W 电吹风。'
+    :q.step==='judge'
+      ?'④ 看记录表里两次相同时间的转数，比较两组读数，自己写结论。'
+      :!q.on
+        ?'开关断开，铝盘不转；点画面底部那只开关或「自动对照」开始通电计时（示意量）。'
+        :'接入'+a.name+'通电 '+t.toFixed(1)+' s：铝盘转 '+revs.toFixed(2)+' r、转速 '
+          +rpm.toFixed(1)+' r/min，消耗电能 '+energy.toFixed(0)+' J（示意量）；保持相同时间再换另一只。';
+  return f125Common('meterDiscCompare',q,{rig,statusText:status,
+    power:a.power,rps,rpm,revs,energy,t,tEnd,on:q.on});
+}
+/* 「36 V 25 W」灯泡：额定点 I=P/U，其余电压按近似非线性 I–U 示意模型给，亮度只从 P 推。 */
+function f125LampCurrent(U){return (F125_LAMP.ratedP/F125_LAMP.ratedU)*Math.pow(U/F125_LAMP.ratedU,0.65)}
+function bulbVoltageFrame(p){
+  const q=f125Params('bulbVoltageBrightness',p),U=q.U,on=q.on,
+    I=on?f125LampCurrent(U):0,P=U*I,
+    ratio=clamp(P/F125_LAMP.ratedP,0,1.45),
+    word=on?F125_LAMP.word[String(U)]:'不发光',
+    bars=f125Bars('bulbVoltageBrightness',q,q.bars),
+    maxBar=Math.max(bars['24']||0,bars['36']||0,bars['40']||0,1);
+  const rig={U,I:f(I,3),P:f(P,3),ratedU:F125_LAMP.ratedU,ratedP:F125_LAMP.ratedP,
+    ratio:f(ratio,3),word,on,flowU:on?0.55:0,flowMode:q.flowMode,
+    bars,barMax:maxBar,
+    bar24:f((bars['24']||0)/maxBar*100,1),bar36:f((bars['36']||0)/maxBar*100,1),
+    bar40:f((bars['40']||0)/maxBar*100,1),canRun:false,from:{}};
+  const status=q.step==='judge'
+    ?'④ 三组 U、I、P 记全了再自己写结论：同一灯泡在不同电压下实际功率不一样大；'
+      +'36 V 下的 25 W 才是额定功率，三次实际功率不能求平均。'
+    :!on?'开关断开：U=I=P=0，灯不发光；点画面里的开关再读表。'
+      :'接在 '+U+' V：'+word+'，电流 '+I.toFixed(3)+' A，实际功率 '+P.toFixed(2)
+        +' W（P=UI，示意量）；'+(U===36?'等于额定电压，此时就是额定功率 25 W。'
+          :U<36?'低于额定电压，实际功率小于额定功率。':'高于额定电压，只作短时观察，可能损坏灯泡。');
+  return f125Common('bulbVoltageBrightness',q,{rig,statusText:status,U,I,P,word,on});
+}
+/* 甲图：5 Ω 与 10 Ω 串联，I、t 相同；Q=I²Rt，Δh 与 Q 成正比只是示意映射。 */
+function f125HeatQ(I,R,t){return I*I*R*t}
+function jouleHeatRFrame(p){
+  const q=f125Params('jouleHeatR',p),H=F125_HEAT,t=clamp(q.t,0,H.tEnd),I=q.current,
+    QA=f125HeatQ(I,H.RA,t),QB=f125HeatQ(I,H.RB,t),
+    hA=QA*H.dhPerJoule,hB=QB*H.dhPerJoule,
+    dTA=QA/H.capacity,dTB=QB/H.capacity,
+    tempA=H.initial+dTA,tempB=H.initial+dTB,
+    bars=f125Bars('jouleHeatR',q,q.bars),maxBar=Math.max(bars.a||0,bars.b||0,1);
+  const rig={I,t:f(t,2),tEnd:H.tEnd,on:q.on,RA:H.RA,RB:H.RB,
+    QA:f(QA,1),QB:f(QB,1),hA:f(hA,2),hB:f(hB,2),tempA:f(tempA,1),tempB:f(tempB,1),
+    initial:H.initial,flowU:q.on&&t>0&&t<H.tEnd?t/H.tEnd:0,flowMode:q.flowMode,
+    bars,barMax:maxBar,barA:f((bars.a||0)/maxBar*100,1),barB:f((bars.b||0)/maxBar*100,1),
+    timeScale:q.timeScale,canRun:false,from:{}};
+  const status=q.step==='check'
+    ?'① 先检查两个 U 形管液面相平，看清 5 Ω 与 10 Ω 串联：通过两电阻丝的电流与通电时间相同（控制变量法）。'
+    :q.step==='judge'
+      ?'④ 比较记录表里几次 Δh，自己写结论；改变电流再跑一组，结论才更有说服力。'
+      :!q.on?'开关断开，计时暂停；点两容器之间的开关或「自动对照」继续通电（示意量）。'
+        :'通电 '+t.toFixed(1)+' s，I='+I.toFixed(2)+' A：5 Ω 侧 Δh='+hA.toFixed(2)
+          +' 格、10 Ω 侧 Δh='+hB.toFixed(2)+' 格（示意量）；液面差大的一侧产热多。';
+  return f125Common('jouleHeatR',q,{rig,statusText:status,I,t,QA,QB,hA,hB,tempA,tempB,on:q.on});
+}
+/* 乙图：容器内 5 Ω + 容器外并联 5 Ω 分流 ⇒ 左 I₁=I、右 I₂=I/2，一次通电即给出 4 倍对照。 */
+function jouleHeatIFrame(p){
+  const q=f125Params('jouleHeatI',p),H=F125_HEAT,t=clamp(q.t,0,H.tEnd),I=q.current,
+    I1=I,I2=I/2,Q1=f125HeatQ(I1,H.Rsame,t),Q2=f125HeatQ(I2,H.Rsame,t),
+    h1=Q1*H.dhPerJoule,h2=Q2*H.dhPerJoule,
+    temp=H.initial+Q1/H.capacity,
+    bars=f125Bars('jouleHeatI',q,q.bars),maxBar=Math.max(bars.low||0,bars.high||0,1);
+  const rig={I,I1,I2,t:f(t,2),tEnd:H.tEnd,on:q.on,R:H.Rsame,
+    Q1:f(Q1,1),Q2:f(Q2,1),h1:f(h1,2),h2:f(h2,2),temp:f(temp,1),initial:H.initial,
+    flowU:q.on&&t>0&&t<H.tEnd?t/H.tEnd:0,flowMode:q.flowMode,
+    bars,barMax:maxBar,barLow:f((bars.low||0)/maxBar*100,1),
+    barHigh:f((bars.high||0)/maxBar*100,1),
+    timeScale:q.timeScale,canRun:false,from:{}};
+  const status=q.step==='check'
+    ?'① 看清乙图：右容器外的 5 Ω 电阻分走一半电流，左容器 I₁=2I₂；两容器内电阻相同、通电时间相同。'
+    :q.step==='judge'
+      ?'④ 比较两组的 Q 与 Δh，自己写结论：电流变为 2 倍，热量变为 4 倍，不是 2 倍。'
+      :!q.on?'开关断开，计时暂停；点容器左侧的开关或「自动对照：各加热 60 s」继续（示意量）。'
+        :'通电 '+t.toFixed(1)+' s：左容器 '+I1.toFixed(2)+' A 产生 '+Q1.toFixed(0)
+          +' J，右容器 '+I2.toFixed(2)+' A 产生 '+Q2.toFixed(0)+' J；左侧 Δh='
+          +h1.toFixed(2)+' 格、右侧 '+h2.toFixed(2)+' 格（示意量）。';
+  return f125Common('jouleHeatI',q,{rig,statusText:status,I,I1,I2,t,Q1,Q2,h1,h2,temp,on:q.on});
+}
+const F125_FRAMES=Object.freeze({meterDiscCompare:meterDiscFrame,
+  bulbVoltageBrightness:bulbVoltageFrame,jouleHeatR:jouleHeatRFrame,jouleHeatI:jouleHeatIFrame});
+Object.assign(FRAMES,F125_FRAMES);
+/* 结论闸门：不替学生印答案，但要求真的做过对照，才让「自己写结论」过关。 */
+function f125Ready(kind,rec,check){const rs=Array.isArray(rec)?rec:[];return rs.length>=2&&check(rs)}
+const F125_READY=Object.freeze({
+  meterDiscCompare:rec=>f125Ready('meterDiscCompare',rec,rs=>{
+    const a=new Set(rs.map(r=>r.appliance));return a.has('led')&&a.has('dryer')&&a.size===2
+      &&rs.some(r=>r.appliance==='led'&&r.t>0)&&rs.some(r=>r.appliance==='dryer'&&r.t>0);
+  }),
+  bulbVoltageBrightness:rec=>(Array.isArray(rec)?rec:[]).length>=3
+    &&new Set((Array.isArray(rec)?rec:[]).map(r=>r.U)).size>=3,
+  jouleHeatR:rec=>f125Ready('jouleHeatR',rec,rs=>new Set(rs.map(r=>r.I)).size>=2),
+  jouleHeatI:rec=>f125Ready('jouleHeatI',rec,rs=>new Set(rs.map(r=>r.I)).size>=2)
+});
+const F125_API=Object.freeze({F125_TEXTBOOK,F125_RULE,F125_DEMO,F125_STEPS,F125_KEYS,
+  F125_APPLIANCE,F125_METER,F125_LAMP,F125_HEAT,F125_SCALES,F125_DEFAULTS,F125_FRAMES,F125_READY,
+  f125Params,f125Common,f125MeterRevs,f125MeterRps,f125LampCurrent,f125HeatQ,f125Bars,
+  meterDiscFrame,bulbVoltageFrame,jouleHeatRFrame,jouleHeatIFrame});
+/* ==========================================================================
+ * 第一百二十八节 · 17.1 两条电学探究与 19.1 保险丝作用（内核层）
+ * 教材边界：控制变量、闭合开关前滑片置最大阻值、换电阻后重新调滑片保持电压不变；
+ * 保险丝串联在被保护电路中，电流较大时先熔断并切断电路。低压模型不仿真实接市电。
+ * 6 V／12 V、电阻档位、1 A 熔断模型与升温时间均为课堂示意量，不是教材实测阈值。
+ * ========================================================================== */
+const F128_TEXTBOOK=Object.freeze({
+  currentVoltage:'17.1 实验「探究电流与电压的关系」：使用同一定值电阻，连接电路时开关断开，闭合开关前滑片放在滑动变阻器最大阻值处；闭合后移动滑片，改变定值电阻两端电压，记录多组 U、I，再由学生归纳关系。',
+  currentResistance:'17.1 实验「探究电流与电阻的关系」：断开开关更换定值电阻；每次更换后重新移动滑片，使电压表示数恢复到原来的控制电压，再记录 R、I。不同电阻的记录必须处于同一控制电压，不能直接拿换电阻后的读数作比较。',
+  fuseAction:'19.1「安全用电」保险丝作用演示：保险丝串联在被保护电路中；电流较大时，铅锑合金保险丝因电阻较大、熔点较低而先熔断，自动切断电路。本页用 12 V 低压模型，排除故障并断电后才能更换保险丝，不让学生仿真实接 220 V 市电。'
+});
+const F128_RULE=Object.freeze({
+  currentVoltage:'保持定值电阻不变，只移动滑片改变 U；多组记录与 I—U 图由学生分析，本页不代写结论。',
+  currentResistance:'控制电压不变；换电阻后的「重新调滑片」是必须真实完成的操作，未调回控制电压的记录不能进入结论。',
+  fuseAction:'先观察正常供电，再观察过流熔断、用电器停止与电流归零；排除故障前不能一键恢复供电。'
+});
+const F128_DEMO='课堂示意：电源、电阻档位、电表读数、1 A 熔断模型与升温时间不是教材给的实测数据；动画不替代真实电路实验，市电不可自行拆接。';
+const F128_STEPS=Object.freeze({
+  currentVoltage:Object.freeze({safe:'① 断开开关·滑片最大',measure:'② 闭合后移动滑片测多组',judge:'③ 根据记录自己写结论'}),
+  currentResistance:Object.freeze({safe:'① 断开开关·滑片最大',measure:'② 调控制电压并记录',change:'③ 断电更换定值电阻',adjust:'④ 重新调回同一电压',judge:'⑤ 根据记录自己写结论'}),
+  fuseAction:Object.freeze({normal:'① 正常通电观察',overload:'② 并入负载造成过流',blown:'③ 观察熔断与断路',clear:'④ 断电排故并换保险丝',judge:'⑤ 根据两组现象写结论'})
+});
+const F128_DEFAULTS=Object.freeze({
+  currentVoltage:Object.freeze({step:'safe',on:false,safe:false,slide:1,R:10}),
+  currentResistance:Object.freeze({step:'safe',on:false,safe:false,slide:1,R:5,targetU:3,tuned:false}),
+  fuseAction:Object.freeze({step:'normal',on:false,load:'normal',heat:0,blown:false,observedBlown:false,replaced:false})
+});
+/* 〔用户提供的外部作品源码·中〕参考其 5／10／15／20 Ω 可换电阻与实时读数；
+ * 不照搬它自动断开开关的代替操作，也不照搬一键印出正比／反比结论。 */
+const F128_RESISTORS=Object.freeze([5,10,15,20]);
+const F128_SUPPLY=Object.freeze({exploreE:6,rheostatMax:20,exploreR:10,targetU:3,fuseE:12,fuseNormalR:24,fuseExtraR:6,fuseRating:1,fuseHeatRate:0.22});
+function f128Params(kind,p){
+  p=p||{};const D=F128_DEFAULTS[kind]||{},steps=F128_STEPS[kind]||{};
+  const q=Object.assign({},D,{step:pick(steps,p.step,D.step),on:!!p.on});
+  if(kind==='currentVoltage'){q.safe=!!p.safe;q.slide=clamp(num(p.slide,1),0,1);q.R=F128_SUPPLY.exploreR}
+  if(kind==='currentResistance'){q.safe=!!p.safe;q.slide=clamp(num(p.slide,1),0,1);
+    q.R=F128_RESISTORS.indexOf(Number(p.R))>=0?Number(p.R):5;q.targetU=F128_SUPPLY.targetU;q.tuned=!!p.tuned}
+  if(kind==='fuseAction'){q.load=pick({normal:'正常负载',overload:'过流故障'},p.load,'normal');
+    q.heat=clamp(num(p.heat,0),0,1);q.blown=!!p.blown||q.heat>=1;
+    q.observedBlown=!!p.observedBlown;q.replaced=!!p.replaced}
+  return q;
+}
+function f128Base(kind,q,extra){
+  const rig=Object.assign({canRun:false},extra&&extra.rig||{});
+  return Object.assign({kind,...q,ruleText:F128_RULE[kind],textbook:F128_TEXTBOOK[kind],demo:F128_DEMO,
+    stepName:F128_STEPS[kind][q.step],statusText:extra&&extra.status||'',motion:null},extra,{rig});
+}
+function f128ExploreCircuit(q){
+  const Rvar=f(q.slide*F128_SUPPLY.rheostatMax,3),closed=q.on;
+  const I=closed?F128_SUPPLY.exploreE/(q.R+Rvar):0,U=I*q.R;
+  return {Rvar,I:f(I,3),U:f(U,3),E:F128_SUPPLY.exploreE,closed};
+}
+function currentVoltageFrame(p){
+  const q=f128Params('currentVoltage',p),c=f128ExploreCircuit(q);
+  const status=!q.safe?'先保持开关断开，确认滑片在最大阻值处，再点画面开关闭合。':!q.on?'滑片已在最大阻值处；点画面开关闭合电路。':`定值电阻保持 ${q.R} Ω 不变；拖动滑片，每换一个位置读一组 U、I。`;
+  return f128Base('currentVoltage',q,{...c,status,rig:{...c,recordOk:q.on&&q.safe,recordMsg:!q.safe?'先完成闭合前的最大阻值检查。':'先点画面开关闭合电路，再记录 U、I。',flow:q.on?1:0,title:'同一定值电阻 · 只改滑片位置'}});
+}
+function currentResistanceFrame(p){
+  const q=f128Params('currentResistance',p),c=f128ExploreCircuit(q),atTarget=q.on&&Math.abs(c.U-q.targetU)<=0.025;
+  const status=!q.on?(q.step==='change'?'开关已断开：点画面上方的电阻卡更换；换完闭合开关，还不能直接记录。':'先断电，再闭合开关并拖滑片，把电压调到本课控制值。'):!q.tuned||!atTarget?`换电阻后必须重新拖滑片，使电压表示数回到 ${q.targetU.toFixed(2)} V；现在不能直接记录。`:`电压已调回 ${q.targetU.toFixed(2)} V，可记录 R=${q.R} Ω、I=${c.I.toFixed(3)} A。`;
+  return f128Base('currentResistance',q,{...c,targetU:q.targetU,atTarget,status,rig:{...c,atTarget,recordOk:q.on&&q.safe&&q.tuned&&atTarget,recordMsg:!q.on?'先闭合开关并调滑片。':'换电阻后必须重新拖滑片，把电压调回 '+q.targetU.toFixed(2)+' V 再记录。',flow:q.on?1:0,title:'每次只换电阻 · 电压必须调回同一值'}});
+}
+function fuseActionFrame(p){
+  const q=f128Params('fuseAction',p),H=F128_SUPPLY;
+  const loadR=q.load==='normal'?H.fuseNormalR:f(H.fuseNormalR*H.fuseExtraR/(H.fuseNormalR+H.fuseExtraR),3);
+  const closed=q.on&&!q.blown,I=closed?H.fuseE/loadR:0;
+  const over=closed&&I>H.fuseRating,blown=q.blown;
+  const status=blown?'保险丝已熔断：虽然电源开关仍可保持闭合，熔断处已经断路，电流为 0，用电器停止工作。':q.on?(over?'电流超过本模型的保险丝承受范围，保险丝正在发热；观察熔丝与灯泡。':'正常供电：电流通过保险丝和用电器，可记正常组。'):'点画面开关通电；过流熔断后先断电、撤掉故障负载，再点保险丝更换。';
+  return f128Base('fuseAction',q,{I:f(I,3),U:closed?H.fuseE:0,loadR,closed,over,status,rig:{closed,I:f(I,3),U:closed?H.fuseE:0,loadR,over,heat:q.heat,blown,observedBlown:q.observedBlown,recordOk:(q.on&&!blown&&q.load==='normal'&&I>0)||(blown&&q.observedBlown),recordMsg:blown?'还没实际观察到熔断过程，不能把内核终态当记录。':'先在正常负载下闭合开关记一组，再做过流熔断对照。',title:'12 V 低压安全演示 · 保险丝串联在电路中'}});
+}
+function f128Records(rec,kind){return (rec||[]).filter(r=>r&&r.kind===kind&&r.observed)}
+function currentVoltageConclusionReady(rec){const r=f128Records(rec,'currentVoltage');return r.length>=3&&new Set(r.map(x=>x.R)).size===1&&new Set(r.map(x=>Number(x.U).toFixed(2))).size>=3}
+function currentResistanceConclusionReady(rec){const r=f128Records(rec,'currentResistance');return r.length>=3&&new Set(r.map(x=>x.R)).size>=3&&r.every(x=>x.tuned&&Math.abs(Number(x.U)-Number(x.targetU))<=0.025)}
+function fuseActionConclusionReady(rec){const r=f128Records(rec,'fuseAction');return r.some(x=>x.phase==='normal'&&Number(x.I)>0)&&r.some(x=>x.phase==='blown'&&x.blown&&Number(x.I)===0)}
+const F128_FRAMES=Object.freeze({currentVoltage:currentVoltageFrame,currentResistance:currentResistanceFrame,fuseAction:fuseActionFrame});
+const F128_KEYS=Object.freeze(Object.keys(F128_FRAMES));
+const F128_READY=Object.freeze({currentVoltage:currentVoltageConclusionReady,currentResistance:currentResistanceConclusionReady,fuseAction:fuseActionConclusionReady});
+Object.assign(FRAMES,F128_FRAMES);
+const F128_API=Object.freeze({F128_TEXTBOOK,F128_RULE,F128_DEMO,F128_STEPS,F128_DEFAULTS,F128_RESISTORS,F128_SUPPLY,F128_FRAMES,F128_KEYS,F128_READY,f128Params,f128ExploreCircuit,currentVoltageFrame,currentResistanceFrame,fuseActionFrame,currentVoltageConclusionReady,currentResistanceConclusionReady,fuseActionConclusionReady});
+const CircuitEngine={f,clamp,num,pick,...F128_API,...F125_API,...F95_API,
   F94_TEXTBOOK,F94_RULE,F94_DEMO,F94_AMMETER_NOTE,F94_BULB,F94_BATTERY,F94_SPECS,F94_STEPS,F94_POINTS,
   F94_FLOW_MODES,F94_MOTION_DURATION,f94motionDuration,
   bulbRes,idealCircuit,ledCircuit,
@@ -1956,6 +2893,519 @@ const E95_API={E95_RIGS,
   compareBulbRigPaint,useRheostatRigPaint,pencilDimmerRigPaint,resistanceFactorsRigPaint,sampleWireH,
   cellsV,voltmeterH,wireSampleH,rheostatH,pencilH,resistorBoxH};
 
+/* ==========================================================================
+ * 第一百二十五节 · 第十八章四条课本演示的器材化画法（V 层）
+ * 只画不算：装置状态全部来自内核帧 F.rig；画法不知道「现在是第几阶段」。
+ * 装置按教材：机械式电能表＋两只用电器／「36 V 25 W」灯泡接三档电源／
+ * 焦耳定律演示器（两个透明容器＋U 形管液面高度差），不照搬参考作品的温度计装置。
+ * 画面内的可点实物统一带 data-e125-hit，交互块只按这个锚点改同一份 TB94.p。
+ * ========================================================================== */
+function e125Head(kind,F,title,sub){
+  return `<g data-e125-rig="${kind}" data-e125-step="${esc(F.step)}">`
+    +`<rect x="0" y="0" width="960" height="600" fill="#fff"/>`
+    +txt(24,34,title,18,'start',INK,'700')+txt(24,56,sub,12,'start',MUTED);
+}
+function e125Steps(kind,F){
+  const S=E.F125_STEPS[kind]||{};
+  const lines=Object.keys(S).map(k=>(k===F.step?'▶ ':'　')+S[k]);
+  return card(24,80,250,150,'教材实验步骤',lines,{tag:'e125-steps',size:11,lh:19});
+}
+function e125Badge(text,good){
+  return `<g data-e125-badge="1"><rect x="290" y="82" width="400" height="30" rx="15"`
+    +` fill="${good?'#e8f7ee':'#f1f5fb'}" stroke="${good?'#86cfa5':'#c9dcff'}" stroke-width="1.2"/>`
+    +txt(490,102,text,12,'middle',good?'#16794f':PRI,'700')+'</g>';
+}
+/* 画面内可点的实物：透明命中框 + 文字/图形由调用方给，光标与轮廓只做「这里能点」的提示。 */
+function e125Hit(hit,x,y,w,h,body){
+  return `<g data-e125-hit="${esc(hit)}" style="cursor:pointer">`
+    +`<rect data-e125-hit-pad="1" x="${x}" y="${y}" width="${w}" height="${h}" rx="8"`
+    +` fill="transparent" stroke="none"/>`+body+'</g>';
+}
+function e125Read(lines,title){
+  return card(700,80,236,190,title||'本次测量（示意量）',lines,{tag:'e125-live',size:11,lh:19});
+}
+function e125Bars(title,rows){
+  let s=card(700,285,236,190,title,[],{tag:'e125-compare'});
+  rows.forEach((r,i)=>{
+    const y=330+i*44;
+    s+=txt(712,y,r.label,10.5,'start',MUTED);
+    s+=`<rect data-e125-bar-track="1" x="712" y="${y+8}" width="180" height="12" rx="6" fill="#e8eef8"/>`;
+    s+=`<rect data-e125-bar="${esc(r.key)}" data-e125-bar-width="${f(r.pct,1)}" x="712" y="${y+8}"`
+      +` width="${f(180*clamp(r.pct,0,100)/100,1)}" height="12" rx="6" fill="${r.color||PRI}"/>`;
+    s+=txt(925,y+18,r.value,10.5,'end',INK,'700');
+  });
+  return s;
+}
+/* 画面底部两行分区：课堂提示（y=530）与模型边界（y=546 起，5 行 ×10px）
+ * 各自留空，不再像公共 footer() 那样从第 528 行起把 5 行铺到 y=580 压住课堂提示。
+ * 锚点 data-e94-demo 保持同名同文字，判据与免责说明都不用改。 */
+function e125Footer(s){
+  const parts=[];let buf='';
+  for(const ch of String(s||'')){
+    buf+=ch;
+    if('；，、'.indexOf(ch)>=0&&buf.length>=28){parts.push(buf);buf=''}
+  }
+  if(buf)parts.push(buf);
+  const lines=parts.length?parts:[String(s||'')];
+  return `<text data-e94-demo="1" x="24" y="546" font-size="9.5" text-anchor="start" fill="#94a3b8">`
+    +lines.map((t,i)=>`<tspan data-e94-demo-line="1" x="24" dy="${i?10:0}">${esc(t)}</tspan>`).join('')+'</text>';
+}
+function e125Tail(F,equation,note){
+  let s=statusLines(String(F.statusText||'').replace('（示意量）',''),490,462,54,11);
+  if(equation)s+=`<text data-e125-equation="1" x="490" y="510" font-size="16" text-anchor="middle"`
+    +` font-weight="700" fill="${PRI}">${esc(equation)}</text>`;
+  s+=txt(24,530,note,10,'start',MUTED);
+  s+=e125Footer(E.F125_DEMO);
+  return s+'</g>';
+}
+function e125Flow(pts,R){
+  return flowDots(pts,Number(R.flowU)||0,R.flowMode||'current',14,'e125-flow-dot');
+}
+/* 教材图里的机械式电能表：表壳、铝盘、红色标记、计度器与接线。 */
+function e125MeterDevice(x,y,angle,on){
+  const deg=f(angle*180/Math.PI,2),mx=x+62,my=y+62;
+  return `<g data-e125-meter="1" data-e125-meter-angle="${f(angle,3)}">`
+    +`<rect x="${x}" y="${y}" width="124" height="124" rx="10" fill="#fbfdff" stroke="${INK}" stroke-width="2.2"/>`
+    +`<rect x="${x+16}" y="${y+12}" width="92" height="24" rx="4" fill="#e8eef8" stroke="${MUTED}" stroke-width="1.2"/>`
+    +txt(x+62,y+29,'kW·h',11,'middle',INK,'700')
+    +`<circle cx="${mx}" cy="${my}" r="36" fill="${on?'#e2e8f0':'#eef2f7'}" stroke="${INK}" stroke-width="2"/>`
+    +`<g data-e125-disc="1" transform="rotate(${deg} ${mx} ${my})">`
+    +`<circle cx="${mx}" cy="${my}" r="31" fill="#cbd5e1" stroke="#94a3b8" stroke-width="1.4"/>`
+    +`<circle data-e125-disc-mark="1" cx="${mx}" cy="${my-24}" r="6" fill="${RED}"/></g>`
+    +txt(x+62,y+138,'机械式电能表（铝盘红色标记）',11,'middle',MUTED)+'</g>';
+}
+/* 教材 18.4 的焦耳定律演示器：透明容器 + 电阻丝 + U 形管液面高度差。 */
+function e125Chamber(cx,top,w,h,label,ohm,glow,attr){
+  const cw=w,ch=h,left=cx-cw/2,right=cx+cw/2;
+  return `<g data-e125-chamber="${esc(attr)}" data-e125-chamber-ohm="${ohm}">`
+    +`<rect x="${left}" y="${top}" width="${cw}" height="${ch}" rx="10"`
+    +` fill="rgba(219,238,255,.42)" stroke="#7ba7cf" stroke-width="2"/>`
+    +`<rect x="${left+5}" y="${top+5}" width="${cw-10}" height="${ch-10}" rx="8"`
+    +` fill="rgba(255,255,255,.35)" stroke="#d3e4f5" stroke-width="1"/>`
+    +`<path d="M${left+18} ${top+ch*0.62} H${right-18}" stroke="${INK}" stroke-width="2"/>`
+    +Array.from({length:7},(_,i)=>`<path d="M${left+22+i*(cw-44)/6} ${top+ch*0.62}`
+      +` q6 -8 12 0" fill="none" stroke="${glow>0?'#e07a3f':'#94a3b8'}" stroke-width="3" opacity="${glow>0?f(0.35+0.6*glow,2):0.5}"/>`).join('')
+    +`<circle cx="${left+18}" cy="${top+ch*0.62}" r="4" fill="#fff" stroke="${INK}" stroke-width="1.6"/>`
+    +`<circle cx="${right-18}" cy="${top+ch*0.62}" r="4" fill="#fff" stroke="${INK}" stroke-width="1.6"/>`
+    +txt(cx,top-12,label+'　'+ohm+' Ω',11,'middle',INK,'700')
+    +txt(cx,top+ch+18,'密封等量空气',10,'middle',MUTED)+'</g>';
+}
+/* U 形管：液面高度差由内核帧给（格数），画法只按比例画，不自己算焦耳。 */
+function e125UTube(x,top,h,dh,label){
+  const w=46,armH=96,base=top+armH,half=Math.min(dh*3.2,34);
+  const yL=base-46+half,yR=base-46-half;
+  return `<g data-e125-utube="${esc(label)}" data-e125-dh="${f(dh,2)}">`
+    +`<path d="M${x} ${top} V${base} H${x+w} V${top}" fill="none" stroke="#8aa8c8" stroke-width="3"/>`
+    +`<path d="M${x+3} ${f(yL)} V${base} H${x+w-3} V${f(yR)}" fill="none"`
+    +` stroke="#3b82c4" stroke-width="7" stroke-linecap="butt"/>`
+    +`<line x1="${x-4}" y1="${f(yL)}" x2="${x+4}" y2="${f(yL)}" stroke="${PRI}" stroke-width="2"/>`
+    +`<line x1="${x+w-4}" y1="${f(yR)}" x2="${x+w+4}" y2="${f(yR)}" stroke="${PRI}" stroke-width="2"/>`
+    +txt(x+w/2,top-10,'U 形管',10,'middle',MUTED)
+    +txt(x+w/2,base+18,label+' Δh '+f(dh,2)+' 格',10.5,'middle',PRI,'700')+'</g>';
+}
+/* 画面内可点的电路开关（沿用公共开关画法，外面包一层命中锚点）。 */
+function e125Switch(x,y,on,hit){
+  return e125Hit(hit,x-34,y-30,68,64,
+    `<rect x="${x-30}" y="${y-26}" width="60" height="52" rx="8"`
+    +` fill="${on?'#e8f7ee':'#f4f6fa'}" stroke="${on?GREEN:'#c9d4e6'}" stroke-width="1.4"/>`
+    /* 公共开关画法已经写了「开关 S（闭合／断开）」，不再叠第二行状态字；
+     * 操作提示统一放到 y=440，状态栏字从 y=462 起，三处各占一行不互压。 */
+    +switchH(x,y-6,on,{above:false}));
+}
+
+/* ---------------- ① 电能表铝盘 ---------------- */
+function meterDiscRigPaint(F){
+  const R=F.rig||{},a=E.F125_APPLIANCE[R.appliance]||E.F125_APPLIANCE.led;
+  let s=e125Head('meterDiscCompare',F,'18.2 演示 · 谁的铝盘转得快？（目录卡：18.1 电能 电功）',
+    '同一电能表、同一电路，分别接 24 W 节能灯与 500 W 电吹风，比较铝盘转动的快慢')
+    +e125Steps('meterDiscCompare',F)
+    +e125Badge(a.name+' · '+(R.on?R.rpm.toFixed(1)+' r/min · 通电计时中':'未通电 · 先预测再观察'),!!R.on)
+    +e125Read(['用电器：'+a.name,'本次计时：'+R.t.toFixed(1)+' s',
+      '铝盘本次转数：'+R.revs.toFixed(2)+' r','本次消耗电能：'+R.energy.toFixed(0)+' J',
+      '当前转速：'+(R.on?R.rpm.toFixed(1):'0.0')+' r/min','对照时长：'+R.tEnd+' s（相同时间）'])
+    +e125Bars('30 s 对照记录（转数 / r）',[
+      {key:'led',label:'24 W 节能灯',pct:R.barLed,value:R.bars.led?R.bars.led.toFixed(2)+' r':'待测',color:GREEN},
+      {key:'dryer',label:'500 W 电吹风',pct:R.barDryer,value:R.bars.dryer?R.bars.dryer.toFixed(2)+' r':'待测',color:RED}]);
+  /* 导线：电能表 → 用电器 → 底部开关 → 回到电能表 */
+  s+=wire([{x:330,y:250},{x:330,y:400},{x:650,y:400},{x:650,y:250}],INK,2.6);
+  s+=e125MeterDevice(300,130,R.discAngle,!!R.on);
+  /* 两只用电器画成实物，直接点画面切换（不做下拉）。 */
+  [['led',540,180,'节能灯','24 W'],['dryer',610,300,'电吹风','500 W']].forEach(v=>{
+    const on=R.appliance===v[0],x=v[1],y=v[2];
+    s+=e125Hit('appliance:'+v[0],x-46,y-56,92,112,
+      `<rect x="${x-42}" y="${y-50}" width="84" height="100" rx="9"`
+      +` fill="${on?'#fff5db':'#f4f6fa'}" stroke="${on?AMBER:'#c9d4e6'}" stroke-width="${on?2.6:1.4}"/>`
+      +(v[0]==='led'
+        ?`<path d="M${x-20} ${y-24} q20 -16 40 0 q-8 20 -20 20 q-12 0 -20 -20 Z" fill="${on?'#ffe9a3':'#e6ebf2'}" stroke="${INK}" stroke-width="1.6"/>`
+         +`<rect x="${x-8}" y="${y+2}" width="16" height="24" rx="3" fill="#cbd5e1" stroke="${INK}" stroke-width="1.4"/>`
+        :`<rect x="${x-26}" y="${y-24}" width="52" height="34" rx="10" fill="${on?'#ffd9a8':'#e6ebf2'}" stroke="${INK}" stroke-width="1.8"/>`
+         +`<rect x="${x-6}" y="${y+10}" width="12" height="26" rx="4" fill="#94a3b8" stroke="${INK}" stroke-width="1.4"/>`
+         +`<path d="M${x+22} ${y-12} h14" stroke="${INK}" stroke-width="2"/>`)
+      +txt(x,y+42,v[3]+' '+v[4],11,'middle',on?INK:MUTED,'700')
+      +(on?txt(x,y-62,'● 已接入',10,'middle',PRI,'700'):''));
+  });
+  s+=e125Switch(490,400,!!R.on,'switch');
+  s+=e125Flow([{x:330,y:250},{x:330,y:400},{x:490,y:400},{x:610,y:400},
+    {x:610,y:300},{x:540,y:180},{x:650,y:250}],R);
+  s+=txt(490,440,'点画面底部开关通断电 · 点用电器换负载（同一电能表、相同时间）',10.5,'middle',MUTED);
+  return s+e125Tail(F,'n = P·t × 1200 r/(kW·h) ÷ 3.6×10⁶ J（示意常数）',
+    '课堂提示：相同时间比转数，就是在比消耗电能的快慢；表常数与转数是课堂示意量，市电有危险，不可自行拆接。');
+}
+
+/* ---------------- ② 不同电压下的发光情况 ---------------- */
+function bulbVoltageRigPaint(F){
+  const R=F.rig||{};
+  let s=e125Head('bulbVoltageBrightness',F,'18.2 演示 · 比较灯泡在不同电压下的发光情况',
+    '同一只标「36 V 25 W」的灯泡，分别接 24 V、36 V、40 V，观察发光情况并读 U、I、P')
+    +e125Steps('bulbVoltageBrightness',F)
+    +e125Badge(R.U+' V · '+R.word+(R.on?' · 开关闭合':' · 开关断开'),R.U===36&&!!R.on)
+    +e125Read(['灯泡电压 U：'+R.U+' V','通过电流 I：'+R.I.toFixed(3)+' A',
+      '实际功率 P：'+R.P.toFixed(2)+' W','额定值：36 V / 25 W',
+      '发光情况：'+R.word,'实际/额定功率：'+(R.P/25).toFixed(2)+' 倍'])
+    +e125Bars('三档电压的实际功率（W）',[
+      {key:'24',label:'24 V 发光较暗',pct:R.bar24,value:R.bars['24']?R.bars['24'].toFixed(2)+' W':'待测',color:GREEN},
+      {key:'36',label:'36 V 正常发光',pct:R.bar36,value:R.bars['36']?R.bars['36'].toFixed(2)+' W':'待测',color:PRI},
+      {key:'40',label:'40 V 发光强烈',pct:R.bar40,value:R.bars['40']?R.bars['40'].toFixed(2)+' W':'待测',color:RED}]);
+  s+=wire([{x:330,y:250},{x:330,y:400},{x:650,y:400},{x:650,y:250}],INK,2.6);
+  /* 三档电源直接画在画面上，点档位就换电压。 */
+  E.F125_LAMP.volts.forEach((U,i)=>{
+    const x=350+i*100,y=140,on=R.U===U;
+    s+=e125Hit('volt:'+U,x-42,y-42,84,92,
+      `<rect x="${x-38}" y="${y-38}" width="76" height="74" rx="8"`
+      +` fill="${on?'#e5f0ff':'#f4f6fa'}" stroke="${on?PRI:'#c9d4e6'}" stroke-width="${on?2.6:1.4}"/>`
+      +`<line x1="${x-18}" y1="${y}" x2="${x+18}" y2="${y}" stroke="${INK}" stroke-width="4"/>`
+      +`<line x1="${x-10}" y1="${y+12}" x2="${x+10}" y2="${y+12}" stroke="${INK}" stroke-width="4"/>`
+      +txt(x,y-16,U+' V',14,'middle',on?PRI:INK,'700')
+      +txt(x,y+30,on?'● 当前档位':'点这里换接',10,'middle',on?PRI:MUTED));
+  });
+  s+=txt(450,208,'教材演示：分别接在 24 V、36 V、40 V 的电路中',10.5,'middle',MUTED);
+  s+=`<g data-e125-bulb="1" data-e125-bulb-ratio="${f(R.ratio,3)}">`
+    +(R.on?`<circle cx="490" cy="290" r="${f(34+24*R.ratio,1)}" fill="rgba(255,214,80,${f(0.10+0.16*R.ratio,2)})"/>`:'')
+    +lampH(490,290,!!R.on,'「36 V 25 W」小灯泡',R.ratio)+'</g>';
+  s+=e125Switch(390,400,!!R.on,'switch');
+  s+=e125Flow([{x:330,y:250},{x:330,y:400},{x:390,y:400},{x:650,y:400},
+    {x:650,y:250},{x:450,y:140}],R);
+  s+=txt(490,440,'点画面里的电源档位或开关 · 读 U、I、P 记一组（亮度是视觉映射）',10.5,'middle',MUTED);
+  /* 不再写「U × 四舍五入后的 I = 未四舍五入的 P」这种对不上的假乘法：
+   * 式子只给公式与同一份帧里的 P，U、I 另以近似值标注，三处读数同源。 */
+  return s+e125Tail(F,'P = UI = '+F.P.toFixed(2)+' W（示意量；U = '+R.U
+    +' V，I ≈ '+F.I.toFixed(3)+' A）',
+    '课堂提示：额定功率只有 36 V 下的 25 W；高于额定电压只作短时观察，I–U 关系与亮度均为课堂示意模型。');
+}
+
+/* ---------------- ③ 电阻对发热（甲图） ---------------- */
+function jouleHeatRRigPaint(F){
+  const R=F.rig||{},glow=R.on&&R.t>0?clamp(R.t/R.tEnd,0,1):0;
+  let s=e125Head('jouleHeatR',F,'18.4 演示 · 两个容器升温一样快吗？（甲图：5 Ω 与 10 Ω 串联）',
+    '两个透明容器密封等量空气，U 形管液面高度差反映温度变化；I、t 相同，只换电阻')
+    +e125Steps('jouleHeatR',F)
+    +e125Badge('I = '+R.I.toFixed(2)+' A · t = '+R.t.toFixed(1)+' / '+R.tEnd+' s · '
+      +(R.on?'通电加热中':'开关断开'),!!R.on)
+    +e125Read(['串联电流 I：'+R.I.toFixed(2)+' A','通电时间 t：'+R.t.toFixed(1)+' s',
+      'A（5 Ω）Δh：'+R.hA.toFixed(2)+' 格','B（10 Ω）Δh：'+R.hB.toFixed(2)+' 格',
+      'QA / QB：'+R.QA.toFixed(0)+' / '+R.QB.toFixed(0)+' J',
+      'A / B 温升：'+(R.tempA-R.initial).toFixed(1)+' / '+(R.tempB-R.initial).toFixed(1)+' ℃（示意）'])
+    +e125Bars('本组液面高度差 Δh（格）',[
+      {key:'a',label:'A · 5 Ω',pct:R.barA,value:R.bars.a?R.bars.a.toFixed(2)+' 格':'0.00 格',color:GREEN},
+      {key:'b',label:'B · 10 Ω',pct:R.barB,value:R.bars.b?R.bars.b.toFixed(2)+' 格':'0.00 格',color:RED}]);
+  s+=wire([{x:320,y:250},{x:320,y:400},{x:660,y:400},{x:660,y:250}],INK,2.6);
+  s+=e125Chamber(390,150,140,150,'A 容器',5,glow,'A');
+  s+=e125Chamber(590,150,140,150,'B 容器',10,glow,'B');
+  s+=e125UTube(300,270,96,R.hA,'A');
+  s+=e125UTube(636,270,96,R.hB,'B');
+  s+=e125Switch(490,400,!!R.on,'switch');
+  /* 两只电流表档位直接画在画面上，点它换电流（参考作品的「串联电流」按钮体验）。 */
+  E.F125_HEAT.currents.forEach((I,i)=>{
+    const x=420+i*140,y=340,on=R.I===I;
+    s+=e125Hit('current:'+I,x-48,y-22,96,44,
+      `<rect x="${x-44}" y="${y-20}" width="88" height="38" rx="7"`
+      +` fill="${on?'#e5f0ff':'#f4f6fa'}" stroke="${on?PRI:'#c9d4e6'}" stroke-width="${on?2.2:1.2}"/>`
+      +txt(x,y+4,I.toFixed(2)+' A',12,'middle',on?PRI:MUTED,'700'));
+  });
+  s+=e125Flow([{x:320,y:250},{x:320,y:400},{x:490,y:400},{x:660,y:400},
+    {x:660,y:250},{x:590,y:250},{x:390,y:250}],R);
+  s+=txt(490,440,'点两容器间的开关通断电 · 点电流档换一组（换组恢复相同初温）',10.5,'middle',MUTED);
+  return s+e125Tail(F,'Q = I²Rt，I、t 相同 ⇒ QB / QA = 10 / 5 = 2',
+    '课堂提示：Δh 越大说明产热越多（转换法）；Δh 与焦耳的换算、温升与热空气运动全是课堂示意量，教材不给实测数据。');
+}
+
+/* ---------------- ④ 电流对发热（乙图） ---------------- */
+function jouleHeatIRigPaint(F){
+  const R=F.rig||{},glow=R.on&&R.t>0?clamp(R.t/R.tEnd,0,1):0;
+  let s=e125Head('jouleHeatI',F,'18.4 演示 · 电流不同，热量相同吗？（乙图：外并 5 Ω 分流）',
+    '两容器内都是 5 Ω；右容器外并联一只 5 Ω 电阻分流，使 I₁ = 2 I₂，一次通电即成对照')
+    +e125Steps('jouleHeatI',F)
+    +e125Badge('干路 I = '+R.I.toFixed(2)+' A · I₁ : I₂ = 2 : 1 · '
+      +(R.on?'通电加热中':'开关断开'),!!R.on)
+    +e125Read(['干路电流 I：'+R.I.toFixed(2)+' A','左容器 I₁：'+R.I1.toFixed(2)+' A',
+      '右容器 I₂：'+R.I2.toFixed(2)+' A','通电时间 t：'+R.t.toFixed(1)+' s',
+      'Q₁ / Q₂：'+R.Q1.toFixed(0)+' / '+R.Q2.toFixed(0)+' J',
+      'Δh₁ / Δh₂：'+R.h1.toFixed(2)+' / '+R.h2.toFixed(2)+' 格'])
+    +e125Bars('两组干路电流的 Q₁（J）',[
+      {key:'low',label:'0.30 A 组',pct:R.barLow,value:R.bars.low?R.bars.low.toFixed(0)+' J':'待测',color:GREEN},
+      {key:'high',label:'0.60 A 组',pct:R.barHigh,value:R.bars.high?R.bars.high.toFixed(0)+' J':'待测',color:RED}]);
+  s+=wire([{x:320,y:250},{x:320,y:400},{x:660,y:400},{x:660,y:250}],INK,2.6);
+  s+=e125Chamber(390,150,140,150,'左容器',5,glow,'L');
+  s+=e125Chamber(590,150,140,150,'右容器',5,glow,'R');
+  s+=e125UTube(300,270,96,R.h1,'左');
+  s+=e125UTube(636,270,96,R.h2,'右');
+  /* 教材乙图的关键：容器外并联的分流电阻，画在右容器右下，不冒充容器内的电阻丝。 */
+  s+=`<g data-e125-shunt="1">`
+    +`<path d="M${600} ${320} h56 v34 h-56" fill="none" stroke="${AMBER}" stroke-width="2.2"/>`
+    +`<rect x="608" y="338" width="40" height="16" rx="4" fill="#fff1d6" stroke="${AMBER}" stroke-width="1.8"/>`
+    +txt(628,368,'外并 5 Ω 分流',10,'middle',MUTED)+'</g>';
+  s+=e125Switch(370,400,!!R.on,'switch');
+  E.F125_HEAT.currents.forEach((I,i)=>{
+    const x=470+i*130,y=400,on=R.I===I;
+    s+=e125Hit('current:'+I,x-46,y-22,92,44,
+      `<rect x="${x-42}" y="${y-20}" width="84" height="38" rx="7"`
+      +` fill="${on?'#e5f0ff':'#f4f6fa'}" stroke="${on?PRI:'#c9d4e6'}" stroke-width="${on?2.2:1.2}"/>`
+      +txt(x,y+4,I.toFixed(2)+' A',12,'middle',on?PRI:MUTED,'700'));
+  });
+  s+=e125Flow([{x:320,y:250},{x:320,y:400},{x:370,y:400},{x:660,y:400},
+    {x:660,y:250},{x:590,y:250},{x:390,y:250}],R);
+  s+=txt(490,440,'点容器左侧的开关通断电 · 换干路电流再跑一组，第二次恢复相同初温',10.5,'middle',MUTED);
+  return s+e125Tail(F,'Q₁ : Q₂ = I₁² : I₂² = 4 : 1（电流 2 倍 ⇒ 热量 4 倍）',
+    '课堂提示：乙图一次通电就同时比较两种电流；Q 与 Δh 的换算、辉光与热空气运动只是趋势呈现，不是实测数据。');
+}
+
+/* ===================== 一行注册：四条课本演示 ===================== */
+const E125_RIGS=Object.freeze({
+  meterDiscCompare:{name:'比较电能表铝盘转动快慢（18.2 演示，目录卡挂 18.1）',
+    gear:['机械式电能表','24 W 节能灯','500 W 电吹风','开关','导线'],paint:meterDiscRigPaint},
+  bulbVoltageBrightness:{name:'比较灯泡在不同电压下的发光情况（18.2 演示）',
+    gear:['标「36 V 25 W」的小灯泡','24 V／36 V／40 V 电源','电压表','电流表','开关','导线'],
+    paint:bulbVoltageRigPaint},
+  jouleHeatR:{name:'探究电热与电阻的关系（18.4 甲图：5 Ω 与 10 Ω 串联）',
+    gear:['焦耳定律演示器（两个透明容器、两根 U 形管）','5 Ω 与 10 Ω 电阻丝','学生电源','滑动变阻器','电流表','开关'],
+    paint:jouleHeatRRigPaint},
+  jouleHeatI:{name:'探究电热与电流的关系（18.4 乙图：外并 5 Ω 分流）',
+    gear:['焦耳定律演示器','两个 5 Ω 电阻丝','容器外 5 Ω 分流电阻','学生电源','滑动变阻器','电流表','开关'],
+    paint:jouleHeatIRigPaint}
+});
+const E125_API=Object.freeze({E125_RIGS,meterDiscRigPaint,bulbVoltageRigPaint,
+  jouleHeatRRigPaint,jouleHeatIRigPaint,e125Head,e125Hit,e125UTube,e125Chamber,e125MeterDevice});
+/* ==========================================================================
+ * 第一百二十八节 · 17.1 两条电学探究与 19.1 保险丝作用（V 层）
+ * 只画不算：电表、滑片、熔丝、灯泡、通断状态全部读同一份 F/F.rig。
+ * 开关、电阻卡、故障负载和保险丝直接点；滑片直接拖，不生成重复下拉框。
+ * 〔用户提供的外部作品源码·中〕借实物电阻、弧形电表、直接操作与电流方向反馈；
+ * 不照搬深色单文件、双套控制 UI、自动换电阻断电或一键替学生写结论。
+ * ========================================================================== */
+function e128Style(){
+  return `<style>
+    .e128-current-flow{stroke-dasharray:2 13;animation:e128dash .85s linear infinite}
+    @keyframes e128dash{to{stroke-dashoffset:-15}}
+    [data-e128-hit],[data-e125-hit]{cursor:pointer}
+    [data-e128-hit="slide"]{cursor:ew-resize}
+    [data-e128-hit] text,[data-e125-hit] text{pointer-events:none}
+  </style><defs>
+    <linearGradient id="e128MeterFace" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#e8eef5"/></linearGradient>
+    <linearGradient id="e128ResistorBody" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7e8c8"/><stop offset=".48" stop-color="#d7b67d"/><stop offset="1" stop-color="#a77b45"/></linearGradient>
+  </defs>`;
+}
+function e128Head(kind,F,title,sub){
+  /* 教材步骤已经由宿主统一放在实验面板左上角；画布不画第二张空步骤卡。 */
+  return e128Style()+e125Head(kind,F,title,sub);
+}
+function e128Flow(pts,on,attr,current){
+  if(!on)return '';
+  const I=Math.max(0,Number(current)||0),dur=Math.max(.35,1.25/(.3+I*3));
+  const a=pts[0],b=pts[1],dx=b.x-a.x,dy=b.y-a.y,L=Math.hypot(dx,dy)||1,
+    deg=Math.atan2(dy,dx)*180/Math.PI,x=a.x+dx*.55,y=a.y+dy*.55;
+  return `<g data-e128-flow="${attr||'main'}" data-e128-flow-current="${f(I,3)}" pointer-events="none">`
+    +`<polyline points="${pts.map(p=>p.x+','+p.y).join(' ')}" fill="none" stroke="#f59e0b"`
+    +` stroke-width="4" stroke-linecap="round" class="e128-current-flow" style="animation-duration:${f(dur,2)}s"/>`
+    +`<path data-e128-flow-arrow="1" d="M-7 -5 L7 0 L-7 5 Z" fill="#d97706" transform="translate(${f(x)} ${f(y)}) rotate(${f(deg,1)})"/></g>`;
+}
+/* 电表读数只读 F；指针归一化仅用于把读数映射到表盘，不参与电路计算。 */
+function e128Meter(cx,cy,type,value,max,unit){
+  const v=Number(value)||0,ratio=clamp(v/max,0,1),a=(-55+110*ratio)*Math.PI/180;
+  const x2=cx+25*Math.sin(a),y2=cy+12-25*Math.cos(a);
+  let ticks='';
+  for(let i=0;i<=6;i++){
+    const t=(-55+i*110/6)*Math.PI/180,x1=cx+29*Math.sin(t),y1=cy+12-29*Math.cos(t),
+      x2t=cx+34*Math.sin(t),y2t=cy+12-34*Math.cos(t);
+    ticks+=`<line x1="${f(x1)}" y1="${f(y1)}" x2="${f(x2t)}" y2="${f(y2t)}" stroke="#61708f" stroke-width="${i%3===0?1.8:1.1}"/>`;
+  }
+  return `<g data-e128-meter="${type}" data-e128-value="${f(v,3)}">`
+    +`<rect x="${cx-43}" y="${cy-43}" width="86" height="91" rx="12" fill="url(#e128MeterFace)" stroke="#334155" stroke-width="2"/>`
+    +`<path d="M${cx-34} ${cy+12} A34 34 0 0 1 ${cx+34} ${cy+12}" fill="none" stroke="#94a3b8" stroke-width="1.5"/>`
+    +ticks+`<line data-e128-needle="${type}" x1="${cx}" y1="${cy+12}" x2="${f(x2)}" y2="${f(y2)}" stroke="#dc2626" stroke-width="2.4"/>`
+    +`<circle cx="${cx}" cy="${cy+12}" r="4" fill="#17233d"/>`
+    +txt(cx,cy-20,type,14,'middle',INK,'700')
+    +txt(cx-29,cy+22,'0',8,'middle',MUTED)+txt(cx+29,cy+22,String(max),8,'middle',MUTED)
+    +`<rect x="${cx-35}" y="${cy+27}" width="70" height="16" rx="3" fill="#fff" stroke="#cbd5e1"/>`
+    +txt(cx,cy+38,f(v,3)+' '+unit,10,'middle',PRI,'700')+'</g>';
+}
+function e128Resistor(cx,cy,R,clickable){
+  const bands={
+    5:['#159447','#20262a','#20262a','#d6b34c'],
+    10:['#875136','#20262a','#20262a','#d6b34c'],
+    15:['#875136','#159447','#20262a','#d6b34c'],
+    20:['#d8564c','#20262a','#20262a','#d6b34c']
+  }[R]||['#875136','#20262a','#20262a','#d6b34c'];
+  const body=`<g data-e128-resistor="${R}">`
+    +`<line x1="${cx-55}" y1="${cy}" x2="${cx-35}" y2="${cy}" stroke="${INK}" stroke-width="2.6"/>`
+    +`<line x1="${cx+35}" y1="${cy}" x2="${cx+55}" y2="${cy}" stroke="${INK}" stroke-width="2.6"/>`
+    +`<rect x="${cx-35}" y="${cy-13}" width="70" height="26" rx="10" fill="url(#e128ResistorBody)" stroke="#7c4a21" stroke-width="1.8"/>`
+    +bands.map((c,i)=>`<rect data-e128-band="${i}" x="${cx-23+i*13}" y="${cy-12}" width="6" height="24" rx="1" fill="${c}"/>`).join('')
+    +`<path d="M${cx-27} ${cy-8} H${cx+27}" stroke="rgba(255,255,255,.55)" stroke-width="2"/>`
+    +txt(cx,cy+34,'定值电阻 '+R+' Ω'+(clickable?' · 点它依次换接':''),10.5,'middle',clickable?PRI:MUTED,clickable?'700':'500')+'</g>';
+  return clickable?e125Hit('cycleR',cx-62,cy-42,124,88,body):body;
+}
+function e128Rheostat(slide){
+  const x=480+120*slide;
+  return `<g data-e128-hit="slide" data-e128-slide="${f(slide,3)}" style="cursor:ew-resize">`
+    +`<rect data-e128-hit-pad="1" x="458" y="344" width="164" height="91" rx="10" fill="transparent"/>`
+    +`<rect x="472" y="375" width="136" height="28" rx="9" fill="#e7dcc8" stroke="#6b5b45" stroke-width="1.8"/>`
+    +Array.from({length:12},(_,i)=>`<path d="M${478+i*10} 379 q5 8 10 0" fill="none" stroke="#8a5a2b" stroke-width="1.6"/>`).join('')
+    +`<line x1="480" y1="365" x2="600" y2="365" stroke="#64748b" stroke-width="3"/>`
+    +`<rect data-e128-slide-track="1" x="480" y="350" width="120" height="30" fill="transparent"/>`
+    +`<path d="M${f(x)} 365 V382" stroke="#334155" stroke-width="3"/>`
+    +`<rect data-e128-slide-knob="1" x="${f(x-9)}" y="354" width="18" height="18" rx="4" fill="#2563eb" stroke="#1e40af" stroke-width="1.5"/>`
+    +`<circle cx="${f(x)}" cy="363" r="3" fill="#dbeafe" pointer-events="none"/>`
+    +txt(540,349,'滑动变阻器 · 拖滑片',11,'middle',MUTED,'700')
+    +txt(540,424,'接入电阻 '+f(slide*20,1)+' Ω（最大 20 Ω）',10.5,'middle',MUTED)+'</g>';
+}
+function e128TaskCard(F){
+  const resistance=F.kind==='currentResistance';
+  return card(24,80,250,150,resistance?'先断电，再换电阻':'本课任务',resistance?[
+    '初次闭合前滑片在最大阻值','换后闭合，重新拖滑片','每次都调回 3.00 V','至少记 3 种不同电阻'
+  ]:[
+    '定值电阻 R = 10 Ω 不变','只拖滑片改变电压 U','至少记 3 组不同电压','重复电压会提醒换一组'
+  ],{tag:'e128-task',size:11,lh:21});
+}
+function e128ControlCard(F){
+  if(F.kind==='currentVoltage')return card(24,250,250,190,'滑动变阻器在这里的作用',[
+    '改变定值电阻两端电压','不是更换定值电阻','每稳定一次，读 U、I 再记录','图只画你亲手记下的点'
+  ],{tag:'e128-control',size:11,lh:22});
+  let s=card(24,250,250,220,'器材架 · 点电阻卡换接',[],{tag:'e128-control'});
+  E.F128_RESISTORS.forEach((R,i)=>{
+    const y=292+i*48,on=F.R===R;
+    s+=e125Hit('R:'+R,38,y-22,222,42,
+      `<rect x="40" y="${y-19}" width="208" height="36" rx="7" fill="${on?'#e5f0ff':'#f4f6fa'}"`
+      +` stroke="${on?PRI:'#c9d4e6'}" stroke-width="${on?2.2:1.2}"/>`
+      +txt(144,y+5,R+' Ω'+(on?' · 当前接入':' · 点这里换接'),11,'middle',on?PRI:MUTED,'700'));
+  });
+  return s;
+}
+function e128RightNote(F){
+  return card(700,285,236,160,F.kind==='currentResistance'?'对照条件':'电路连接与图线',
+    F.kind==='currentResistance'?['电流表串联在主回路','电压表并在定值电阻两端','不同电压的记录会拦住','图只画有效记录的点']
+      :['电流表串联在主回路','电压表并在定值电阻两端','橙色电流只是方向示意','关系图只取已记录数据'],
+    {tag:'e128-circuit-note',size:11,lh:22});
+}
+function e128ExploreRig(F,kind){
+  const R=F.rig,on=R.closed,resistance=kind==='currentResistance';
+  let s=e128Head(kind,F,'17.1 实验 · '+(resistance?'探究电流与电阻的关系':'探究电流与电压的关系'),
+    resistance?'断电换电阻；每次都重新调滑片，使电压回到同一控制值':'同一定值电阻，移动滑片改变它两端的电压，记录多组 U、I')
+    +e125Badge((on?'开关闭合':'开关断开')+' · 滑片接入 '+R.Rvar.toFixed(1)+' Ω'
+      +(resistance?' · 控制电压 '+F.targetU.toFixed(2)+' V':' · R = 10 Ω 不变'),on)
+    +e125Read(['定值电阻 R：'+F.R+' Ω','滑动变阻器：'+R.Rvar.toFixed(1)+' Ω',
+      '电压表 U：'+F.U.toFixed(3)+' V','电流表 I：'+F.I.toFixed(3)+' A',
+      resistance?'控制电压：'+F.targetU.toFixed(2)+' V':'本组条件：R 不变',
+      resistance?'调回控制值：'+(F.atTarget?'已到':'还没到')+'；操作：'+(F.tuned?'已拖滑片':'未调'):'闭合前检查：'+(F.safe?'已完成':'未完成')],
+      '本次读数（课堂示意）')
+    +e128TaskCard(F)+e128ControlCard(F)+e128RightNote(F);
+  /* 伏安法主回路：电源—开关—滑阻—电流表—定值电阻；电压表并在定值电阻两端。 */
+  s+=wire([{x:320,y:240},{x:650,y:240},{x:650,y:400},{x:320,y:400},{x:320,y:240}],INK,2.6);
+  s+=e128Flow([{x:320,y:240},{x:650,y:240},{x:650,y:400},{x:320,y:400},{x:320,y:240}],on,'explore',F.I);
+  s+=batteryV(320,320,'6 V 学生电源（示意）');
+  s+=e128Resistor(455,240,F.R,resistance);
+  s+=e128Meter(600,240,'A',F.I,.6,'A');
+  s+=wire([{x:435,y:185},{x:420,y:240}],MUTED,1.5)+wire([{x:475,y:185},{x:490,y:240}],MUTED,1.5);
+  s+=e128Meter(455,160,'V',F.U,6,'V');
+  s+=e128Rheostat(F.slide)+e125Switch(380,400,on,'switch');
+  s+=txt(500,447,'点开关通断电 · 直接拖滑片'+(resistance?' · 断电后点实物电阻或左侧电阻卡':''),10.5,'middle',MUTED);
+  return s+e125Tail(F,'',resistance
+    ?'操作要点：换电阻后不能只读数就记；必须重新拖滑片，把电压调回本课控制值。'
+    :'操作要点：先在最大阻值处闭合开关；之后每拖到一个新位置，看清 U、I 再记一组。');
+}
+function currentVoltageRigPaint(F){return e128ExploreRig(F,'currentVoltage')}
+function currentResistanceRigPaint(F){return e128ExploreRig(F,'currentResistance')}
+
+function e128FuseDevice(F){
+  const R=F.rig,heat=R.heat||0,blown=R.blown;
+  return e125Hit('fuse',385,190,140,84,
+    `<rect x="391" y="198" width="128" height="64" rx="10" fill="${blown?'#fff1f2':'#fff'}"`
+    +` stroke="${blown?'#dc2626':'#94a3b8'}" stroke-width="1.6"/>`
+    +`<rect x="398" y="216" width="114" height="28" rx="14" fill="rgba(219,238,255,.45)" stroke="#668aa8" stroke-width="2"/>`
+    +`<rect x="390" y="213" width="15" height="34" rx="3" fill="#aab4c3" stroke="#556274"/>`
+    +`<rect x="505" y="213" width="15" height="34" rx="3" fill="#aab4c3" stroke="#556274"/>`
+    +(blown
+      ?`<path data-e128-fuse-gap="1" d="M405 230 H442 M468 230 H505" stroke="#6b7280" stroke-width="3"/>`
+        +`<path d="M448 220 l14 20 M462 220 l-14 20" stroke="#dc2626" stroke-width="3"/>`
+      :`<path data-e128-fuse-wire="1" d="M405 230 H505" stroke="${heat>0?'#dc5b32':'#4b5563'}" stroke-width="${f(2+heat*3,1)}"/>`
+        +(heat>0?`<circle data-e128-fuse-glow="1" cx="455" cy="230" r="${f(10+heat*20,1)}" fill="rgba(239,88,45,${f(heat*.28,2)})"/>`:''))
+    +txt(455,190,'铅锑合金保险丝（串联）',11,'middle',INK,'700')
+    +txt(455,258,blown?'已熔断 · 点这里更换':'点它更换（须先断电并排故）',10,'middle',blown?'#dc2626':MUTED,'700'));
+}
+function e128LoadCards(F){
+  let s=card(24,250,250,194,'点负载卡改变电路',[],{tag:'e128-load-control'});
+  [['normal','正常负载 24 Ω','只接正常用电器'],['overload','并入 6 Ω 负载','制造过流故障']].forEach((v,i)=>{
+    const y=302+i*65,on=F.load===v[0];
+    s+=e125Hit('load:'+v[0],38,y-27,222,58,
+      `<rect x="40" y="${y-23}" width="208" height="50" rx="8" fill="${on?'#e5f0ff':'#f4f6fa'}"`
+      +` stroke="${on?PRI:'#c9d4e6'}" stroke-width="${on?2.2:1.2}"/>`
+      +txt(144,y-2,v[1],11.5,'middle',on?PRI:MUTED,'700')
+      +txt(144,y+16,v[2],10,'middle',MUTED));
+  });
+  return s;
+}
+function e128LampV(x,y,on){
+  return `<g data-e128-lamp-v="1" data-e128-lit="${on?1:0}">`
+    +`<line x1="${x}" y1="${y-42}" x2="${x}" y2="${y-21}" stroke="${INK}" stroke-width="2.6"/>`
+    +`<line x1="${x}" y1="${y+21}" x2="${x}" y2="${y+42}" stroke="${INK}" stroke-width="2.6"/>`
+    +(on?`<circle cx="${x}" cy="${y}" r="29" fill="rgba(255,214,80,.16)"/>`:'')
+    +`<circle cx="${x}" cy="${y}" r="21" fill="${on?'#fff1a8':'#f2f5fa'}" stroke="${INK}" stroke-width="2"/>`
+    +`<path d="M${x-12} ${y-12} L${x+12} ${y+12} M${x+12} ${y-12} L${x-12} ${y+12}" stroke="${on?'#d97706':'#9aa7bf'}" stroke-width="2.3"/>`
+    +txt(x,y+36,'24 Ω 正常负载',10,'middle',MUTED)+'</g>';
+}
+function fuseActionRigPaint(F){
+  const R=F.rig,on=R.closed,lit=on&&!R.blown;
+  let s=e128Head('fuseAction',F,'19.1 安全用电 · 观察保险丝的作用',
+    '12 V 低压安全演示：正常供电 → 过流发热 → 熔断断路 → 断电排故并更换')
+    +e125Badge(R.blown?'保险丝已熔断 · 电路已切断':on?(R.over?'过流发热中 · 看熔丝':'正常供电中'):'开关断开',on&&!R.over)
+    +e125Read(['低压电源：12 V（安全模型）','负载等效电阻：'+F.loadR.toFixed(1)+' Ω',
+      '电路电流 I：'+F.I.toFixed(3)+' A','用电器电压：'+F.U.toFixed(1)+' V',
+      '保险丝：'+(R.blown?'已熔断':'未熔断'),'发热过程：'+Math.round((R.heat||0)*100)+'%（课堂示意）',
+      '用电器：'+(lit?'工作':'停止工作')],'本次现象（课堂示意）')
+    +card(24,80,250,150,'必须亲手观察的两组',[
+      '① 正常负载下闭合开关','记下电流与用电器状态','② 并入故障负载看熔丝','真熔断后再记第二组'
+    ],{tag:'e128-task',size:11,lh:21})
+    +e128LoadCards(F)
+    +card(700,285,236,160,'熔断后的操作顺序',[
+      '先点开关断电','再点正常负载卡撤故障','最后点保险丝更换','故障没排除不能恢复供电'
+    ],{tag:'e128-circuit-note',size:11,lh:22});
+  /* 保险丝与电流表串联在干路；正常负载和故障负载接在同一对节点之间。 */
+  s+=wire([{x:320,y:230},{x:650,y:230},{x:650,y:330}],INK,2.6)
+    +wire([{x:650,y:330},{x:650,y:400},{x:320,y:400},{x:320,y:230}],INK,2.6);
+  s+=e128Flow([{x:320,y:230},{x:650,y:230},{x:650,y:400},{x:320,y:400},{x:320,y:230}],on,'fuse-main',F.I);
+  s+=batteryV(320,320,'12 V 低压电源');
+  s+=e128FuseDevice(F)+e128Meter(580,230,'A',F.I,2.5,'A');
+  s+=e128LampV(650,280,lit);
+  const extra=F.load==='overload';
+  s+=wire([{x:650,y:230},{x:520,y:230},{x:520,y:330},{x:650,y:330}],extra?INK:'#cbd5e1',2.2);
+  s+=lampH(585,330,lit&&extra,'故障并入 6 Ω',lit&&extra?1:0);
+  if(!extra)s+=`<path d="M535 330 h22" stroke="#dc2626" stroke-width="3"/><path d="M545 320 l14 20 M559 330 l-14 20" stroke="#dc2626" stroke-width="2"/>`;
+  s+=e125Switch(380,400,!!F.on,'switch');
+  if(on&&extra)s+=e128Flow([{x:650,y:230},{x:520,y:230},{x:520,y:330},{x:650,y:330}],true,'fuse-extra',F.I);
+  s+=txt(500,447,R.blown?'先点开关断电 → 点“正常负载”撤故障 → 点保险丝更换':'点开关通电 · 点左侧负载卡制造或排除故障',10.5,'middle',R.blown?'#dc2626':MUTED,'700');
+  return s+e125Tail(F,'', '安全边界：这里只用 12 V 低压模型。熔断后不能一键恢复；必须先断电、撤掉故障负载，再更换保险丝。市电不可自行拆接。');
+}
+
+/* ===================== 一行注册：两条探究 + 保险丝 ===================== */
+const E128_RIGS=Object.freeze({
+  currentVoltage:{name:'探究电流与电压的关系（17.1）',
+    gear:['学生电源','定值电阻','滑动变阻器','电压表','电流表','开关','导线'],paint:currentVoltageRigPaint},
+  currentResistance:{name:'探究电流与电阻的关系（17.1）',
+    gear:['学生电源','5／10／15／20 Ω 定值电阻','滑动变阻器','电压表','电流表','开关','导线'],paint:currentResistanceRigPaint},
+  fuseAction:{name:'观察保险丝的作用（19.1 安全用电）',
+    gear:['12 V 低压电源','铅锑合金保险丝','24 Ω 正常负载','6 Ω 故障负载','开关','导线'],paint:fuseActionRigPaint}
+});
+const E128_API=Object.freeze({E128_RIGS,currentVoltageRigPaint,currentResistanceRigPaint,
+  fuseActionRigPaint,e128Meter,e128Resistor,e128Rheostat,e128FuseDevice});
 /* ===================== 一行注册：新增实验只补这一行 ===================== */
 const E94_RIGS=Object.freeze({
   chargeInteraction:{name:'摩擦起电与电荷间相互作用（15.1 图 15.1-1）',
@@ -1970,11 +3420,11 @@ const E94_RIGS=Object.freeze({
     gear:['规格不同的小灯泡','电流表','电源','开关','导线'],paint:parallelCurrentRigPaint}
 });
 function paintRig(kind,frame){
-  const r=E94_RIGS[kind]||E95_RIGS[kind];if(!r)return '';
+  const r=E94_RIGS[kind]||E95_RIGS[kind]||E125_RIGS[kind]||E128_RIGS[kind];if(!r)return '';
   return r.paint(frame);
 }
 
-const CircuitElements={E94_RIGS,paintRig,...E95_API,...E95_API,...E95_API,...E95_API,...E95_API,...E95_API,...E95_API,
+const CircuitElements={E94_RIGS,paintRig,...E128_API,...E125_API,...E95_API,...E95_API,...E95_API,...E95_API,...E95_API,...E95_API,...E95_API,
   chargeInteractionRigPaint,chargeInMetalRigPaint,ledDirectionRigPaint,
   seriesCurrentRigPaint,parallelCurrentRigPaint,
   wire,txt,card,dotsAlong,batteryV,switchH,lampH,ledH,ammeterH,electroscope,rod,arrow,footer,flowDots};
@@ -2023,7 +3473,7 @@ const TYPES={
 };
 const LOAD_TYPES=['lamp','resistor','rheostat','led'];
 
-let state={comps:[],wires:[],sel:null,selWire:null,wireMode:false,wireStart:null,flow:false,seq:1,records:[],conclusion:'',guesses:{}};
+let state={comps:[],wires:[],sel:null,selWire:null,wireMode:false,wireStart:null,flow:false,seq:1,records:[],conclusion:'',guesses:{},activeQuest:'q1',activePreset:null};
 let solution={V:[],currents:{},nodeOf:{},nodes:0,ground:0,sourceI:0};
 let lastStatus={kind:'',text:''};
 
@@ -2761,7 +4211,7 @@ function recordSummary(rec,kind){
     const mx=Math.max(...rec.map(r=>r.P??r.U*r.I));
     return '最大功率约 '+mx.toFixed(2)+' W（取接近额定电压的那组）';
   }
-  if(kind==='factors')return '三次电阻：'+rec.map(r=>r.R.toFixed(2)).join(' / ')+' Ω，数值不同说明材料、长度或截面积确实影响电阻';
+  if(kind==='factors')return '三次电阻：'+rec.map(r=>r.R.toFixed(2)).join(' / ')+' Ω（本画面的模型计算值）';
   const avg=rec.reduce((s,r)=>s+r.R,0)/rec.length;
   return '电阻平均值：'+avg.toFixed(2)+' Ω';
 }
@@ -3046,7 +4496,14 @@ function panelsStep(){updateInspector();renderDataPanel();checkQuests()}
 function recalc(){computeStep();paintStep();panelsStep()}
 
 /* ===================== 预设电路 ===================== */
+/* 快速 preset 与闯关任务不是一一对应：series 同时服务 q1/q2，measureR 同时服务 q7/q9。
+ * 闯关按钮先在捕获阶段记下真实 qid；普通快捷按钮与讲解页才用这里的明确回退。
+ * 这样三步栏显示的是当前任务自己的猜想，不会九课都退回 q1。 */
+const PRESET_QUEST={series:'q2',broken:'q1',parallel:'q3',measureI:'q4',measureU:'q5',short:'q6',measureR:'q7',measureP:'q8',compareP:'q10'};
+let pendingQuestId=null;
 function loadPreset(name){
+  state.activeQuest=pendingQuestId||PRESET_QUEST[name]||state.activeQuest||'q1';
+  state.activePreset=name;pendingQuestId=null;
   state.comps=[];state.wires=[];state.sel=null;state.selWire=null;state.wireStart=null;state.records=[];state.conclusion='';
   const add=(type,x,y,props={})=>{
     const c={id:'c'+(state.seq++),type,x,y,rot:0,props:{...JSON.parse(JSON.stringify(TYPES[type].def)),...props}};
@@ -3143,8 +4600,8 @@ function loadPreset(name){
     case 'broken':showToast('开关断开，电路不通。闭合开关看看。');break;
     case 'measureI':showToast('电流表已串在干路上，读数等于两条支路电流之和。');break;
     case 'measureU':showToast('电压表已并联在第一只灯泡两端。');break;
-    case 'measureR':showToast('伏安法测电阻：选中滑变调滑片，用上方「记录这组读数」记三组 U/I。');break;
-    case 'measureP':showToast('测小灯泡电功率：调滑片让电压表示数接近 2.5 V，再记录一组读数。');break;
+    case 'measureR':showToast('伏安法测电阻：选中滑变调滑片，在做中学第 ② 步记三组 U/I。');break;
+    case 'measureP':showToast('测小灯泡电功率：先记一组低于 2.5 V 的读数，再调到接近 2.5 V 记一组，比较两组的功率。');break;
     case 'compareP':showToast('功率比较：灯泡和 LED 并联，点 LED 看它和小灯泡的功率差多少。');break;
   }
   switchView('lab');
@@ -3187,13 +4644,17 @@ const QUESTS=[
    const target=state.comps.find(c=>c.type==='resistor');
    return rec.every(x=>x.U>0.1&&x.I>0.01)&&spread<0.2&&(!target||Math.abs(avg-Number(target.props.res))/Number(target.props.res)<0.25);
  }},
- {id:'q8',title:'测小灯泡的电功率',desc:'调滑片让灯泡两端电压接近额定电压 2.5 V，记录一组读数，算出此时的功率 P=UI，并在实验报告里写出你的结论。',preset:'measureP',test:a=>{
+ {id:'q8',title:'测小灯泡的电功率',desc:'先在灯泡两端电压明显低于 2.5 V 时记一组 U、I，再调滑片让电压接近额定电压 2.5 V 记一组；比较两组的 U、I 和 P=UI，用记录的数据检验你的猜想，再在实验报告里写出结论。',preset:'measureP',test:a=>{
    const lamp=a.lamps[0],rec=state.records||[];
-   if(!lamp||!rec.length||a.short||a.sourceI<=0.05)return false;
+   if(!lamp||rec.length<2||a.short||a.sourceI<=0.05)return false;
    if(!(state.conclusion||'').trim())return false;
    if(!state.comps.some(c=>c.type==='ammeter')||!state.comps.some(c=>c.type==='voltmeter'))return false;
    const rated=Number(lamp.props.ratedV)||2.5;
-   return rec.some(x=>Math.abs(x.U-rated)<0.3&&x.I>0.01&&Math.abs(x.P-x.U*x.I)<1e-6);
+   const valid=x=>x&&x.I>0.01&&Math.abs(x.P-x.U*x.I)<1e-6;
+   /* 猜想是「电压从低于额定电压升到额定电压，功率会怎样」：只记一组额定电压
+    * 的读数答不了这个问题，必须真有低压组和额定组，才叫用数据验证猜想。 */
+   return rec.some(x=>valid(x)&&x.U<rated-0.4)
+       && rec.some(x=>valid(x)&&Math.abs(x.U-rated)<0.3);
  }},
  {id:'q9',title:'探究影响导体电阻大小的因素',desc:'换材料、改长度、改横截面积，各记一组 U/I，看电阻怎么变，并在实验报告里写出你的结论。',preset:'measureR',test:a=>{
    const rec=state.records||[],r=state.comps.find(c=>c.type==='resistor');
@@ -3237,26 +4698,41 @@ function drawMinis(){
 }
 
 /* ===================== 初始化 ===================== */
+/* 两个实验工作区共享同一颗 #inquirySteps 与同一个按钮停靠容器。
+ * 切视图时移动真实宿主，不复制三步栏；每类按钮只在所属工作区显示。 */
+function syncCircuitActionVisibility(){
+  const textbook=!!(window.__TB94__&&window.__TB94__.active);
+  ['recBtn','recClear','reportBtn'].forEach(id=>{const n=document.getElementById(id);if(n)n.style.display=textbook?'none':''});
+  ['tbRecBtnTextbook','tbRecClearTextbook','tbReportBtnTextbook'].forEach(id=>{const n=document.getElementById(id);if(n)n.style.display=textbook?'':'none'});
+}
+function mountCircuitStepActions(host){
+  if(window.__I126__)window.__I126__.mountStepActions(host);
+  syncCircuitActionVisibility();
+}
+function mountCircuitInquiry(v){
+  const mount=document.getElementById(v==='textbook'?'textbookInquiryMount':'labInquiryMount');
+  if(!mount)return;
+  ['inquiryActionPark','inquirySteps'].forEach(id=>{const n=document.getElementById(id);if(n&&n.parentNode!==mount)mount.appendChild(n)});
+  InquiryCore.renderSteps();syncCircuitActionVisibility();
+}
 function switchView(v){
   document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.view===v));
   document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='view-'+v));
   if(v==='lab')setTimeout(()=>{render()},0);
+  if(window.__TB94__)window.__TB94__.active=(v==='textbook');
+  if(v==='lab'||v==='textbook')mountCircuitInquiry(v);
   /* 第九十四节：课本实验页与旧实验台共用同一个 InquiryCore，只换数据与图表宿主 */
-  if(window.__TB94__){
-    window.__TB94__.active=(v==='textbook');
-    if(v==='textbook'){
-      InquiryCore.setDataHost('#dataPanelTextbook','#reportHostTextbook');
-      const ch=window.__TB94__.chartFor(window.__TB94__.expOf());
-      if(ch)InquiryCore.setChart(ch);
-      InquiryCore.renderSteps();
-      window.__TB94__.renderAll();
-    }else{
-      InquiryCore.setDataHost('#dataPanel','#reportHost');
-      InquiryCore.setChart({x:'I',y:'U',xLabel:'I / A',yLabel:'U / V',title:'U–I 关系图（横轴 I/A，纵轴 U/V，数字对应上表次数）'});
-    }
+  if(window.__TB94__&&v==='textbook'){
+    InquiryCore.setDataHost('#dataPanelTextbook','#reportHostTextbook');
+    const ch=window.__TB94__.chartFor(window.__TB94__.expOf());
+    if(ch)InquiryCore.setChart(ch);
+    window.__TB94__.renderAll();
+  }else if(v==='lab'){
+    InquiryCore.setDataHost('#dataPanel','#reportHost');
+    InquiryCore.setChart({x:'I',y:'U',xLabel:'I / A',yLabel:'U / V',title:'U–I 关系图（横轴 I/A，纵轴 U/V，数字对应上表次数）'});
   }
 }
-document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>switchView(b.dataset.view));
+/* 第一百二十四节：页签按钮统一去掉，绑定一起撤；切视图仍走 switchView。 */
 // 讲解页每条规律旁的「去验证」：切到实验台、载入对应电路、给出具体验证动作
 const VERIFY={
  seriesI:{preset:'series',tip:'串联验证电流：电路里串一个电流表，分别在电池旁和两只灯之间各测一次，三次读数应该相同。'},
@@ -3364,8 +4840,27 @@ $('#btnFlow').onclick=()=>{
   render();
   showToast(state.flow?(solution.sourceI>0.01?'橙色小点沿导线流动，方向就是电流方向。':'先接通电路，才有电流可以看。'):'已关闭电流显示。');
 };
-$('#btnClear').onclick=()=>{state.comps=[];state.wires=[];state.sel=null;state.selWire=null;state.wireStart=null;state.records=[];state.conclusion='';state.shortLoaded=false;recalc()};
+function resetLegacyExperiment(){
+  const name=state.activePreset||(QUESTS.find(q=>q.id===state.activeQuest)||{}).preset;
+  if(name){pendingQuestId=state.activeQuest;loadPreset(name)}
+  else{
+    state.comps=[];state.wires=[];state.sel=null;state.selWire=null;state.wireStart=null;
+    state.records=[];state.conclusion='';state.shortLoaded=false;recalc();
+  }
+  showToast('实验已重置：回到本课起始状态，猜想仍保留，请重新观察、记录并写结论。');
+}
+$('#btnReset').onclick=resetLegacyExperiment;
+$('#btnClear').onclick=()=>{
+  state.comps=[];state.wires=[];state.sel=null;state.selWire=null;state.wireStart=null;
+  state.activePreset=null;state.shortLoaded=false;recalc();
+  showToast('画布上的电路已清空；做中学里的猜想、记录和结论仍保留。');
+};
 document.querySelectorAll('[data-preset]').forEach(b=>b.onclick=()=>loadPreset(b.dataset.preset));
+/* 公共骨架在按钮自身 onclick 里载入 preset；捕获阶段只记下真实任务 id，不抢事件。 */
+$('#quests').addEventListener('click',e=>{
+  const b=e.target.closest&&e.target.closest('[data-load][data-quest]');
+  if(b)pendingQuestId=b.dataset.quest;
+},true);
 
 /* ===== 接入公共做中学骨架：电路专属部分作为配置传入 ===== */
 const KINDS_WITH_SUMMARY={};
@@ -3373,16 +4868,24 @@ Object.keys(EXP_KINDS).forEach(k=>KINDS_WITH_SUMMARY[k]=Object.assign({},EXP_KIN
 InquiryCore.init({
   state,
   container:{dataPanel:'#dataPanel',reportHost:'#reportHost',quests:'#quests',status:'#status',recBtn:'#recBtn',recClear:'#recClear',reportBtn:'#reportBtn',steps:'#inquirySteps'},
+  mountStepActions:mountCircuitStepActions,
+  actionIds:['recBtn','recClear','reportBtn','tbRecBtnTextbook','tbRecClearTextbook','tbReportBtnTextbook'],
   guess:GUESSES, quests:QUESTS, kinds:KINDS_WITH_SUMMARY,
+  /* 第一百三十五节：只给 q8 开「先猜后揭」。q8 的猜想要用两组不同电压的读数验证，
+   * 猜完就显示「✓ 你猜的符合规律」等于替学生把结论说了；其余课沿用原来的提示。 */
+  neutralGuessNote:qid=>qid==='q8',
   detectKind:currentExperiment,
   kindQuest:{resistance:'q7',power:'q8',factors:'q9'},
   reportTitle:'初中电路基础实验 · 实验报告',
   reportFile:'电路实验报告',
-  conclusionPlaceholder:'例如：三组电阻分别是 9.8 Ω、10.1 Ω、10.0 Ω，很接近，平均约 10.0 Ω。多组取平均可以减小读数误差。',
+  conclusionPlaceholder:'例如：我改变了……，记录表里的……跟着……，所以我认为……。',
   chart:{x:'I',y:'U',xLabel:'I / A',yLabel:'U / V',title:'U–I 关系图（横轴 I/A，纵轴 U/V，数字对应上表次数）'},
   format:{x:v=>v.toFixed(2),y:v=>v.toFixed(1)},
   prompt:(kind,rec)=>(window.__TB94__&&window.__TB94__.has(kind))?window.__TB94__.promptFor(kind,rec):conclusionPrompt(kind,rec),
-  questForKind:kind=>window.__TB94__?window.__TB94__.questForKind(kind):undefined,
+  questForKind:kind=>{
+    if(window.__TB94__&&window.__TB94__.active)return window.__TB94__.questForKind(kind);
+    return state.activeQuest||({resistance:'q7',power:'q8',factors:'q9'}[kind])||'q1';
+  },
   stepRecordReady:(kind,rec)=>window.__TB94__&&window.__TB94__.has(kind)?window.__TB94__.stepRecordReady(kind,rec):rec.length>=2,
   canRecord:()=>window.__TB94__?window.__TB94__.canRecord():null,
   stepHint:kind=>window.__TB94__&&window.__TB94__.has(kind)?'按教材步骤做一步，再点「记录这组读数」；换规格多做几次。':'',
@@ -3425,11 +4928,13 @@ InquiryCore.init({
   verify:VERIFY,
   onRecord:()=>{if(window.__TB94__&&window.__TB94__.active)window.__TB94__.renderFrame();else recalc()}
 });
+mountCircuitInquiry('lab');
 drawMinis();recalc();
-/* ===== 课本目录深链：?exp=cN 直接落到第 N 关 =====
+/* ===== 课本目录深链：?exp=cN 直接进第 N 关的实验台 =====
  * 电路课件没有「实验键」，目录里的 c1–c10 是十个闯关任务。
- * 只把那一关高亮并滚到眼前，不自动载入预设电路 —— 有「先选猜想」闸门，
- * 替学生点掉就等于把做中学的第一步跳过了。无参数时行为完全不变。 */
+ * 第一百三十六节：一进来就载入这一关的起始电路、落到实验台页，猜想放在
+ * 做中学第 ① 步（跟其它三套课件一致），不再另设「先猜才能进」的闸门。
+ * 无参数时行为完全不变。 */
 function tocDeepExp(){try{return new URLSearchParams(location.search).get('exp')||''}catch(e){return ''}}
 /* 🔴 「点《回初中物理实验室》没反应」：预览面板把目录页套在 sandbox iframe 里，
  * target=_top / _parent 都会被 Chrome 以「不允许导航祖先」拦掉，点了像石沉大海。
@@ -3479,46 +4984,32 @@ const TOC_Q=/^c([1-9]|10)$/.exec(TOC_DEEP);
 if(TOC_Q){
   const q=QUESTS[Number(TOC_Q[1])-1];
   if(q){
-    switchView('quest');
-    /* 单课模式：课本目录点第 7 关，闯关页就只显示第 7 关，
-     * 不把另外 9 个实验的关卡一起铺开。骨架持有同一个 QUESTS 引用，
-     * 原地收拢后重画即可；猜想闸门、载入按钮仍由骨架照常绑。 */
+    /* 第一百三十六节：跟光学／声学／力学一样，目录带 ?exp=cN 直接进实验台。
+     * 以前要先在闯关页选猜想、再点「载入起始实验」才看得到器材，猜想成了
+     * 进实验的前置闸门；现在一进来就是本关起始电路，猜想仍在做中学第 ① 步，
+     * 第 ② 步操作记录、第 ③ 步自己写结论，顺序与别的课件一致。 */
+    state.activeQuest=q.id;
+    /* 单课模式：闯关页也只显示这一关，不把另外 9 个实验的关卡一起铺开。 */
     QUESTS.splice(0,QUESTS.length,q);
-    InquiryCore.renderQuests();
-    /* 页面标题也得跟着改：只剩 1 关还写「十个任务」就是说假话 */
+    /* 预设是多对一的：q1/q2 都用 series、q7/q9 都用 measureR，
+     * PRESET_QUEST 只能给出其中一个关卡。显式传 pendingQuestId，
+     * 让 loadPreset 认目录指定的这一关，否则 c1 会串成 q2、c9 会串成 q7。 */
+    pendingQuestId=q.id;
+    loadPreset(q.preset);            // 内部 switchView('lab')，并优先认 pendingQuestId
+    InquiryCore.renderQuests();      // loadPreset 会重画闯关卡，标记在它之后加才不被抹掉
     const qh=document.querySelector('#view-quest .card h2');
     const qp=document.querySelector('#view-quest .card > p');
-    if(qh)qh.textContent='当前这一关：先猜，再用数据验证';
-    if(qp)qp.textContent='先选一个猜想，再点「载入起始实验」到电路实验台上做；其它关卡从课本目录各自的入口进入。';
+    if(qh)qh.textContent='当前这一关：边做边验证';
+    if(qp)qp.textContent='从课本目录进来直接就是实验台；右侧做中学第 ① 步先猜、第 ② 步操作记录、第 ③ 步自己写结论。其它关卡从课本目录各自的入口进入。';
     const card=document.querySelector('#q-'+q.id);
     if(card){
       card.classList.add('toc-target');
       card.setAttribute('data-toc-target','1');
       card.style.cssText+=';outline:2px solid #2563eb;outline-offset:2px';
-      card.scrollIntoView({block:'center'});
     }
-    tocBackBar(TOC_DEEP,'第 '+TOC_Q[1]+' 关 '+q.title+'（先选猜想，再载入实验）');
+    tocBackBar(TOC_DEEP,'第 '+TOC_Q[1]+' 关 '+q.title);
   }
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 /* =========================================================================
  * 第九十四节 · 九全第十五章五条课本演示（配置化接线）
@@ -3716,6 +5207,14 @@ TB94.motionCfg=()=>{
     idleHint:()=>c.motion.idleHint(TB94.p),
     hint:()=>c.motion.hint(TB94.p)};
 };
+const TB94_CHAPTER_NAME=Object.freeze({15:'第十五章',16:'第十六章',17:'第十七章',18:'第十八章',19:'第十九章'});
+TB94.renderLessonMeta=()=>{
+  const c=TB94.cfg(),n=parseInt(c.chapter,10),chapter=TB94_CHAPTER_NAME[n]||('第'+n+'章');
+  $('#tbChapter').textContent='课本实验 · '+chapter;
+  $('#tbChapterNote').textContent=TB94.deep
+    ?'本课依据人教版 2024 九全 '+c.chapter+' 的教材演示与实验；从课本目录进来只显示这一课。'
+    :'完整实验台按各课对应章节的人教版 2024 九全教材演示与实验做，点卡片换课；当前课为 '+c.chapter+'。';
+};
 TB94.renderTabs=()=>{
   const keys=TB94.deep?[TB94.deep]:Object.keys(EXPS94);
   $('#tbTabs').innerHTML=keys.map(k=>
@@ -3798,7 +5297,7 @@ TB94.renderFrame=()=>{
   TB94.renderMotion(S);
 };
 TB94.renderAll=()=>{
-  TB94.renderTabs();TB94.renderControls();TB94.renderSteps();TB94.renderFrame();
+  TB94.renderLessonMeta();TB94.renderTabs();TB94.renderControls();TB94.renderSteps();TB94.renderFrame();
   InquiryCore.syncSteps();
 };
 /* 换课：参数各自归位、动画停下；记录表跟着换实验清空（同一份表一次只做一个实验，
@@ -3896,6 +5395,14 @@ $('#tbMotion').addEventListener('click',e=>{
 $('#tbRecBtnTextbook').onclick=()=>InquiryCore.recordReading();
 $('#tbRecClearTextbook').onclick=()=>{state.records=[];state.conclusion='';InquiryCore.renderDataPanel();TB94.renderFrame()};
 $('#tbReportBtnTextbook').onclick=()=>InquiryCore.openReport();
+/* 重置绑定放在宿主源块里，后续内联刷新不会把它抹掉。
+ * 先停自动对照，再回本课默认参数；125 节另有会话计时状态时一并归零。 */
+$('#tbResetTextbook').onclick=()=>{
+  if(window.__I125__&&window.__I125__.stopAuto)window.__I125__.stopAuto();
+  if(window.__I128__&&window.__I128__.stopHeat)window.__I128__.stopHeat();
+  TB94.setExp(TB94.exp);
+  if(window.__I125__&&window.__I125__.resetSession)window.__I125__.resetSession();
+};
 
 /* =========================================================================
  * 第九十五节 · 第十六章六条课本演示（只补配置表，不改通用调度）
@@ -4089,7 +5596,7 @@ EXPS95.resistanceFactors={
     msg:'先做②③④三组对照，每次只看电流表示数与灯的亮度，再记这一组。'}),
   stepRecordReady:CE.resistanceFactorsConclusionReady,
   motion:{idleHint:()=>'观察器材和写结论这两步画面不动；点「连播全部阶段」会按教材顺序把 A、B、D、C 依次接入、看电流怎么变。',
-    hint:()=>'只换一个条件，其余条件不变：电流表示数变小说明这一段电阻更大（转换法＋控制变量法）。'},
+    hint:()=>'只换一个条件，其余条件不变；记下电流表示数，把三组放在一起比较（转换法＋控制变量法）。'},
   prompt:()=>'A 与 B、B 与 D、B 与 C 各自只换了什么条件？电流表示数怎样变？把三组数据放在一起，自己写出材料、长度、横截面积对电阻的影响。'
 };
 Object.assign(EXPS94,EXPS95);
@@ -4109,11 +5616,583 @@ Object.keys(EXPS95).forEach(k=>{
 });
 Object.assign(KINDS_WITH_SUMMARY,TB94_KINDS);
 
+/* =========================================================================
+ * 第一百二十五节 · 第十八章四条课本演示（只补配置表，不改通用调度）
+ * 参考《电学四项演示实验.html》的交互／功能／体验：画面内点开关与实物换条件、
+ * 自动对照、演示时钟加速、先预测、状态徽标、实时读数、对照柱、到时自动记录、
+ * 换组恢复相同初温、模型边界。装置与器材仍按教材，数值仍标课堂示意量。
+ * 控件一律为空：能在画面里直接操作的，不再做第二套 UI。
+ * ========================================================================= */
+const TB125_CTLS=Object.freeze([]);
+const EXPS125={
+  meterDiscCompare:{
+    name:'谁的铝盘转得快？（24 W 节能灯与 500 W 电吹风）',chapter:'18.1 电能 电功',
+    gear:['机械式电能表','24 W 节能灯','500 W 电吹风','开关','导线'],guess:'g125a',
+    defaults:Object.assign({},CE.F125_DEFAULTS.meterDiscCompare),
+    controls:TB125_CTLS,steps:()=>CE.F125_STEPS.meterDiscCompare,chart:null,
+    cols:[{t:'用电器',v:r=>r.applianceName},{t:'t / s',v:r=>r.t.toFixed(1)},
+      {t:'转数 / r',v:r=>r.revs.toFixed(2)},{t:'电能 / J',v:r=>r.energy.toFixed(0)}],
+    sample:(F,n)=>({kind:'meterDiscCompare',n,appliance:F.appliance,
+      applianceName:F.rig.applianceName,t:F.t,revs:F.revs,energy:F.energy,power:F.power}),
+    readout:F=>[{k:'当前用电器',v:F.rig.applianceName},
+      {k:'本次计时 / s',v:F.t.toFixed(1)},{k:'铝盘转数 / r',v:F.revs.toFixed(2)},
+      {k:'消耗电能 / J',v:F.energy.toFixed(0)},{k:'转速 / (r·min⁻¹)',v:F.on?F.rpm.toFixed(1):'0.0'}],
+    canRecord:F=>({ok:F.t>0,msg:'先点画面底部的开关通电计时，再记这一组；自动对照会替你记满两组。'}),
+    stepRecordReady:CE.F125_READY.meterDiscCompare,
+    motion:{idleHint:()=>'点画面里的用电器和开关，或按「自动对照：各通电 30 s」完成相同时间的两组比较。',
+      hint:()=>'相同时间内各记一组铝盘转数，把两组读数放在一起比较。'},
+    prompt:()=>'两次都是 30 s，节能灯和电吹风各转了多少圈？哪种用电器让电流做功更快？由此说出电功率表示什么，并说明电功与电功率的区别。'
+  },
+  bulbVoltageBrightness:{
+    name:'比较灯泡在不同电压下的发光情况',chapter:'18.2 电功率',
+    gear:['标「36 V 25 W」的小灯泡','24 V／36 V／40 V 电源','电压表','电流表','开关','导线'],guess:'g125b',
+    defaults:Object.assign({},CE.F125_DEFAULTS.bulbVoltageBrightness),
+    controls:TB125_CTLS,steps:()=>CE.F125_STEPS.bulbVoltageBrightness,chart:null,
+    cols:[{t:'电压 / V',v:r=>String(r.U)},{t:'电流 / A',v:r=>r.I.toFixed(3)},
+      {t:'功率 / W',v:r=>r.P.toFixed(2)},{t:'发光情况',v:r=>r.word}],
+    sample:(F,n)=>({kind:'bulbVoltageBrightness',n,U:F.U,I:F.I,P:F.P,word:F.word}),
+    readout:F=>[{k:'灯泡电压 U / V',v:String(F.U)},{k:'电流 I / A',v:F.I.toFixed(3)},
+      {k:'实际功率 P / W',v:F.P.toFixed(2)},{k:'额定值',v:'36 V / 25 W'},
+      {k:'发光情况',v:F.word}],
+    canRecord:F=>({ok:!!F.on,msg:'先点画面里的开关闭合电路，看清亮度和 U、I、P 再记这一组。'}),
+    stepRecordReady:CE.F125_READY.bulbVoltageBrightness,
+    motion:{idleHint:()=>'点画面上的 24 V／36 V／40 V 电源档位或开关，逐档看亮度并各记一组。',
+      hint:()=>'同一灯泡的实际功率随两端电压改变；亮度由实际功率决定。'},
+    prompt:()=>'三档电压下 U、I、P 各是多少？哪一档是额定功率？为什么不能把三次实际功率求平均当作额定功率？'
+  },
+  jouleHeatR:{
+    name:'两个容器升温一样快吗？（甲图：5 Ω 与 10 Ω 串联）',chapter:'18.4 焦耳定律',
+    gear:['焦耳定律演示器（两个透明容器、两根 U 形管）','5 Ω 与 10 Ω 电阻丝',
+      '学生电源','滑动变阻器','电流表','开关'],guess:'g125c',
+    defaults:Object.assign({},CE.F125_DEFAULTS.jouleHeatR),
+    controls:TB125_CTLS,steps:()=>CE.F125_STEPS.jouleHeatR,chart:null,
+    cols:[{t:'I / A',v:r=>r.I.toFixed(2)},{t:'t / s',v:r=>r.t.toFixed(0)},
+      {t:'ΔhA / 格',v:r=>r.hA.toFixed(2)},{t:'ΔhB / 格',v:r=>r.hB.toFixed(2)}],
+    sample:(F,n)=>({kind:'jouleHeatR',n,I:F.I,t:F.t,hA:F.hA,hB:F.hB,QA:F.QA,QB:F.QB}),
+    readout:F=>[{k:'串联电流 I / A',v:F.I.toFixed(2)},{k:'通电时间 t / s',v:F.t.toFixed(1)},
+      {k:'A（5 Ω）Δh / 格',v:F.hA.toFixed(2)},{k:'B（10 Ω）Δh / 格',v:F.hB.toFixed(2)},
+      {k:'QA / QB（J）',v:F.QA.toFixed(0)+' / '+F.QB.toFixed(0)}],
+    canRecord:F=>({ok:F.t>0,msg:'先点两容器之间的开关通电，看到 U 形管液面出现高度差再记这一组。'}),
+    stepRecordReady:CE.F125_READY.jouleHeatR,
+    motion:{idleHint:()=>'点画面里的开关或电流档，通电 60 s 后自动记一组；换电流再做一组。',
+      hint:()=>'I、t 相同只换电阻：Δh 大的一侧产热多，用液面差比较产热是转换法。'},
+    prompt:()=>'两次电流下 A（5 Ω）与 B（10 Ω）的 Δh 各是多少？哪一侧产热多？用控制变量法自己写出电阻对产热的影响。'
+  },
+  jouleHeatI:{
+    name:'电流不同，热量相同吗？（乙图：外并 5 Ω 分流）',chapter:'18.4 焦耳定律',
+    gear:['焦耳定律演示器','两个 5 Ω 电阻丝','容器外 5 Ω 分流电阻',
+      '学生电源','滑动变阻器','电流表','开关'],guess:'g125d',
+    defaults:Object.assign({},CE.F125_DEFAULTS.jouleHeatI),
+    controls:TB125_CTLS,steps:()=>CE.F125_STEPS.jouleHeatI,chart:null,
+    cols:[{t:'I / A',v:r=>r.I.toFixed(2)},{t:'t / s',v:r=>r.t.toFixed(0)},
+      {t:'Q左 / J',v:r=>r.Q1.toFixed(0)},{t:'Δh左 / 格',v:r=>r.h1.toFixed(2)}],
+    sample:(F,n)=>({kind:'jouleHeatI',n,I:F.I,t:F.t,Q1:F.Q1,Q2:F.Q2,h1:F.h1,h2:F.h2}),
+    readout:F=>[{k:'干路电流 I / A',v:F.I.toFixed(2)},
+      {k:'左 I₁ / 右 I₂（A）',v:F.I1.toFixed(2)+' / '+F.I2.toFixed(2)},
+      {k:'通电时间 t / s',v:F.t.toFixed(1)},
+      {k:'Q₁ / Q₂（J）',v:F.Q1.toFixed(0)+' / '+F.Q2.toFixed(0)},
+      {k:'Δh₁ / Δh₂（格）',v:F.h1.toFixed(2)+' / '+F.h2.toFixed(2)}],
+    canRecord:F=>({ok:F.t>0,msg:'先点容器左侧的开关通电，看到两侧 U 形管液面差再记这一组。'}),
+    stepRecordReady:CE.F125_READY.jouleHeatI,
+    motion:{idleHint:()=>'点开关通电 60 s，或按「自动对照：各加热 60 s」；第二次会恢复相同初温。',
+      hint:()=>'乙图一次通电就有 I₁=2I₂：电流变为 2 倍，热量变为 4 倍。'},
+    prompt:()=>'左、右容器的电流各是多少？Q₁ 与 Q₂、Δh₁ 与 Δh₂ 相差几倍？两组干路电流下的记录放在一起，自己写出电流对产热的影响。'
+  }
+};
+Object.assign(EXPS94,EXPS125);
+Object.assign(GUESSES,{
+  g125a:{q:'同一电能表、相同时间，24 W 节能灯与 500 W 电吹风哪个让铝盘转得快？',
+    options:['500 W 电吹风','24 W 节能灯','一样快'],answer:0},
+  g125b:{q:'把「36 V 25 W」的灯泡从 36 V 改接 24 V，发光会怎样？',
+    options:['发光较暗','正常发光','发光强烈'],answer:0},
+  g125c:{q:'5 Ω 与 10 Ω 串联、电流与时间相同，哪一侧 U 形管液面高度差更大？',
+    options:['10 Ω 侧（B）','5 Ω 侧（A）','两侧一样'],answer:0},
+  g125d:{q:'电阻和时间不变，通过电阻的电流变为 2 倍，产生的热量变为几倍？',
+    options:['4 倍','2 倍','不变'],answer:0}
+});
+Object.keys(EXPS125).forEach(k=>{
+  TB94_KINDS[k]={name:EXPS125[k].name,cols:EXPS125[k].cols,wide:true,
+    summary:()=>'',chart:EXPS125[k].chart===null?false:undefined};
+});
+Object.assign(KINDS_WITH_SUMMARY,TB94_KINDS);
+/* 教材依据与免责说明：通用调度读的是 F94_*，四课改读同一份 F125_*，不改调度代码。 */
+const TB94_RENDER_CONTROLS_BASE=TB94.renderControls;
+TB94.renderControls=function(){
+  TB94_RENDER_CONTROLS_BASE();
+  if(CE.F125_KEYS.indexOf(TB94.exp)>=0){
+    const n=document.getElementById('tbTextbook');
+    if(n)n.textContent=CE.F125_TEXTBOOK[TB94.exp];
+  }
+};
+const TB94_RENDER_FRAME_BASE=TB94.renderFrame;
+TB94.renderFrame=function(){
+  TB94_RENDER_FRAME_BASE();
+  if(CE.F125_KEYS.indexOf(TB94.exp)>=0){
+    const n=document.getElementById('tbRule');
+    if(n)n.textContent='规律（教材）：'+TB94.frame(false).ruleText+'　'+CE.F125_DEMO;
+  }
+};
+/* =========================================================================
+ * 第一百二十八节 · 17.1 两条电学探究与 19.1 保险丝作用（宿主配置）
+ * 只补 EXPS128／猜想／中文宽表／读数与闸门，不改通用调度。
+ * 控件一律为空：开关、滑片、电阻卡、故障负载和保险丝都在画面里直接操作。
+ * ========================================================================= */
+const TB128_CTLS=Object.freeze([]);
+function tb128VoltageGate(F){
+  const g={ok:F.rig.recordOk,msg:F.rig.recordMsg};if(!g.ok)return g;
+  return (state.records||[]).some(r=>r.kind==='currentVoltage'&&Math.abs(r.U-F.U)<.01)
+    ?{ok:false,msg:'这组电压已经记录；请拖滑片换到不同电压，再记一组。'}:g;
+}
+function tb128ResistanceGate(F){
+  const g={ok:F.rig.recordOk,msg:F.rig.recordMsg};if(!g.ok)return g;
+  return (state.records||[]).some(r=>r.kind==='currentResistance'&&r.R===F.R)
+    ?{ok:false,msg:'这个电阻已经记录；请先断电换另一种电阻，再重新调回同一电压。'}:g;
+}
+const TB128_CHART={
+  currentVoltage:{x:'U',y:'I',xLabel:'电压 U / V',yLabel:'电流 I / A',title:'I—U 关系（只画学生记下的点）'},
+  currentResistance:{x:'R',y:'I',xLabel:'电阻 R / Ω',yLabel:'电流 I / A',title:'I—R 关系（各点均为同一控制电压）'}
+};
+const EXPS128={
+  currentVoltage:{
+    name:'探究电流与电压的关系',chapter:'17.1 电流与电压、电阻的关系',
+    gear:['学生电源','10 Ω 定值电阻','滑动变阻器','电压表','电流表','开关','导线'],guess:'g128a',
+    defaults:Object.assign({},CE.F128_DEFAULTS.currentVoltage),
+    controls:TB128_CTLS,steps:()=>CE.F128_STEPS.currentVoltage,chart:TB128_CHART.currentVoltage,
+    cols:[{t:'次数',v:r=>String(r.n)},{t:'定值电阻 / Ω',v:r=>String(r.R)},
+      {t:'滑片接入 / Ω',v:r=>r.Rvar.toFixed(1)},{t:'电压 U / V',v:r=>r.U.toFixed(3)},
+      {t:'电流 I / A',v:r=>r.I.toFixed(3)},{t:'闭合前检查',v:r=>r.safe?'已完成':'未完成'}],
+    sample:(F,n)=>({kind:'currentVoltage',n,R:F.R,Rvar:F.Rvar,U:F.U,I:F.I,slide:F.slide,safe:F.safe,observed:true}),
+    readout:F=>[{k:'定值电阻 R / Ω',v:String(F.R)},{k:'滑片接入 / Ω',v:F.Rvar.toFixed(1)},
+      {k:'电压 U / V',v:F.U.toFixed(3)},{k:'电流 I / A',v:F.I.toFixed(3)},
+      {k:'最大阻值检查',v:F.safe?'已完成':'未完成'}],
+    canRecord:tb128VoltageGate,
+    stepRecordReady:CE.F128_READY.currentVoltage,
+    motion:{idleHint:()=>'直接点画面开关并拖滑片；本课没有代替学生操作的自动测量按钮。',
+      hint:()=>'小橙点沿导线流动，电表读数与滑片位置来自同一份电路帧。'},
+    prompt:()=>'三组里定值电阻是否一直相同？U、I 分别怎样变化？把各组 U 与 I 的比值也算一算，再自己写出二者关系。'
+  },
+  currentResistance:{
+    name:'探究电流与电阻的关系',chapter:'17.1 电流与电压、电阻的关系',
+    gear:['学生电源','5／10／15／20 Ω 定值电阻','滑动变阻器','电压表','电流表','开关','导线'],guess:'g128b',
+    defaults:Object.assign({},CE.F128_DEFAULTS.currentResistance),
+    controls:TB128_CTLS,steps:()=>CE.F128_STEPS.currentResistance,chart:TB128_CHART.currentResistance,
+    cols:[{t:'次数',v:r=>String(r.n)},{t:'电阻 R / Ω',v:r=>String(r.R)},
+      {t:'控制电压 / V',v:r=>r.targetU.toFixed(2)},{t:'实际 U / V',v:r=>r.U.toFixed(3)},
+      {t:'电流 I / A',v:r=>r.I.toFixed(3)},{t:'换后重调',v:r=>r.tuned?'已调滑片':'未调'}],
+    sample:(F,n)=>({kind:'currentResistance',n,R:F.R,U:F.U,I:F.I,targetU:F.targetU,
+      tuned:F.tuned,Rvar:F.Rvar,slide:F.slide,observed:true}),
+    readout:F=>[{k:'当前电阻 R / Ω',v:String(F.R)},{k:'控制电压 / V',v:F.targetU.toFixed(2)},
+      {k:'实际电压 U / V',v:F.U.toFixed(3)},{k:'电流 I / A',v:F.I.toFixed(3)},
+      {k:'换后重调',v:F.tuned?'已真的拖过滑片':'尚未重新调节'}],
+    canRecord:tb128ResistanceGate,
+    stepRecordReady:CE.F128_READY.currentResistance,
+    motion:{idleHint:()=>'先断电点电阻卡换接，再闭合并拖滑片；电压没回到控制值时不能记。',
+      hint:()=>'换电阻只是改变一个条件；电压表回到控制值后，这组 R、I 才能用于比较。'},
+    prompt:()=>'至少三种电阻的实际电压是否都调回同一控制值？每次换电阻后你怎样调滑片？比较各组 R、I 与 R×I，再自己写结论。'
+  },
+  fuseAction:{
+    name:'观察保险丝的作用',chapter:'19.1 安全用电',
+    gear:['12 V 低压电源','铅锑合金保险丝','24 Ω 正常负载','6 Ω 故障负载','开关','导线'],guess:'g128c',
+    defaults:Object.assign({},CE.F128_DEFAULTS.fuseAction),
+    controls:TB128_CTLS,steps:()=>CE.F128_STEPS.fuseAction,chart:null,
+    cols:[{t:'次数',v:r=>String(r.n)},{t:'观察组',v:r=>r.phase==='blown'?'过流熔断后':'正常供电'},
+      {t:'负载',v:r=>r.load==='overload'?'并入故障负载':'正常负载'},
+      {t:'电流 I / A',v:r=>r.I.toFixed(3)},{t:'用电器电压 / V',v:r=>r.U.toFixed(1)},
+      {t:'保险丝',v:r=>r.blown?'已熔断':'未熔断'}],
+    sample:(F,n)=>({kind:'fuseAction',n,phase:F.blown?'blown':'normal',load:F.load,
+      I:F.I,U:F.U,blown:F.blown,heat:F.heat,observed:true}),
+    readout:F=>[{k:'负载等效电阻 / Ω',v:F.loadR.toFixed(1)},{k:'电路电流 I / A',v:F.I.toFixed(3)},
+      {k:'用电器电压 / V',v:F.U.toFixed(1)},{k:'保险丝',v:F.blown?'已熔断':'未熔断'},
+      {k:'实际观察熔断',v:F.observedBlown?'已看到':'未看到'}],
+    canRecord:F=>({ok:F.rig.recordOk,msg:F.rig.recordMsg}),
+    stepRecordReady:CE.F128_READY.fuseAction,
+    motion:{idleHint:()=>'点开关和负载卡做过流观察；熔丝会逐帧发热，熔断后再断电排故、更换。',
+      hint:()=>'发热进度只改变熔丝表现；熔断后电路断开、电流归零、用电器停止。'},
+    prompt:()=>'正常供电与过流熔断后，电流、保险丝和用电器各是什么状态？保险丝为什么能保护电路？更换前必须先做哪两件事？'
+  }
+};
+Object.assign(EXPS94,EXPS128);
+Object.assign(GUESSES,{
+  g128a:{q:'定值电阻不变，把滑片移到使电压变为原来的 2 倍，你猜电流会怎样？',
+    options:['也变为原来的 2 倍','保持不变','变为原来的一半'],answer:0},
+  g128b:{q:'电压保持相同，把 5 Ω 电阻换成 10 Ω，你猜电流会怎样？',
+    options:['变小','变大','不变'],answer:0},
+  g128c:{q:'电路中电流过大时，你猜串联的保险丝会怎样保护用电器？',
+    options:['先熔断并切断电路','让用电器一直工作','自动排除故障并恢复供电'],answer:0}
+});
+Object.keys(EXPS128).forEach(k=>{
+  TB94_KINDS[k]={name:EXPS128[k].name,cols:EXPS128[k].cols,wide:true,
+    summary:()=>'',chart:EXPS128[k].chart===null?false:undefined};
+});
+Object.assign(KINDS_WITH_SUMMARY,TB94_KINDS);
+/* 通用调度原读 F94_*；第 128 节只换教材与示意量来源，不复制调度代码。 */
+const TB128_RENDER_CONTROLS_BASE=TB94.renderControls;
+TB94.renderControls=function(){
+  TB128_RENDER_CONTROLS_BASE();
+  if(CE.F128_KEYS.indexOf(TB94.exp)>=0){
+    const n=document.getElementById('tbTextbook');if(n)n.textContent=CE.F128_TEXTBOOK[TB94.exp];
+  }
+};
+const TB128_RENDER_FRAME_BASE=TB94.renderFrame;
+TB94.renderFrame=function(){
+  TB128_RENDER_FRAME_BASE();
+  if(CE.F128_KEYS.indexOf(TB94.exp)>=0){
+    const n=document.getElementById('tbRule');
+    if(n)n.textContent='规律（教材）：'+TB94.frame(false).ruleText+'　'+CE.F128_DEMO;
+  }
+};
 /* 不带 ?exp= 直接打开课件时，课本实验页也能用；默认落第一课的静止帧。 */
 TB94.setExp(TB94.exp);
 /* 课本目录深链：?exp=chargeInteraction 等五个键直接落在那一课（单课模式）。 */
 if(TB94.isDeep(TOC_DEEP))TB94.applyDeep(TOC_DEEP);
 
+</script>
+<!-- 第一百二十五节：四条电学演示的画面内交互 -->
+<script>
+/* =========================================================================
+ * 第一百二十五节 · 四条电学演示的画面内交互与课堂体验（末尾独立块）
+ * 只改 TB94.p 这一份状态再调 TB94.renderFrame()，物理规则全在 circuit-engine.js，
+ * 画法全在 circuit-elements.js；这里不复制公式、不复制装置、不写实验名判断表。
+ * 参考《电学四项演示实验.html》的交互／功能／体验：点画面实物、自动对照、
+ * 演示时钟加速、到时自动记录、换组恢复相同初温、对照柱、模型边界提示。
+ * ========================================================================= */
+(function(){
+'use strict';
+const CE=window.CircuitEngine,TB=window.__TB94__,IC=window.InquiryCore;
+if(!CE||!TB||!IC||!CE.F125_KEYS)return;
+const KEYS=CE.F125_KEYS,HEAT=CE.F125_HEAT,METER=CE.F125_METER,LAMP=CE.F125_LAMP;
+const $=s=>document.querySelector(s);
+const is125=()=>KEYS.indexOf(TB.exp)>=0&&TB.active;
+const endT=k=>(k==='meterDiscCompare'?METER.compareTime
+  :k==='bulbVoltageBrightness'?0:HEAT.tEnd);
+/* 自动对照的阶段表：只列「换哪个条件」，教材步骤与读数仍由同一份内核帧给。 */
+const AUTO=Object.freeze({
+  meterDiscCompare:Object.freeze([{appliance:'led',step:'led'},{appliance:'dryer',step:'dryer'}]),
+  jouleHeatR:Object.freeze([{current:0.6,step:'heat'},{current:0.3,step:'compare'}]),
+  jouleHeatI:Object.freeze([{current:0.3,step:'heat'},{current:0.6,step:'compare'}])
+});
+const AUTO_LABEL=Object.freeze({meterDiscCompare:'自动对照：各通电 30 s',
+  jouleHeatR:'自动对照：各加热 60 s',jouleHeatI:'自动对照：各加热 60 s'});
+let auto=null,raf=0,last=0,lastPaint=0;
+const toast=s=>{if(typeof window.showToast==='function')window.showToast(s)};
+/* 对照柱只读「学生真正记下的那几组」，不另存一份假数据。 */
+function syncBars(){
+  if(!is125())return;
+  const k=TB.exp,rs=(typeof state!=='undefined'&&Array.isArray(state.records))
+    ?state.records.filter(r=>r&&r.kind===k):[],b={};
+  if(k==='meterDiscCompare'){
+    rs.forEach(r=>{if(r.appliance==='led')b.led=Math.max(b.led||0,Number(r.revs)||0);
+      if(r.appliance==='dryer')b.dryer=Math.max(b.dryer||0,Number(r.revs)||0)});
+  }else if(k==='bulbVoltageBrightness'){
+    rs.forEach(r=>{b[String(r.U)]=Math.max(b[String(r.U)]||0,Number(r.P)||0)});
+  }else if(k==='jouleHeatR'){
+    const r=rs[rs.length-1];if(r){b.a=Number(r.hA)||0;b.b=Number(r.hB)||0}
+  }else if(k==='jouleHeatI'){
+    rs.forEach(r=>{const key=Number(r.I)<=HEAT.currents[0]?'low':'high';
+      b[key]=Math.max(b[key]||0,Number(r.Q1)||0)});
+  }
+  TB.p.bars=b;
+}
+const RENDER_FRAME_BASE=TB.renderFrame;
+TB.renderFrame=function(){syncBars();RENDER_FRAME_BASE()};
+/* 参考作品的三件工具：自动对照、演示时钟加速、复位；都放在画面下方的工具条里，
+ * 不另起一套控件区下拉。学生能直接在画面里操作的开关／档位仍画在 SVG 上。 */
+const MOTION_BASE=TB.renderMotion;
+TB.renderMotion=function(S){
+  if(!is125())return MOTION_BASE(S);
+  const k=TB.exp,host=$('#tbMotion');if(!host)return;
+  const scale=Number(TB.p.timeScale)||10,scales=CE.F125_SCALES;
+  let s='';
+  if(AUTO[k])s+=`<button class="btn pri" data-i125="auto" id="i125Auto">`
+    +`${auto?'■ 停止自动对照':'▶ '+AUTO_LABEL[k]}</button>`;
+  if(k!=='bulbVoltageBrightness')
+    s+=scales.map(x=>`<button class="btn${x===scale?' on':''}" data-i125="scale" data-i125-scale="${x}">`
+      +`${x}×</button>`).join('');
+  s+=`<button class="btn" data-i125="reset" id="i125Reset">复位</button>`;
+  s+=`<span class="tb-motion-txt" data-i125-hint="1">${hintText()}</span>`;
+  host.innerHTML=s;
+};
+function hintText(){
+  const k=TB.exp;
+  if(auto)return '自动对照第 '+(auto.idx+1)+'/'+AUTO[k].length+' 组 · '
+    +(TB.p.on?'计时中':'已暂停，再闭合画面开关继续这一组');
+  if(k==='meterDiscCompare')return '点画面里的用电器和开关，或用自动对照各通电 30 s；时钟加速只缩短等待。';
+  if(k==='bulbVoltageBrightness')return '点画面上的 24／36／40 V 电源档位或开关，逐档读 U、I、P 并各记一组。';
+  if(k==='jouleHeatR')return '点两容器之间的开关通电 60 s，或换电流再做一组；Δh 是课堂示意量。';
+  return '点容器左侧的开关通电 60 s，或用自动对照各加热 60 s；第二组恢复相同初温。';
+}
+function setParams(o){Object.assign(TB.p,o);TB.renderFrame()}
+function stopAuto(){auto=null;stopTick()}
+function resetSession(keep){
+  const d=Object.assign({},CE.F125_DEFAULTS[TB.exp]);
+  if(keep)Object.keys(keep).forEach(k=>{d[k]=keep[k]});
+  setParams(d);
+}
+function switchHit(){
+  if(!is125())return;
+  const k=TB.exp,T=endT(k);
+  /* 到时再点开关＝重新做一组；参考作品也是「本次计时与转数归零」。 */
+  if(T&&Number(TB.p.t)>=T-1e-6)setParams({t:0,on:true});
+  else setParams({on:!TB.p.on});
+  /* 手动通电与自动对照共用同一条计时循环：只写 TB94.p.t 再重画同一份帧。 */
+  if(TB.p.on&&T)startTick();else stopTick();
+}
+function hit(name){
+  if(!is125())return;
+  const k=TB.exp,parts=name.split(':'),a=parts[0],v=parts[1];
+  if(a==='switch'){switchHit();return}
+  if(a==='appliance'&&k==='meterDiscCompare'&&CE.F125_APPLIANCE[v]){
+    stopAuto();setParams({appliance:v,t:0,on:false,step:v==='led'?'led':'dryer'});return}
+  if(a==='volt'&&k==='bulbVoltageBrightness'&&LAMP.volts.indexOf(Number(v))>=0){
+    const U=Number(v);setParams({U,on:true,t:0,
+      step:({24:'low',36:'rated',40:'high'})[String(U)]});return}
+  if(a==='current'&&(k==='jouleHeatR'||k==='jouleHeatI')&&HEAT.currents.indexOf(Number(v))>=0){
+    stopAuto();setParams({current:Number(v),t:0,on:false,step:'check'});return}
+}
+/* 画面内操作：挂在 SVG 本身的捕获阶段委托，重画 innerHTML 不丢事件。 */
+const board=$('#tbBoard');
+if(board)board.addEventListener('pointerdown',e=>{
+  if(!is125())return;
+  const t=e.target&&e.target.closest?e.target.closest('[data-e125-hit]'):null;
+  if(!t)return;
+  e.preventDefault();e.stopImmediatePropagation();hit(t.dataset.e125Hit);
+},true);
+/* 参考作品支持回车断合电路：不在输入框里时，Enter/空格等于点画面开关。 */
+document.addEventListener('keydown',e=>{
+  if(!is125()||e.repeat)return;
+  const n=e.target&&e.target.tagName;
+  if(n==='INPUT'||n==='TEXTAREA'||n==='SELECT')return;
+  if(e.key==='Enter'||e.key===' '){e.preventDefault();switchHit()}
+});
+/* 教材步骤条点一步，带出这一步对应的条件（撤下拉后仍同源，不另建第二套 UI）。 */
+const steps=$('#tbSteps');
+const STEP_LINKS=Object.freeze({
+  meterDiscCompare:Object.freeze({observe:{appliance:'led',t:0,on:false},
+    led:{appliance:'led',on:false},dryer:{appliance:'dryer',on:false},judge:{on:false}}),
+  bulbVoltageBrightness:Object.freeze({low:{U:24,on:true},rated:{U:36,on:true},
+    high:{U:40,on:true},judge:{on:true}}),
+  jouleHeatR:Object.freeze({check:{t:0,on:false},heat:{on:false},compare:{on:false},judge:{on:false}}),
+  jouleHeatI:Object.freeze({check:{t:0,on:false},heat:{on:false},compare:{on:false},judge:{on:false}})
+});
+if(steps)steps.addEventListener('click',e=>{
+  if(!is125())return;
+  const t=e.target&&e.target.closest?e.target.closest('[data-tb94-step]'):null;if(!t)return;
+  stopAuto();
+  const L=STEP_LINKS[TB.exp]||{},o=L[t.dataset.tb94Step];
+  if(o)Object.assign(TB.p,o);
+},true);
+/* 工具条：自动对照／时钟倍率／复位 */
+const motion=$('#tbMotion');
+if(motion)motion.addEventListener('click',e=>{
+  const t=e.target&&e.target.closest?e.target.closest('[data-i125]'):null;
+  if(!t||!is125())return;
+  const a=t.dataset.i125;
+  if(a==='scale'){setParams({timeScale:Number(t.dataset.i125Scale)});return}
+  if(a==='reset'){stopAuto();resetSession();toast('已复位：计时与读数归零，记录表保留');return}
+  if(a==='auto'){if(auto)stopAuto();else startAuto();TB.renderFrame()}
+});
+function startAuto(){
+  const k=TB.exp,A=AUTO[k];if(!A)return;
+  state.records=[];state.conclusion='';
+  IC.renderDataPanel();
+  auto={idx:0};
+  Object.assign(TB.p,CE.F125_DEFAULTS[k],A[0],{t:0,on:true,bars:{}});
+  TB.renderFrame();startTick();
+  toast(AUTO_LABEL[k]+'：第一组开始');
+}
+/* 到时自动记一组：走公共做中学的真人记录路径，不自己往表格塞数据。 */
+function recordNow(){
+  const before=(state.records||[]).length;
+  IC.recordReading();
+  return (state.records||[]).length>before;
+}
+function stageDone(){
+  const k=TB.exp,T=endT(k);
+  TB.p.t=T;TB.p.on=false;
+  TB.renderFrame();          /* 先让读数停在整 30 / 60 s，再交给记录闸门 */
+  const ok=recordNow();
+  if(!ok)toast('这一组没能记进表格：请先满足记录条件');
+  if(!auto){TB.renderFrame();return}
+  const A=AUTO[k],i=auto.idx+1;
+  if(i>=A.length){auto=null;toast('两组对照完成：比较相同时间的读数');TB.renderFrame();return}
+  auto.idx=i;
+  /* 第二组恢复相同初温：t 归零、条件换、开关重合，读数与柱一起重画。 */
+  Object.assign(TB.p,A[i],{t:0,on:true});
+  TB.renderFrame();startTick();
+  toast('第一组已记录，条件已归位，第二组开始');
+}
+function tick(ts){
+  if(!TB.p.on||!is125()||!endT(TB.exp)){raf=0;last=0;return}
+  if(!last)last=ts;
+  const dt=Math.min(0.1,(ts-last)/1000);last=ts;
+  const T=endT(TB.exp),scale=Number(TB.p.timeScale)||1;
+  TB.p.t=Math.min(T,Number(TB.p.t||0)+dt*scale);
+  if(ts-lastPaint>80){lastPaint=ts;TB.renderFrame()}
+  if(TB.p.t>=T-1e-6){raf=0;last=0;stageDone();return}
+  raf=requestAnimationFrame(tick);
+}
+function startTick(){stopTick();last=0;lastPaint=0;raf=requestAnimationFrame(tick)}
+function stopTick(){if(raf){cancelAnimationFrame(raf);raf=0}last=0}
+/* 换课／换视图：自动对照停下，不留上一课在跑的计时器。 */
+const SET_EXP_BASE=TB.setExp;
+TB.setExp=function(k){stopAuto();SET_EXP_BASE(k);TB.renderFrame()};
+window.__I125__={config:()=>({AUTO,AUTO_LABEL,STEP_LINKS}),hit,startAuto,resetSession,
+  syncBars,is125,auto:()=>auto,recordNow,stopAuto};
+/* 独立块在宿主之后执行：把首帧按 125 的工具条与对照柱重画一次。 */
+if(is125())TB.renderFrame();
+})();
+</script>
+<!-- 第一百二十八节：两条电学探究与保险丝的画面内交互 -->
+<script>
+/* =========================================================================
+ * 第一百二十八节 · 三条电学实验的画面内交互（末尾独立块）
+ * 只改 TB94.p 这一份状态；电学计算仍在内核，装置仍在元件层，记录仍走公共做中学。
+ * 关键门槛：换电阻必须断电；tuned 只能由真实拖滑片建立；熔断必须逐帧看到。
+ * ========================================================================= */
+(function(){
+'use strict';
+const CE=window.CircuitEngine,TB=window.__TB94__,IC=window.InquiryCore;
+if(!CE||!TB||!IC||!CE.F128_KEYS)return;
+const KEYS=CE.F128_KEYS,$=s=>document.querySelector(s);
+const is128=()=>KEYS.indexOf(TB.exp)>=0&&TB.active;
+const explore=()=>TB.exp==='currentVoltage'||TB.exp==='currentResistance';
+const toast=s=>{if(typeof window.showToast==='function')window.showToast(s)};
+let drag=null,raf=0,last=0,lastPaint=0;
+function render(){TB.recalcKeepMotion()}
+function setParams(o){Object.assign(TB.p,o);render();syncHeat()}
+function stopHeat(){if(raf){cancelAnimationFrame(raf);raf=0}last=0}
+function switchExplore(){
+  if(TB.p.on){setParams({on:false,step:TB.exp==='currentVoltage'?'safe':'change'});return}
+  if(!TB.p.safe&&Number(TB.p.slide)<.999){
+    toast('闭合前先把滑片拖到最大阻值处，再点开关。');return;
+  }
+  const o={on:true,safe:true};
+  if(TB.exp==='currentVoltage')o.step='measure';
+  else o.step=TB.p.tuned?'measure':'adjust';
+  setParams(o);
+}
+function switchFuse(){setParams({on:!TB.p.on,step:TB.p.blown?'blown':(TB.p.load==='overload'?'overload':'normal')})}
+function changeResistor(R){
+  if(TB.exp!=='currentResistance'||CE.F128_RESISTORS.indexOf(R)<0)return;
+  if(TB.p.on){toast('更换定值电阻前必须先点开关断电。');return}
+  if(TB.p.R===R){toast('当前已经接入 '+R+' Ω；可以点另一种电阻卡。');return}
+  setParams({R,on:false,tuned:false,step:'change'});
+  toast('已换 '+R+' Ω：闭合开关后还要重新拖滑片，调回同一控制电压。');
+}
+function cycleResistor(){
+  const a=CE.F128_RESISTORS,i=a.indexOf(Number(TB.p.R));
+  changeResistor(a[(i+1+a.length)%a.length]);
+}
+function changeLoad(load){
+  if(TB.exp!=='fuseAction')return;
+  if(TB.p.blown){
+    if(load!=='normal'){toast('保险丝已熔断，先断电并排除故障。');return}
+    if(TB.p.on){toast('先点开关断电，再撤掉故障负载。');return}
+    setParams({load:'normal',step:'clear'});toast('故障负载已撤掉；现在可以点保险丝更换。');return;
+  }
+  setParams({load,heat:load==='normal'?0:TB.p.heat,step:load==='normal'?'normal':'overload'});
+}
+function replaceFuse(){
+  if(TB.exp!=='fuseAction')return;
+  if(!TB.p.blown){toast('保险丝还没熔断，不需要更换。');return}
+  if(TB.p.on){toast('更换保险丝前必须先断电。');return}
+  if(TB.p.load!=='normal'){toast('先撤掉造成过流的故障负载，再更换。');return}
+  setParams({heat:0,blown:false,observedBlown:false,replaced:true,on:false,step:'normal'});
+  toast('新保险丝已装好，故障也已排除；可以重新闭合开关。');
+}
+function hit(name){
+  if(!is128())return;
+  if(name==='switch'){explore()?switchExplore():switchFuse();return}
+  if(name==='fuse'){replaceFuse();return}
+  if(name==='cycleR'){cycleResistor();return}
+  const a=name.split(':');
+  if(a[0]==='R')changeResistor(Number(a[1]));
+  if(a[0]==='load')changeLoad(a[1]);
+}
+/* 直接拖 SVG 滑片。重画后命中节点会换，所以移动与松手统一挂 window；
+ * tuned 只有指针真的移动过且当前帧到控制电压时才置真，不能由终态反推。 */
+function slideTo(clientX){
+  if(!drag||!explore())return;
+  if(Math.abs(clientX-drag.x)>2)drag.moved=true;
+  const track=$('#tbBoard [data-e128-slide-track]');if(!track)return;
+  const r=track.getBoundingClientRect(),slide=Math.max(0,Math.min(1,(clientX-r.left)/r.width));
+  TB.p.slide=Math.round(slide*100)/100;
+  TB.p.step=TB.exp==='currentVoltage'?'measure':'adjust';
+  if(TB.exp==='currentResistance'&&TB.p.on&&drag.moved){
+    const F=CE.currentResistanceFrame(TB.p);if(F.atTarget)TB.p.tuned=true;
+  }
+  render();
+}
+const board=$('#tbBoard');
+if(board)board.addEventListener('pointerdown',e=>{
+  if(!is128())return;
+  const t=e.target&&e.target.closest?e.target.closest('[data-e128-hit],[data-e125-hit]'):null;if(!t)return;
+  const name=t.dataset.e128Hit||t.dataset.e125Hit;
+  if(name==='slide'){
+    e.preventDefault();e.stopImmediatePropagation();
+    drag={x:e.clientX,y:e.clientY,moved:false,id:e.pointerId};return;
+  }
+  e.preventDefault();e.stopImmediatePropagation();hit(name);
+},true);
+window.addEventListener('pointermove',e=>{if(drag&&e.pointerId===drag.id){e.preventDefault();slideTo(e.clientX)}},true);
+window.addEventListener('pointerup',e=>{
+  if(!drag||e.pointerId!==drag.id)return;
+  const moved=drag.moved;drag=null;
+  if(moved&&TB.exp==='currentResistance'){
+    const F=CE.currentResistanceFrame(TB.p);
+    toast(F.atTarget?'电压已调回控制值，可以记这一组。':'还没调回控制电压，继续拖滑片。');
+  }
+},true);
+window.addEventListener('pointercancel',()=>{drag=null},true);
+window.addEventListener('blur',()=>{drag=null});
+/* 保险丝发热逐帧推进。只有这一帧确实过流才计时；断电或撤故障会停下。 */
+function heatTick(ts){
+  if(!is128()||TB.exp!=='fuseAction'||!TB.p.on||TB.p.blown||TB.p.load!=='overload'){raf=0;last=0;return}
+  const F=CE.fuseActionFrame(TB.p);if(!F.over){raf=0;last=0;return}
+  if(!last)last=ts;const dt=Math.min(.08,(ts-last)/1000);last=ts;
+  TB.p.heat=Math.min(1,Number(TB.p.heat||0)+dt*CE.F128_SUPPLY.fuseHeatRate);
+  if(TB.p.heat>=1){
+    TB.p.blown=true;TB.p.observedBlown=true;TB.p.step='blown';
+    raf=0;last=0;render();toast('保险丝熔断：电路切断，电流为 0，用电器停止工作。');return;
+  }
+  if(ts-lastPaint>70){lastPaint=ts;render()}
+  raf=requestAnimationFrame(heatTick);
+}
+function syncHeat(){
+  if(!is128()||TB.exp!=='fuseAction'){stopHeat();return}
+  const F=CE.fuseActionFrame(TB.p);
+  if(F.over&&!F.blown){if(!raf){last=0;lastPaint=0;raf=requestAnimationFrame(heatTick)}}else stopHeat();
+}
+/* 步骤条只恢复到可操作状态，不直接伪造“已调压／已熔断”。 */
+const steps=$('#tbSteps');
+if(steps)steps.addEventListener('click',e=>{
+  if(!is128())return;
+  const t=e.target&&e.target.closest?e.target.closest('[data-tb94-step]'):null;if(!t)return;
+  e.preventDefault();e.stopImmediatePropagation();
+  const s=t.dataset.tb94Step,k=TB.exp;
+  if(k==='currentVoltage'){
+    if(s==='safe')setParams({step:'safe',on:false,slide:1,safe:false});
+    else if(s==='measure')setParams({step:'measure'});
+    else setParams({step:'judge',on:false});
+  }else if(k==='currentResistance'){
+    if(s==='safe')setParams({step:'safe',on:false,slide:1,safe:false,tuned:false});
+    else if(s==='change')setParams({step:'change',on:false,tuned:false});
+    else if(s==='judge')setParams({step:'judge',on:false});
+    else setParams({step:s});
+  }else{
+    if(s==='normal'&&!TB.p.blown)setParams({step:'normal',load:'normal',heat:0,on:false});
+    else if(s==='overload'&&!TB.p.blown)setParams({step:'overload',load:'overload'});
+    else if(s==='clear'&&TB.p.blown)setParams({step:'clear',on:false});
+    else if(s==='judge')setParams({step:'judge',on:false});
+    else toast('这一步要靠实际观察完成，不能直接跳到熔断终态。');
+  }
+},true);
+const SET_EXP_BASE=TB.setExp;
+TB.setExp=function(k){stopHeat();drag=null;SET_EXP_BASE(k);syncHeat()};
+window.__I128__={is128,hit,changeResistor,changeLoad,replaceFuse,syncHeat,stopHeat,
+  dragging:()=>drag,heating:()=>!!raf};
+if(is128())syncHeat();
+})();
 </script>
 </body>
 </html>

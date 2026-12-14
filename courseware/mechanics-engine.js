@@ -858,8 +858,10 @@ function liquidPressureSteps(rho,h,tubeRho,g){
 const ATMOS_G=9.8;
 const ATMOS=Object.freeze({p0:101300,rhoHg:13600,rhoWater:1000,g:ATMOS_G,
   hHg:0.760,hWater:10.336,tubeHg:1.0,tubeWater:12.0,
-  // 滑杆上限也是内核量程，元件表与画面都读这一份，别在元件表里再写死 60。
-  tiltSliderMax:60,tiltStep:5});
+  // 管顶拖拽仍读同一角度量程；管身升降只改变器材位置与管口浸没深度，不改 h。
+  tiltSliderMax:60,tiltStep:5,
+  // 水银槽高 52 px：管口初始浸没 30 px，升降后仍保留 12–48 px 浸没深度。
+  mouthImmersion:30,mouthMin:12,mouthMax:48,liftMin:-18,liftMax:18,liftStep:1});
 const ATMOS_RULE='人教版八下 9.3：长约 1 m、一端封闭的玻璃管灌满水银后倒插水银槽，管内水银面上方是真空，管内外水银面的竖直高度差约 760 mm，p₀=ρ汞gh≈1.013×10⁵ Pa。玻璃管倾斜、变粗变细、稍提起或压下（管口不离开液面），竖直高度差都不变；管内混入空气测值偏小；管顶凿孔后与水银槽构成连通器，液面降到相平。易错：「水银柱高度」是管内外液面的竖直高度差，不是柱长。';
 function torricelliFrame(p){
   const water=p.fluid==='water';
@@ -867,6 +869,8 @@ function torricelliFrame(p){
   const tubeLen=water?ATMOS.tubeWater:ATMOS.tubeHg;
   const th=Math.max(0,Math.min(ATMOS.tiltSliderMax,num(p.tilt)))*Math.PI/180;
   const air=p.air==='on',hole=p.hole==='on';
+  const lift=Math.max(ATMOS.liftMin,Math.min(ATMOS.liftMax,num(p.lift))),
+    mouthDepth=ATMOS.mouthImmersion-lift;
   const hIdeal=round(ATMOS.p0/(rho*ATMOS.g),4);   // 汞 0.760 m / 水 10.336 m
   // 混入空气：管顶不再是真空，液柱被压下去一些（教材只要求定性「测值偏小」）。
   let h=round(hIdeal*(air?0.82:1),4);
@@ -886,7 +890,7 @@ function torricelliFrame(p){
     :air?'管内混入空气：管顶不再是真空，液柱变矮，测出的大气压偏小'
     :full?'〔拓展〕管长不够：倾斜后柱长超过管长，液体充满整根管，上方没有真空，这组测量无效'
     :'管上方是真空，竖直高度差由大气压决定，与倾斜、粗细、上下移动无关';
-  return {fluid:water?'water':'mercury',rho,tubeLen,tilt:num(p.tilt),
+  return {fluid:water?'water':'mercury',rho,tubeLen,tilt:num(p.tilt),lift,mouthDepth,
     tiltMax,air,hole,hIdeal,h:hNow,colLen:colNow,full,pMeasured,valid,verdict,
     p0:ATMOS.p0,g:ATMOS.g,
     // 换水：同一大气压能托起的水柱，教材要求答「约 10.3 m」
@@ -4099,6 +4103,8 @@ function solve(kind,p){
   if(B99_KINDS.includes(kind))return b99Solve(kind,p);
   /* 第一百节：第二十一章四课走同一份 i100Frame，不在大 switch 里再堆 4 个 case。 */
   if(I100_KINDS.includes(kind))return i100Solve(kind,p);
+  /* 第一百二十七节：15 课统一读 f127Frame，不在 switch 另算。 */
+  if(F127_KINDS.includes(kind))return f127Solve(kind,p);
   const V={};
   let text='',verdict='',ok=false;
   switch(kind){
@@ -4428,6 +4434,7 @@ function solve(kind,p){
       // 不能把课本常量 101300 摆在第一个，学生改倾角后读数区纹丝不动。
       V.pMeasured=F.pMeasured;V.h=F.h;V.colLen=F.colLen;V.p0=F.p0;
       V.tilt=F.tilt;V.tiltMax=F.tiltMax;V.tubeLen=F.tubeLen;
+      V.lift=F.lift;V.mouthDepth=F.mouthDepth;
       V.valid=F.valid?1:0;V.full=F.full?1:0;V.air=F.air?1:0;V.hole=F.hole?1:0;
       text=`p₀=ρ${F.fluid==='water'?'水':'汞'}gh=${F.rho}×${F.g}×${F.h} = ${F.pMeasured} Pa；`
         +`柱长 L=h/cosθ=${F.colLen} m，竖直高度差 ${F.h} m`;
@@ -4805,8 +4812,17 @@ function emParams(kind,p){
        * 默认探针不能沿用奥斯特的 (-1.0,-0.8)，否则磁针的 N 字正好压在这行字上。 */
       q.x=q.x===undefined||q.x===null||q.x===''?-1.6:emcl(Number(q.x)||0,EM109_EXPLORE.xMin,EM109_EXPLORE.xMax);
       q.y=q.y===undefined||q.y===null||q.y===''?-1.5:emcl(Number(q.y)||0,EM109_EXPLORE.yMin,EM109_EXPLORE.yMax);break;
-    case 'solenoidDistribution':one('step',['filings','needles','reverse','rewind'],'filings');one('winding',['a','b'],'a');one('current',['cw','ccw'],'ccw');break;
-    case 'electromagnet':one('step',['base','current','turns','core'],'base');one('current',['small','large'],'small');one('turns',['few','many'],'few');one('core',['wood','copper','iron'],'iron');break;
+    case 'solenoidDistribution':one('step',['filings','needles','reverse','rewind'],'filings');one('winding',['a','b'],'a');one('current',['cw','ccw'],'ccw');
+      /* 第一百二十节：参考页的通断／磁感线／铁屑显示开关与四个探针预设；
+       * 教材顺序是先看铁屑与小磁针，故磁感线默认不显示。 */
+      one('power',['on','off'],'on');one('showLines',['on','off'],'off');
+      one('showFilings',['on','off'],'on');
+      one('probeKey',['right','left','above','inside','custom'],'right');
+      q.x=q.x===undefined||q.x===null||q.x===''?1.93:emcl(Number(q.x)||0,EM109_EXPLORE.xMin,EM109_EXPLORE.xMax);
+      q.y=q.y===undefined||q.y===null||q.y===''?0:emcl(Number(q.y)||0,EM109_EXPLORE.yMin,EM109_EXPLORE.yMax);break;
+    case 'electromagnet':one('step',['base','current','turns','core'],'base');one('current',['small','large'],'small');one('turns',['few','many'],'few');one('core',['wood','copper','iron'],'iron');
+      /* 第一百二十节：A／B 同时通断电与三个快捷对照（控制变量法），旧四步一字未动。 */
+      one('power',['on','off'],'on');one('preset',['same','current','turns','core'],'same');break;
     case 'wireForce':one('current',['a','b'],'a');one('field',['Nup','Sup'],'Nup');one('power',['on','off'],'on');one('level',['weak','strong'],'weak');one('step',['on','reverse','magnet','both'],'on');break;
     case 'coilTwist':one('start',['a','b','c'],'a');one('power',['on','off'],'on');
       /* 第一百一十六节：参考页「显示复选」与拖画面改角度，默认 null＝仍按教材逐帧播放，
@@ -4816,10 +4832,19 @@ function emParams(kind,p){
         :emcl(Number(q.angle)||0,EM116_TWIST.angleMin,EM116_TWIST.angleMax);break;
     case 'motorContinuous':one('mode',['scrape','commutator','slips','balance'],'commutator');one('current',['a','b'],'a');one('field',['Nup','Sup'],'Nup');one('level',['weak','strong'],'weak');one('nudge',['yes','no'],'yes');
       /* 第一百一十一节：参考站 electric-motor 页三场景与「显示」复选，按配置净化。 */
-      one('scene',EM109_EXPLORE.scenesMotor,'motor');one('marks',EM109_EXPLORE.marks,'all');break;
+      one('scene',EM109_EXPLORE.scenesMotor,'motor');one('marks',EM109_EXPLORE.marks,'all');
+      /* 第一百二十二节：教材「给线圈通电」「闭合开关」的通断由画面里的公共开关元件写，
+       * 下方控件区不新增电源下拉；q.angle 与 116 节同款是手动观察角，不进记录表。 */
+      one('power',['on','off'],'on');
+      q.angle=q.angle===undefined||q.angle===null||q.angle===''||!Number.isFinite(Number(q.angle))?null
+        :emcl(Number(q.angle)||0,EM122_MOTOR.angleMin,EM122_MOTOR.angleMax);break;
     /* 第一百零九节回补：教材「感应电流方向跟导体运动方向和磁场方向有关」，
      * left/right 是同一种切割方式的两个方向；旧版只有 leftright 一个，做不出「只改运动方向」。 */
     case 'inductionCondition':one('switch',['closed','open'],'closed');one('pole',['Nup','Sup'],'Nup');one('motion',['still','updown','leftright','left','right','diagonal','magnet'],'leftright');
+      /* 第一百二十一节：教材记录表七组快捷对照、手动移动导线 ab 的滑杆／拖拽，
+       * 以及电流方向示意曲线；三个教材自变量枚举一字不动。 */
+      one('row',['','r1','r2','r3','r4','r5','r6','r7'],'');
+      q.drag=emcl(Number(q.drag)||0,-1,1);break;
       /* 第一百一十一节：参考站 electromagnetic-induction 页两场景与「画面标注」复选。 */
       one('scene',EM109_EXPLORE.scenesInduct,'cut');one('marks',EM109_EXPLORE.marks,'all');break;
     case 'handGenerator':one('speed',['slow','fast'],'slow');one('load',['lamp','meter','leds'],'lamp');one('step',['lamp','meter','leds'],'lamp');
@@ -4915,8 +4940,10 @@ function emPhysics(kind,q){
        * 若把乙判成不能动，学生就永远记不满结论闸门要求的三组。 */
       R.equilibrium=90;R.canRun=q.power==='on';
       R.finalAngle=90;R.turn=q.start==='a'?'顺时针转过一个角度':q.start==='b'?'不动（平衡位置）':'逆时针转回平衡位置';
-      R.statusText=`图 20.4-5 ${({a:'甲',b:'乙',c:'丙'})[q.start]}位置闭合开关：线圈${R.turn}，`
-        +`最后停在平衡位置附近。线框能转过一个角度，但不能持续转动；把三个位置各记一组。`;
+      /* 第一百二十三节：画面里那只电源开关能直接点，状态栏不能还一律写「闭合开关」。 */
+      R.statusText=`图 20.4-5 ${({a:'甲',b:'乙',c:'丙'})[q.start]}位置`
+        +(q.power==='off'?'断开开关：线圈中没有电流，不受磁场力，不会转动。合上画面里的电源开关再做甲乙丙三组。'
+          :`闭合开关：线圈${R.turn}，最后停在平衡位置附近。线框能转过一个角度，但不能持续转动；把三个位置各记一组。`);
       break;}
     case 'motorContinuous':{
       R.mode=q.mode;R.current=q.current;R.field=q.field;R.level=q.level;R.nudge=q.nudge;
@@ -4924,14 +4951,23 @@ function emPhysics(kind,q){
       /* 第一百零九节回补：教材「给线圈通电并用手轻推一下」——只刮半周漆皮的线圈停在
    * 绝缘半周时也不会自己起动；nudge 控件之前只对 balance 生效。 */
   const stuck=(q.mode==='balance'||q.mode==='scrape')&&q.nudge==='no';
-      R.continuous=(q.mode==='commutator'||q.mode==='scrape')&&!stuck;
-      R.canRun=R.continuous||q.mode==='slips'||stuck;
-      R.rate=emf((q.level==='strong'?2:1)*(R.continuous?1:0.35),2);
+      /* 第一百二十二节：断开电路＝线圈中没有电流、不受力，不能连续转动；
+       * 画面、观察卡、状态栏、读数、记录表仍读同一份 R，不各算一套。 */
+      R.closed=q.power!=='off';R.power=q.power;
+      R.continuous=R.closed&&(q.mode==='commutator'||q.mode==='scrape')&&!stuck;
+      R.canRun=R.closed&&(R.continuous||q.mode==='slips'||stuck);
+      R.rate=R.closed?emf((q.level==='strong'?2:1)*(R.continuous?1:0.35),2):0;
       R.modeName=({scrape:'一端漆皮只刮半周（半周供电）',commutator:'换向器（两个铜半环＋电刷）',
         slips:'两个滑环（没有换向器）',balance:'停在平衡位置'})[q.mode];
-      R.statusText=`${R.modeName}${stuck?'，没有用手轻推一下':''}：线圈`
-        +`${R.continuous?'能连续转动，转向'+(R.spin>0?'顺时针':'逆时针'):'不能连续转动，在平衡位置附近摆动后停下'}`
-        +`（转速为示意量）。换向器在刚转过平衡位置时自动改变线圈中的电流方向，转子是线圈、定子是磁体。`;
+      R.statusText=R.closed?(q.scene==='wire'
+        ?'通电导线受力：导线 ab 中的电流方向或磁感线方向只改一个，受力方向就反过来（教材 20.4 演示）。'
+        :q.scene==='coil'
+          ?'通电线圈扭转：线圈两边电流方向相反、受力也相反，转到平衡位置就不转了（图 20.4-5）。'
+          :`${R.modeName}${stuck?'，没有用手轻推一下':''}：线圈`
+            +`${R.continuous?'能连续转动，转向'+(R.spin>0?'顺时针':'逆时针'):'不能连续转动，在平衡位置附近摆动后停下'}`
+            +`（转速为示意量）。换向器在刚转过平衡位置时自动改变线圈中的电流方向，转子是线圈、定子是磁体。`)
+        :'电路断开：'+(q.scene==='wire'?'导线 ab 中':'线圈中')+'没有电流，'
+          +(q.scene==='motor'?'不能连续转动':'没有磁场力')+'（点画面里的电路开关合上）。';
       break;}
     case 'inductionCondition':{
       const cut=['leftright','left','right','diagonal','magnet'].includes(q.motion),closed=q.switch==='closed';
@@ -5006,6 +5042,9 @@ function emFrame(kind,p,u){
   if(typeof em115Augment==='function')em115Augment(kind,q,R,F);
   if(typeof em116Augment==='function')em116Augment(kind,q,R,F);
   if(typeof em118Augment==='function')em118Augment(kind,q,R,F);
+  if(typeof em120Augment==='function')em120Augment(kind,q,R,F);
+  if(typeof em121Augment==='function')em121Augment(kind,q,R,F);
+  if(typeof em122Augment==='function')em122Augment(kind,q,R,F);
   F.readout=emReadout(kind,R,F);
   return F;
 }
@@ -5016,7 +5055,11 @@ function emReadout(kind,R,F){
     case 'oersted':return {'磁针偏角 / °（示意）':F.needleAngle,'通电为 1':R.on?1:0,'电流向北为 1':R.direction==='north'?1:0};
     case 'solenoidField':return {'N 极指向 / °（示意）':F.needleAngle,'匝数':R.turns,'强弱 / 示意':R.strength};
     case 'solenoidDistribution':return {'N 极指向 / °（示意）':F.needleAngle,'铁屑成形为 1':1,'铁屑能定方向为 1':0};
-    case 'electromagnet':return {'吸起大头针 / 枚（示意）':F.pins,'磁性强弱 / 示意':R.magnet,'插铁棒为 1':R.core==='iron'?1:0};
+    /* 第一百二十节放大复核：A/B 并排后每侧最多画 18 枚，旧的单组读数还写 24 枚，
+     * 画面与读数不同源；改成三张卡分别读本帧的 A 枚数、B 枚数与是否插铁棒。 */
+    case 'electromagnet':return {'A 吸起 / 枚（示意）':F.em120?F.em120.pinsA:0,
+      'B 吸起 / 枚（示意）':F.em120?F.em120.pinsB:Math.round(emcl(F.pins||0,0,18)),
+      '插铁棒为 1':R.core==='iron'?1:0};
     case 'wireForce':return {'导线位移 / 示意':F.abX,'受力 / 示意':R.force,'通电为 1':R.power==='on'?1:0};
     case 'coilTwist':return {'线圈转角 / °（示意）':F.coilAngle,'平衡位置 / °':90,'能持续转为 1':0};
     case 'motorContinuous':return {'线圈转角 / °（示意）':F.coilAngle,'能连续转为 1':R.continuous?1:0,'转向 / 示意':R.spin};
@@ -5042,7 +5085,8 @@ function emRecord(kind,F){
       铁屑排列:'与条形磁体相似',右端极性:R.poleR,'小磁针 N 极':R.needleAngle+'°（示意）',step:q.step};
     case 'electromagnet':return {kind,只改了:{base:'基准',current:'电流',turns:'匝数',core:'插入的棒'}[q.step],
       电流:R.current==='large'?'大':'小',匝数:R.turns==='many'?'多':'少',
-      插入的棒:({wood:'木棒',copper:'铜棒',iron:'铁棒'})[R.core],'吸起大头针 / 示意':R.pins,
+      插入的棒:({wood:'木棒',copper:'铜棒',iron:'铁棒'})[R.core],
+      '吸起大头针 / 示意':F.em120?F.em120.pinsB:R.pins,
       step:q.step,current:R.current,turns:R.turns,core:R.core};
     case 'wireForce':return {kind,'电流方向':R.current==='a'?'a→b':'b→a',磁感线方向:R.field==='Nup'?'N 极在上':'S 极在上',
       导线运动:R.move,current:R.current,field:R.field,power:R.power};
@@ -5136,7 +5180,7 @@ const EM109_EXPLORE=Object.freeze({
   scenesMotor:['wire','coil','motor'],scenesInduct:['cut','magnet'],
   marks:['all','field','force','none'],
   display:['field','filings','needles'],recordsMax:6,
-  linkKeys:['step','probe','x','y','pole','show','flip','scene','device','geomag','showField','marks','current','distance','needleSide','power','direction','marks','angle','start','currentLevel','turns','core','probeKey'],
+  linkKeys:['mode','switch','motion','row','drag','step','probe','x','y','pole','show','flip','scene','device','geomag','showField','marks','current','distance','needleSide','power','direction','marks','angle','start','currentLevel','turns','core','field','showLines','showFilings','preset','probeKey'],
   evidence:'〔厂商作品源码·中〕拖拽／方向键／显示复选／同点记录／链接参数；〔本项目工程判断·弱〕步长与命中范围'
 });
 /* 参数净化：参考 field.js 的 clean()，坏值一律回默认，不让 URL／拖拽把画面带出边界。 */
@@ -5755,18 +5799,44 @@ const EM118_SOLENOID=Object.freeze({
   /* 主画板 x=24..620、y=112..470；右侧 x=636..926 仍是通用观察卡与安培定则卡。 */
   layout:Object.freeze({
     cx:322,cy:236,L:140,R:38,scale:44,
-    layers:Object.freeze([20,40,60,80]),
+    /* 中等档仍是改前那 4 层 [20,40,60,80]；最外层到 80 就到头，
+     * 强弱只在同一片区域里改「疏密」，不把磁场的范围画大画小。 */
+    layers:Object.freeze([20,40,60,80]),layerMax:80,
     circuit:Object.freeze({left:182,right:462,topY:374,bottomY:452,
       resistorX:172,switchX:462,batteryX:322,resistorY:413}),
     card:Object.freeze({x:636,y:392,w:290,h:86}),
     end:Object.freeze({cx:556,cy:158,r:30}),
-    probe:Object.freeze({x:-1.6,y:-1.5})
+    probe:Object.freeze({x:-1.6,y:-1.5}),
+    /* 公共可拖磁针用 109 的 ±2.8／±2.3 世界坐标，118 画面用 44px 一档；
+     * 这个比例把 109 的四个预设正好折回教材「右端外 3.5／正上方 2.05」两处。 */
+    probeK:3.5/1.93
   }),
   ranges:Object.freeze({
     currentLevel:Object.freeze({min:0.5,max:1.5,step:0.1,def:1}),
     turns:Object.freeze({min:6,max:18,step:1,def:8})
   }),
   marks:Object.freeze(['all','field','current','none']),
+  /* 课堂示意的「磁场强弱」分档：电流档、匝数、铁芯三项只给等级，不给 B／μT／相对强度数值。
+   * 〔教材规范性·人教版 2024 九全 20.2 实验，强〕「为使磁场加强，可以在螺线管中插入一根铁棒」；
+   * 〔教材规范性·人教社《5.3 磁场 磁感应强度》教学设计／人教版 20.1 配套提纲，强〕
+   *   「磁感线的相对疏密程度表示磁场的强弱」「磁场强的地方曲线密集一些，较弱的地方稀疏一些」
+   *   「磁感线是假想曲线，用虚线画，每条一方向箭头，任何两条不相交，一般对称地画一些」；
+   * 〔本章复习提纲·中〕增强通电螺线管磁场的三种办法：插入铁芯、增加匝数、增大电流。
+   * 〔科普文章·科普中国，经验总结，弱于教材〕「磁感线画几条，没有标准答案……图的条数是人定的，
+   *   磁场的强弱大小跟画多画少毫无关系——数铁屑图上的线，数不出磁场强度来」。
+   *   据此用同一片区域里 2/4/6 层等间距虚线表示「疏→密」，最外层恒在 80px 处，
+   *   并在画面明写「条数不是实测数据」，不让学生把数线当成量场强。
+   * 默认 (1,8,空气芯) 落在中等档，4 层 [20,40,60,80] 与改前完全一致，旧判据零退化。 */
+  strength:Object.freeze({
+    /* 权重取到「任一控件单独拉满或拉到最小都能看出一档变化」，默认档仍是中等。 */
+    base:0.30,wCurrent:0.50,wTurns:0.34,wCore:0.30,low:0.25,high:0.55,
+    /* layers＝上下各几层（每层上下各 1 条，故条数＝layers×2）：较弱 4 条、中等 8 条、较强 12 条。 */
+    grades:Object.freeze([
+      Object.freeze({tag:'较弱',layers:2,width:1.5,alpha:0.34,bars:1}),
+      Object.freeze({tag:'中等',layers:4,width:2,alpha:0.54,bars:2}),
+      Object.freeze({tag:'较强',layers:6,width:3.2,alpha:0.9,bars:3})
+    ])
+  }),
   /* 教材「四周不同位置记录 N 极方向」的四个代表点；dir 是右端为 N 极时 N 极角（0＝向右）。 */
   probes:Object.freeze([
     Object.freeze({key:'right',label:'右端外',x:3.5,y:0,dir:0,line:'磁感线从 N 极出来'}),
@@ -5787,15 +5857,40 @@ function em118World(x,y,L){
   const G=L.layout;return {x:emf(G.cx+x*G.scale,1),y:emf(G.cy-y*G.scale,1)};
 }
 function em118CurrentTag(v){const x=Number(v)||1;return x<0.85?'较小':x>1.15?'较大':'中等'}
-/* 4 层上下对称闭合磁感线：每层上下各一条两段二次贝塞尔，端点都在两端极面上，
- * 与参考页 drawFieldLines 同形态；箭头方向按教材「外部 N→S、内部 S→N」。 */
-function em118FieldLines(dir,level,show){
+/* 综合强弱示意：三项归一到 0..1 再按课堂示意权重合成，只分三档不量化。
+ * 〔本项目工程判断·弱〕base/权重/阈值全是示意量，不是教材给的实测数据。 */
+function em118Strength(level,turns,core){
+  const O=EM118_SOLENOID,S=O.strength,R=O.ranges,
+    a=emcl((emcl(Number(level)||R.currentLevel.def,R.currentLevel.min,R.currentLevel.max)
+      -R.currentLevel.min)/(R.currentLevel.max-R.currentLevel.min),0,1),
+    t=emcl((Math.round(emcl(Number(turns)||R.turns.def,R.turns.min,R.turns.max))
+      -R.turns.min)/(R.turns.max-R.turns.min),0,1),
+    i=core?1:0,
+    a0=(R.currentLevel.def-R.currentLevel.min)/(R.currentLevel.max-R.currentLevel.min),
+    t0=(R.turns.def-R.turns.min)/(R.turns.max-R.turns.min),
+    s=emf(emcl(S.base+S.wCurrent*(a-a0)+S.wTurns*(t-t0)+S.wCore*i,0,1),2),
+    g=s<S.low?0:s<S.high?1:2;
+  return Object.freeze({s:s,grade:g,tag:S.grades[g].tag,layers:S.grades[g].layers,
+    width:S.grades[g].width,alpha:S.grades[g].alpha,bars:S.grades[g].bars});
+}
+/* 同一片区域里等间距排 n 层：最强只到 layerMax，档位只改疏密、不改磁场范围。
+ * 中等 4 层正好回到改前 [20,40,60,80]，上下对称且任意两条不相交（教材配套规矩）。 */
+function em118LayerOffsets(strength){
+  const O=EM118_SOLENOID,G=O.layout,
+    n=Math.round(emcl((strength&&strength.layers)||G.layers.length,1,8)),out=[];
+  for(let i=1;i<=n;i++)out.push(emf(G.layerMax*i/n,1));
+  return Object.freeze(out);
+}
+/* 随强弱示意档增减「上下对称闭合磁感线」的层数：每层上下各一条两段二次贝塞尔，
+ * 端点都在两端极面上，与参考页 drawFieldLines 同形态；
+ * 箭头方向按教材「外部 N→S、内部 S→N」，疏密/深浅只作定性示意。 */
+function em118FieldLines(dir,level,show,strength){
   const O=EM118_SOLENOID,G=O.layout,lines=[];
   if(!show)return lines;
-  const alpha=emf(emcl(0.38+level*0.16,0.38,0.72),2);
-  O.layout.layers.forEach((sp,i)=>{
-    const top=G.cy-G.R-sp,bottom=G.cy+G.R+sp,
-      iw=emf(1.5+level*0.5,1);
+  const S=strength||em118Strength(level,O.ranges.turns.def,false),
+    alpha=S.alpha,iw=S.width;
+  em118LayerOffsets(S).forEach((sp,i)=>{
+    const top=G.cy-G.R-sp,bottom=G.cy+G.R+sp;
     ['top','bottom'].forEach(side=>{
       const y=side==='top'?top:bottom;
       const d=`M ${G.circuit.right} ${G.cy} Q ${G.cx+G.L+52} ${y} ${G.cx} ${y}`
@@ -5853,6 +5948,54 @@ function em118EndView(q,dir,closed){
     pole:!closed?'':(dir>0?'N 极':'S 极'),
     winding:dir>0?'逆时针':'顺时针'};
 }
+/* 画面里真的画出来的那些闭合磁感线（每层上下各两段二次贝塞尔）：
+ * 传入当前档的 strength，用与 em118FieldLines 同一份层距，强弱一变线集就跟着变，
+ * 公共可拖磁针、装置场虚线与四条规则都读它，不会再出现「画面变了、组件还按旧线」。
+ * 不传时回退中等 4 层，旧深链与旧调用形态兼容。 */
+function em118FieldGeometry(strength){
+  const G=EM118_SOLENOID.layout,segs=[];
+  em118LayerOffsets(strength).forEach(sp=>{
+    ['top','bottom'].forEach(side=>{
+      const y=side==='top'?G.cy-G.R-sp:G.cy+G.R+sp;
+      segs.push([[G.circuit.right,G.cy],[G.cx+G.L+52,y],[G.cx,y]]);
+      segs.push([[G.cx,y],[G.cx-G.L-52,y],[G.circuit.left,G.cy]]);
+    });
+  });
+  return segs;
+}
+/* 按磁感线求任一点局部方向（数学角，0＝向右、90＝指北）：
+ * 外部取最近贝塞尔采样点的切线，两端轴线带与管内水平带按教材给轴向方向；
+ * 断电没有螺线管磁场时返回 null（叠加地磁则指北）；换向整场翻转。
+ * 〔本项目工程判断·弱〕这是课堂示意的方向函数，不是 B 的数值计算。 */
+function em118FieldDirection(u,v,dir,closed,geomag,strength){
+  if(!closed)return geomag==='on'?90:null;
+  const O=EM118_SOLENOID,G=O.layout,P=em118World(u,v,O);
+  let ang;
+  const onAxis=Math.abs(P.y-G.cy)<12&&Math.abs(P.x-G.cx)>G.L-10,
+    inner=Math.abs(P.y-G.cy)<G.R*0.6&&Math.abs(P.x-G.cx)<G.L;
+  if(onAxis||inner)ang=dir>0?0:180;   /* 两端沿轴、管内 S→N */
+  else{
+    let best=null,bd=Infinity;
+    em118FieldGeometry(strength).forEach(seg=>{
+      for(let i=0;i<=120;i++){
+        const t=i/120,m=1-t,
+          x=m*m*seg[0][0]+2*m*t*seg[1][0]+t*t*seg[2][0],
+          y=m*m*seg[0][1]+2*m*t*seg[1][1]+t*t*seg[2][1],
+          dx=2*m*(seg[1][0]-seg[0][0])+2*t*(seg[2][0]-seg[1][0]),
+          dy=2*m*(seg[1][1]-seg[0][1])+2*t*(seg[2][1]-seg[1][1]),
+          d=(x-P.x)**2+(y-P.y)**2;
+        if(d<bd){bd=d;best={dx:dx,dy:dy}}
+      }
+    });
+    const s=dir>0?1:-1;
+    ang=best?(Math.atan2(-best.dy*s,best.dx*s)*180/Math.PI+360)%360:(dir>0?180:0);
+  }
+  if(geomag==='on'){
+    const r=ang*Math.PI/180;
+    ang=(Math.atan2(Math.sin(r)+0.9,Math.cos(r))*180/Math.PI+360)%360;
+  }
+  return emf(ang,1);
+}
 function em118Observation(q,dir,closed,core,tag){
   if(!closed)return '断电后螺线管磁场消失，小磁针主要受地磁场作用，指向南北；两端暂不标 N、S 极。';
   return `从右端看电流${dir>0?'逆时针':'顺时针'}，右端为 ${dir>0?'N':'S'} 极、左端为 ${dir>0?'S':'N'} 极；`
@@ -5867,31 +6010,532 @@ function em118Augment(kind,q,R,F){
       O.ranges.currentLevel.min,O.ranges.currentLevel.max),
     core=q.core==='iron',turns=Number(q.turns)||O.ranges.turns.def,
     showField=q.showField!=='off',marks=q.marks||'all',tag=em118CurrentTag(level);
-  const field=em118FieldLines(dir,level,showField&&closed),
+  const strength=em118Strength(level,turns,core),
+    field=em118FieldLines(dir,level,showField&&closed,strength),
     inner={x1:emf(O.layout.cx-dir*30,1),x2:emf(O.layout.cx+dir*30,1),y:O.layout.cy,
       show:showField&&closed};
   const chain=[closed,closed,closed&&level>0,closed];
+  /* 公共可拖磁针（109 节 em97ProbeParts）在这一课的位置与方向：
+   * 109 世界坐标按比例折回 118 画面坐标，方向按上面那份磁感线几何算，
+   * 全部在这一份帧里定好，元件层与工具条只读不算。 */
+  const pk=O.layout.probeK,
+    pw={x:emf(emcl(Number(q.x)||0,-2.8,2.8)*pk,2),
+      y:emf(emcl(Number(q.y)||0,-2.3,2.3)*pk,2)},
+    ppix=em118World(pw.x,pw.y,O),
+    pangle=em118FieldDirection(pw.x,pw.y,dir,closed,q.geomag,strength);
+  /* 「显示装置磁感线」的青蓝虚线原本按 109 旧坐标系画，会与公共探针脱节；
+   * 同帧后处理成同一点、同一方向，仍由 109 的公共画法 em97DeviceFieldParts 画。 */
+  if(F.em109&&F.em109.deviceLines&&F.em109.deviceLines.length&&pangle!==null)
+    F.em109.deviceLines=[{x:pw.x,y:pw.y,a:pangle,device:'solenoid'}];
   F.em118={
     closed:closed,dir:dir,power:q.power,current:q.current,currentLevel:level,currentTag:tag,
-    turns:turns,core:core,marks:marks,showField:showField,
+    turns:turns,core:core,marks:marks,showField:showField,strength:strength,
+    layerOffsets:em118LayerOffsets(strength),
     poleR:dir>0?'N':'S',poleL:dir>0?'S':'N',
     geomag:q.geomag,step:q.step,show:q.show,probeKey:q.probeKey||'custom',
     field:field,inner:inner,coil:em118Coil(turns,dir,core),
     needles:em118Needles(q,dir,closed),circuit:em118Circuit(q,dir,closed),
     endView:em118EndView(q,dir,closed),
     rule:O.rule,chain:chain,chainOn:chain.filter(Boolean).length,
+    probe:Object.freeze({x:pw.x,y:pw.y,k:pk,pix:Object.freeze(ppix),angle:pangle}),
     observation:em118Observation(q,dir,closed,core,tag),
     title:!closed?'断电，没有螺线管磁场':`通电，右端为 ${dir>0?'N':'S'} 极`,
     layout:O.layout,palette:O.palette,ranges:O.ranges
   };
 }
+/* ---- 第一百二十节：两个教材探究实验的参考作品「表现层＋功能」内核块 ----
+ * 参考作品（用户提供的《探究通电螺线管磁场与电磁铁磁性强弱.html》，中）：
+ *   实验一 drawFilings/drawFieldLines/drawCircuit1/drawSolenoid1/compassItems/drawCompass1/
+ *     probeHandle 拖动与四个预设、磁感线／铁屑显示开关、右端左端极性与探针 N 极读数；
+ *   实验二 strengthLayout/drawElectromagnet/drawPaperclip/compareElectromagnets/
+ *     三个快捷对照、恢复相同条件、同时通断电、记录本次对照与清空记录、A/B 条件卡。
+ * 【教材依据 · 四段对应】
+ * ① 教材原文〔人教版 2024 九全 20.2 实验，强〕「探究通电螺线管外部的磁场分布」：
+ *    在玻璃板上装好螺线管、板面均匀撒满铁屑，通电后轻敲玻璃板，观察铁屑分布；
+ *    在螺线管一端放小磁针判断 N、S 极；改变电流方向、改变绕线方向后重复判断。
+ *    〔人教版 2024 九全 20.3／配套课件与教学设计，强〕「探究影响电磁铁磁性强弱的因素」：
+ *    实验方法为控制变量法与转换法；根据吸引大头针／曲别针／铁钉的多少判断磁性强弱；
+ *    匝数一定时电流越大磁性越强，电流一定时匝数越多磁性越强；器材含学生电源、
+ *    电流表、滑动变阻器、开关、导线、大头针；匝数对照时把不同匝数的电磁铁串联保证电流相等。
+ *    〔教材配套教学设计·人教版 20.1，中偏强〕「双显影：小磁针定方向，铁屑定形状」，
+ *    「照着铁屑排列画带箭头的假想曲线」，「磁感线是假想的、用虚线画、每条一箭头、
+ *    不相交、一般对称地画一些」；〔科普/教学设计，中〕先观察铁屑与小磁针再打开磁感线，
+ *    避免把画出来的线当成直接实验事实。
+ * ② 装置与器材：实验一有机玻璃板＋铁屑＋螺线管＋小磁针＋保护电阻＋开关＋低压直流电源；
+ *    实验二 A／B 两台并排电磁铁（竖立铁芯＋横向椭圆绕线）＋一盒回形针（教材的大头针／曲别针）
+ *    ＋中间对照分隔线；A 固定为教材基准组，B 为当前组，并排只为方便比数量，
+ *    画面明写「并排对照示意，不是教材原装置照片」，教材原装置是串联不同匝数的电磁铁。
+ * ③ 控件与记录：实验一保留教材四步／绕线方向／电流方向，补通断、磁感线／铁屑显示、
+ *    四个探针预设与拖动；记录表仍是「步骤／铁屑排列／右端极性／小磁针 N 极」四列。
+ *    实验二保留基准／只改电流／只改匝数／只换棒四步，补同时通断电、快捷对照、
+ *    控制变量判定（差异数 0／1／>1）与画面里的多组对照记录，不给 A／匝数／相对强度数值。
+ * ④ 判据：画面锚点、内核纯函数同源、教材边界、真人控件、全范围网格、反例课、0 相压。
+ * 【不搬（拓展，不要求初中掌握）】参考作品的 EARTH_FIELD=.06、偶极场 m(3x²/r⁵−1/r³)、
+ *   bx/by/magnitude、1.5 A 与 0.00 相对强度读数、strength=current*(turns/10)*(iron?2.5:1)、
+ *   pins=round(strength*3)、stepAngle/stepValue 指数趋近、深色右栏与判断练习、教师提示。
+ *   右栏只做中学三步，非做中学表现一律进 SVG 画面；磁感线统一 6 4 虚线并标「虚线，假想」。
+ * 〔本项目工程判断·弱〕像素版式、铁屑网格抖动、示意针数、相对强弱格数全是课堂示意量。 */
+const EM120_EXPLORE=Object.freeze({
+  palette:Object.freeze({paper:'#f4f3ef',surface:'#fffefa',ink:'#082d4f',muted:'#65737c',
+    line:'#dcded9',navy:'#123f63',teal:'#267b78',mint:'#dcebe4',copper:'#c87845',
+    copperSoft:'#f5e2d3',red:'#cf574f',blue:'#3979b9',gold:'#e8bd55',
+    iron:'#aebdc3',ironLine:'#617983',air:'#f4f5ef',airLine:'#b7c1bb',
+    wood:'#d9b483',woodLine:'#8a6a43',copperBar:'#c87845',copperBarLine:'#8a4f2c'}),
+  /* 实验一沿用第一百一十八节那套已被放大复核过的螺线管布局，
+   * 这样 em118FieldLines/Coil/Circuit/Needles/FieldDirection 与元件画法可直接复用，
+   * 同一章三课（观察磁场／外部磁场分布／电磁铁）的装置表现不会各画一套。 */
+  field:Object.freeze({
+    showLines:Object.freeze(['on','off']),showFilings:Object.freeze(['on','off']),
+    probes:Object.freeze([
+      Object.freeze({key:'right',label:'右端外',x:3.5,y:0}),
+      Object.freeze({key:'left',label:'左端外',x:-3.5,y:0}),
+      Object.freeze({key:'above',label:'正上方',x:0,y:2.05}),
+      Object.freeze({key:'inside',label:'内部对比',x:0,y:0})
+    ]),
+    /* 网格步长按本课 596px 画板收过（参考页 canvas 1048px 用 .55/.52，
+     * 直接搬会把大半铁屑切在画板外，只剩 51 粒；这里约 140 粒）。 */
+    filings:Object.freeze({ix:8,iy:6,stepX:.36,stepY:.34,lenMin:4,lenMax:9,innerX:1.75,innerY:.58}),
+    k:3.5/1.93
+  }),
+  /* 实验二：A 固定为教材基准组（电流小／匝数少／铁棒），B 是当前组；
+   * 三档只是定性示意，不给公式、不给 A 或匝数数值。 */
+  strength:Object.freeze({
+    base:Object.freeze({current:'small',turns:'few',core:'iron'}),
+    presets:Object.freeze(['same','current','turns','core']),
+    coreNames:Object.freeze({wood:'木棒',copper:'铜棒',iron:'铁棒'}),
+    currentNames:Object.freeze({small:'小',large:'大'}),
+    turnsNames:Object.freeze({few:'少',many:'多'}),
+    maxPins:18,maxRecords:4,
+    layout:Object.freeze({a:190,b:454,mid:322,coreTop:156,coreBottom:330,
+      coreW:30,coilRx:44,coilRy:6,trayY:404,barY:440,barW:132})
+  })
+});
+function em120Hash(n){const x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x)}
+/* 铁屑阵列：断电时无规则取向（hash 定角，同一帧稳定），通电后沿该处磁场方向排短线。
+ * 角度只由第一百一十八节那份磁感线几何给，元件层不再另算物理。 */
+function em120Filings(show,closed,dir,strength){
+  const C=EM120_EXPLORE.field.filings,O=EM118_SOLENOID,G=O.layout,out=[];
+  if(!show)return out;
+  for(let ix=-C.ix;ix<=C.ix;ix++)for(let iy=-C.iy;iy<=C.iy;iy++){
+    const x=ix*C.stepX+(em120Hash(ix*31+iy*17)-.5)*.16,
+      y=iy*C.stepY+(em120Hash(ix*13-iy*29)-.5)*.14,seed=ix*41+iy*73;
+    if(Math.abs(x)<C.innerX&&Math.abs(y)<C.innerY)continue;
+    const P=em118World(x*EM120_EXPLORE.field.k,y*EM120_EXPLORE.field.k,O);
+    if(P.x<30||P.x>612||P.y<118||P.y>368)continue;
+    const a=closed?em118FieldDirection(x*EM120_EXPLORE.field.k,y*EM120_EXPLORE.field.k,
+      dir,true,'off',strength):em120Hash(seed)*Math.PI*2;
+    const len=C.lenMin+em120Hash(seed+2)*(C.lenMax-C.lenMin);
+    out.push(Object.freeze({x:emf(P.x,1),y:emf(P.y,1),a:emf(a,1),len:emf(len,1),seed:seed}));
+  }
+  return Object.freeze(out);
+}
+/* 控制变量判定（参考页 compareElectromagnets 的教材化等价）：
+ * 只改一项才能据此判断是哪个因素影响磁性；多项同时改要给黄色提示。 */
+function em120Compare(a,b,pinsA,pinsB){
+  const S=EM120_EXPLORE.strength,diffs=[];
+  if(a.current!==b.current)diffs.push('电流');
+  if(a.turns!==b.turns)diffs.push('匝数');
+  if(a.core!==b.core)diffs.push('插入的棒');
+  if(!diffs.length)return Object.freeze({valid:true,diffs:Object.freeze([]),kind:'same',
+    text:'A、B 条件完全相同，吸起大头针数量相同，可作为对照起点。'});
+  if(diffs.length>1)return Object.freeze({valid:false,diffs:Object.freeze(diffs),kind:'multi',
+    text:`当前同时改变了${diffs.join('、')}，不能仅据此判断是哪一个因素影响磁性。`});
+  const stronger=pinsA===pinsB?'相同':pinsA>pinsB?'A 更强':'B 更强';
+  return Object.freeze({valid:true,diffs:Object.freeze(diffs),kind:diffs[0],
+    text:`只改变了${diffs[0]}：${stronger}。比较吸起大头针的数量，判断${diffs[0]}对磁性强弱的影响。`});
+}
+/* 教材「转换法」示意针数：只给能比较多少的示意枚数，不给公式、不给实测值、不给相对强度。 */
+function em120Pins(cur,turns,core){
+  /* 与 emPhysics('electromagnet') 的 R.pins 同一份示意算法，否则 A（基准）与 B（当前）
+   * 条件完全相同时会出现「9 枚 vs 12 枚」，把对照起点画坏了。 */
+  const I=cur==='large'?2:1,N=turns==='many'?2:1,C=core==='iron'?3:core==='copper'?1:1,
+    n=Math.round(4*I*N*C);
+  return Math.round(emcl(n,0,EM120_EXPLORE.strength.maxPins));
+}
+function em120Unit(key,cur,turns,core,pins){
+  const S=EM120_EXPLORE.strength;
+  return Object.freeze({key:key,current:cur,turns:turns,core:core,pins:pins,
+    label:`电流${S.currentNames[cur]}／${S.turnsNames[turns]}匝／${S.coreNames[core]}`,
+    tag:`${S.currentNames[cur]}电流 · ${S.turnsNames[turns]}匝 · ${S.coreNames[core]}`});
+}
+function em120Observation(kind,q,R,F,O){
+  if(kind==='solenoidDistribution'){
+    if(!O.closed)return '断开开关后螺线管磁场消失，铁屑无规则取向；闭合开关并轻敲玻璃板再看形状。';
+    return `铁屑沿磁场方向排成曲线，形状与条形磁体相似；铁屑没有 N/S 标记，`
+      +`只显形状、定不了方向，要放小磁针看 N 极。右端为 ${R.poleR} 极、左端为 ${R.poleL} 极；`
+      +`改变电流方向或绕线方向，两端极性会跟着变。`;
+  }
+  const A=O.a,B=O.b,C=O.compare;
+  return `A（教材基准组）吸起 ${A.pins} 枚、B（当前组）吸起 ${B.pins} 枚（课堂示意量）。`
+    +C.text+` 磁性强弱看不见，用吸起大头针的多少来比较（转换法）；每次只改一个条件（控制变量法）。`;
+}
+/* 一帧一份：两课各自把画面、读数、判定算好挂到 F.em120，元件层与独立块只读不算。 */
+function em120Augment(kind,q,R,F){
+  if(kind!=='solenoidDistribution'&&kind!=='electromagnet')return;
+  const C=EM120_EXPLORE;
+  if(kind==='solenoidDistribution'){
+    const G=EM118_SOLENOID.layout,O=EM118_SOLENOID,
+      closed=q.power!=='off',dir=R.poleR==='N'?1:-1,
+      showLines=q.showLines!=='off',showFilings=q.showFilings!=='off',
+      strength=em118Strength(1,8,false),
+      field=em118FieldLines(dir,1,showLines&&closed,strength),
+      filings=em120Filings(showFilings,closed,dir,strength),
+      pk=C.field.k,
+      px=emf(emcl(Number(q.x)||0,-2.8,2.8)*pk,2),
+      py=emf(emcl(Number(q.y)||0,-2.3,2.3)*pk,2),
+      ppix=em118World(px,py,O),
+      pangle=closed?em118FieldDirection(px,py,dir,true,'off',strength):null,
+      inner={x1:emf(G.cx-dir*30,1),x2:emf(G.cx+dir*30,1),y:G.cy,show:showLines&&closed};
+    /* 公共可拖磁针（109 节 em97ProbeParts）与画面、工具条、装置场虚线同读这一份帧。 */
+    if(F.em109&&F.em109.deviceLines&&F.em109.deviceLines.length&&pangle!==null)
+      F.em109.deviceLines=[{x:px,y:py,a:pangle,device:'solenoidDistribution'}];
+    F.em120=Object.freeze({
+      kind:kind,closed:closed,dir:dir,step:q.step,winding:q.winding,current:q.current,
+      poleR:R.poleR,poleL:R.poleL,needleAngle:R.needleAngle,
+      showLines:showLines,showFilings:showFilings,probeKey:q.probeKey||'right',
+      strength:strength,field:field,inner:inner,filings:filings,
+      coil:em118Coil(8,dir,false),circuit:em118Circuit(q,dir,closed),
+      needles:em118Needles(q,dir,closed),
+      probe:Object.freeze({x:px,y:py,pix:Object.freeze(ppix),angle:pangle}),
+      layout:G,palette:C.palette,ranges:C.field,
+      observation:em120Observation(kind,q,R,F,{closed:closed}),
+      title:closed?'通电：铁屑显出形状，小磁针显出方向':'断电，铁屑取向杂乱'
+    });
+    return;
+  }
+  const S=C.strength,closed=q.power!=='off',A=S.base,
+    B={current:q.current,turns:q.turns,core:q.core},
+    pinsA=closed?em120Pins(A.current,A.turns,A.core):0,
+    /* B 的针数沿用 emFrame 的相位动画 F.pins（旧判据依赖 R.pins*ph），不另算一份；
+     * 但画面每侧最多画 maxPins 枚，读数必须一起封顶，否则「B 24 枚、画面只亮 18 枚」。 */
+    pinsB=closed?Math.round(emcl(Math.round(F.pins||0),0,S.maxPins)):0,
+    a=em120Unit('a',A.current,A.turns,A.core,pinsA),
+    b=em120Unit('b',B.current,B.turns,B.core,pinsB),
+    cmp=em120Compare(A,B,pinsA,pinsB);
+  F.em120=Object.freeze({
+    kind:kind,closed:closed,step:q.step,preset:q.preset||'same',power:q.power,
+    a:a,b:b,compare:cmp,pinsA:pinsA,pinsB:pinsB,
+    coreNames:S.coreNames,layout:S.layout,palette:C.palette,ranges:S,
+    observation:em120Observation(kind,q,R,F,{a:a,b:b,compare:cmp}),
+    title:closed?`A 吸起 ${pinsA} 枚，B 吸起 ${pinsB} 枚`:'同时断电，回形针落下'
+  });
+  /* 第一百二十节放大复核：旧状态栏是单组 24 枚的示意量，与 A/B 并排画面最多 18 枚不同源。
+   * emSolve 读 F.statusText、emRecord 与 emReadout 也读同一帧，这里只覆盖本帧文本。 */
+  F.statusText=closed
+    ?`A（教材基准组）吸起 ${pinsA} 枚、B（当前组）吸起 ${pinsB} 枚（课堂示意量，用来比较磁性强弱）。每次只改电流、匝数、插入的棒三者中的一个。`
+    :'同时断电，A、B 的回形针都落回托盘（课堂示意量）。每次只改电流、匝数、插入的棒三者中的一个。';
+}
+/* ---- 第一百二十一节：探究什么情况下磁可以生电，参考《研究手摇发电机》同源表现与交互 ----
+ * 〔教材规范性·人教版 2024 九全 20.6 实验，强〕导线 ab 水平置于蹄形磁体 N/S 极缝里，
+ *   与灵敏电流计、开关组成闭合回路；按表格分别让导线静止、顺着磁感线上下动、左右切割、
+ *   斜着动、断开开关再动，以及导线不动让磁体动，记「开关／磁场方向／运动方向／指针偏转」。
+ *   结论：闭合电路的一部分导体做切割磁感线运动才产生感应电流；方向与磁场方向、切割方向有关。
+ * 〔教材配套教学设计·人教版 20.6，中偏强〕「五动法」与「双反向」，并明确把手摇发电机作为
+ *   「从切一下到一直切」的升维环节 —— 两课物理机制同源，但课本装置与探究目的不同。
+ * 〔外部作品源码·用户提供的《手摇切割磁感应线发电实验.html》，中〕纸白实验台＋淡粉 N／淡蓝 S
+ *   磁极板＋虚线磁场＋铜色导体＋可拖摇柄＋电流方向随时间曲线＋因果链；113/114 节已落地。
+ * 〔本项目工程判断·弱〕本课像素、七组快捷对照、拖拽与相位合成方式都是课堂示意量。
+ * 〔拓展，不要求初中掌握〕右手定则、磁通量、e=Blv、中性面、B／μT 数值一律不进画面与结论。 */
+const EM121_INDUCTION=Object.freeze({
+  /* 与 EM113_RIG.palette 同一份纸白／淡粉／淡蓝／墨绿／青绿配色，同章两课不各画一套。 */
+  palette:Object.freeze({paper:'#fffef9',ink:'#193b38',muted:'#62736f',teal:'#27776c',
+    peach:'#f2b48c',red:'#d85e55',blue:'#3979b9',field:'#75a99c',
+    copper:'#9a653e',copperLight:'#efbd78',shaft:'#71837d',
+    nFill:'#f9ddd4',sFill:'#dceafa',track:'#b5c2ba',line:'#e6e9df'}),
+  layout:Object.freeze({
+    paper:Object.freeze({x:20,y:96,w:606,h:390}),
+    cx:330,cy:280,gap:130,
+    /* 上下两块磁极板＝蹄形磁体的上下两臂；磁感线竖直，教材「上 N 下 S」「磁感线竖直向下」。 */
+    magnets:Object.freeze({
+      top:Object.freeze({x:190,y:158,w:280,h:40}),
+      bottom:Object.freeze({x:190,y:362,w:280,h:40})}),
+    frame:Object.freeze({x:150,y:150,w:360,h:260}),
+    ab:Object.freeze({half:46,dragMax:26,hitR:30}),
+    /* 电流计画在下磁极板右侧之外（板右端 470），不能让表盘压进磁体里。
+     * 放大复核：原来 x=510，表盘左沿 448 会盖住下磁极板右上角。 */
+    meter:Object.freeze({x:550,y:340}),
+    sw:Object.freeze({x:136,y:400,w:56,h:26}),
+    trace:Object.freeze({x:648,y:312,w:270,h:120}),
+    chain:Object.freeze({x:648,y:442,w:52,h:22,step:56}),
+    title:Object.freeze({x:330,y:116})
+  }),
+  chain:Object.freeze(['闭合电路','切割运动','产生电流','指针偏转']),
+  /* 教材实验记录表的四列：开关／磁场方向／导体运动方向／指针偏转。
+   * 七组用现有三个自变量枚举组合，不新造教材里没有的档位；指针列读同一份内核判定，
+   * 不把外部题目的绝对左右（取决于电流计接线）硬抄成课件结论。 */
+  rows:Object.freeze([
+    Object.freeze({key:'r1',label:'断开 · 上N下S · 向右',sw:'open',pole:'Nup',motion:'right'}),
+    Object.freeze({key:'r2',label:'闭合 · 上N下S · 向右',sw:'closed',pole:'Nup',motion:'right'}),
+    Object.freeze({key:'r3',label:'闭合 · 上N下S · 向左',sw:'closed',pole:'Nup',motion:'left'}),
+    Object.freeze({key:'r4',label:'闭合 · 上N下S · 顺着磁感线',sw:'closed',pole:'Nup',motion:'updown'}),
+    Object.freeze({key:'r5',label:'闭合 · 上S下N · 向右',sw:'closed',pole:'Sup',motion:'right'}),
+    Object.freeze({key:'r6',label:'闭合 · 上S下N · 向左',sw:'closed',pole:'Sup',motion:'left'}),
+    Object.freeze({key:'r7',label:'闭合 · 上N下S · 静止',sw:'closed',pole:'Nup',motion:'still'})
+  ]),
+  traceN:48,
+  evidence:'〔教材规范性·强〕〔教材配套教学设计·中偏强〕〔外部作品源码·中〕〔本项目工程判断·弱〕'
+});
+/* 采样只留 [-1,1] 的示意值，与 113 节摇柄曲线同一份净化规矩。 */
+function em121CleanTrace(t){
+  if(!Array.isArray(t))return [];
+  const out=[];
+  for(let i=0;i<t.length&&out.length<EM121_INDUCTION.traceN;i++){
+    const v=Number(t[i]);if(!Number.isFinite(v))continue;
+    out.push(emf(Math.max(-1,Math.min(1,v)),3));}
+  return out;
+}
+/* 内核纯函数：示意采样值 → SVG 折线点串，元件层只照着画，不自己插值。 */
+function em121TracePoints(vals){
+  const b=EM121_INDUCTION.layout.trace,x=b.x+12,y=b.y+34,w=b.w-24,h=b.h-52,mid=y+h/2;
+  if(!vals||!vals.length)return '';
+  return vals.map((v,i)=>emf(x+w*(vals.length===1?1:i/(vals.length-1)),1)+' '
+    +emf(mid-v*h/2,1)).join(' ');
+}
+function em121RowName(key){
+  const r=EM121_INDUCTION.rows.find(x=>x.key===key);return r?r.label:'—';
+}
+function em121Observation(q,R,F,O){
+  const S=EM121_INDUCTION;
+  return `教材记录表：开关${R.closed?'闭合':'断开'}、磁场${q.pole==='Nup'?'上 N 下 S':'上 S 下 N'}、`
+    +`导线${({still:'静止',updown:'顺着磁感线上下动',leftright:'左右切割',left:'向左切割',
+        right:'向右切割',diagonal:'斜着切割',magnet:'不动、磁体动'})[q.motion]}，`
+    +`灵敏电流计指针${R.deflectName}（课堂示意，接法不同左右会互换）。`
+    +`当前快捷对照：${em121RowName(O.row)}。只看相对方向：改运动方向或改磁极都反向，两个同时改不变。`;
+}
+/* 一帧一份：拖拽／滑杆与自动播放合成同一份过程帧，旧帧在 q.drag=0 时逐字不变。 */
+function em121Augment(kind,q,R,F){
+  if(kind!=='inductionCondition')return;
+  const S=EM121_INDUCTION,G=S.layout,
+    d=emcl(Number(q.drag)||0,-1,1),manual=Math.abs(d)>0.001,
+    travel=F.phase*Math.PI*2,
+    /* 拖拽＝把过程帧手动拨到某一瞬间，与 113 节 q.crank 合成转角同一套做法；
+     * 不改 R.hasCurrent／R.deflect（教材自变量仍由开关、磁极、运动方式三个下拉决定）。 */
+    /* 静止帧给这一组的代表性偏转，画面指针／观察卡／状态栏同源；过程帧仍按相位左右摆。
+     * 放大复核：原来静止帧 sin(2π)=0，指针指 0 却写「向右偏」，看着像判定没生效。 */
+    wave=manual?d:(F.motion?Math.sin(travel):1),
+    abX=emf((R.cut&&q.motion!=='magnet')?G.ab.dragMax*wave:0,2),
+    magnetX=emf(q.motion==='magnet'?G.ab.dragMax*wave:0,2),
+    meterAngle=emf(R.deflect*22*wave,2),
+    A=F.em111||{},trace=em121CleanTrace(q.trace);
+  F.abX=abX;F.magnetX=magnetX;F.meterAngle=meterAngle;
+  F.em121=Object.freeze({
+    kind:kind,drag:d,manual:manual,abX:abX,magnetX:magnetX,meterAngle:meterAngle,
+    closed:R.closed,cut:R.cut,hasCurrent:R.hasCurrent,deflect:R.deflect,
+    pole:R.pole,motion:q.motion,switch:q.switch,
+    scene:A.scene||'cut',marks:A.marks||'all',
+    fieldShown:A.fieldShown!==false,forceShown:A.forceShown!==false,labelsShown:A.labelsShown!==false,
+    chain:Object.freeze({closed:R.closed,cut:R.cut,current:R.hasCurrent,deflect:!!R.deflect}),
+    row:q.row||'',rowName:em121RowName(q.row),
+    traceN:trace.length,tracePoints:em121TracePoints(trace),
+    traceZero:emf(G.trace.y+34+(G.trace.h-52)/2,1),
+    traceX:G.trace.x+12,traceW:G.trace.w-24,
+    layout:G,palette:S.palette,chainNames:S.chain,rows:S.rows,
+    observation:em121Observation(q,R,F,{row:q.row||''})
+  });
+}
+/* ---- 第一百二十二节：让通电线圈连续转动下去，参考《通电线圈在磁场中的扭动实验》同源表现 ----
+ * 〔教材规范性·人教版 2024 九全 20.4「想想做做」与本节正文，强〕粗漆包线绕成 3cm×2cm 矩形
+ *   线圈，两端各伸出 3cm；左端漆皮全部刮掉、右端只刮上半周或下半周；硬金属丝做两个支架
+ *   固定在硬纸板上，两支架分别与电池两极相连；线圈放在支架上，下面放强磁铁；
+ *   「给线圈通电并用手轻推一下，线圈就会不停地转下去」。换向器由两个铜半环 E、F 跟线圈
+ *   两端相连、随线圈一起转动，两半环中间断开彼此绝缘；A、B 是电刷，分别跟两个半环接触，
+ *   **使电源和线圈组成闭合电路**；「换向器在刚转过平衡位置时自动改变线圈中电流方向」。
+ *   ⇒ 电池、开关、导线、电刷、换向器本来就属于本课教材装置的供电回路，
+ *   不是下方控件区里的额外开关；ken哥 要求「开关电路这些不要放下面 就放实验区域，
+ *   如果有开关直接操作开关」正落在教材这句「闭合电路」上。
+ * 〔教材配套教学设计·人教版 20.4 / 沪粤 17.2，中偏强〕「闭合开关，观察线圈能否连续转动」、
+ *   刮半周漆皮控制通断、换向器工作三态（a 初始 / b 平衡位置断电靠惯性 / c 越过后电流反向），
+ *   电动机模型电路含电源、开关、导线。
+ * 〔外部作品源码·用户提供的《通电线圈在磁场中的扭动实验.html》，中〕3D 斜投影立体 N/S 磁极箱、
+ *   透视铜色线圈与绕线纹、沿四边电流箭头、两条安培力箭头、力矩弯箭头、顶视小窗、
+ *   「电路开关」powerToggle 与「换向器」commToggle 两个可直接点的开关、拖动画面改角度。
+ *   ⇒ 表现层与交互层同源；但 ken哥 要求开关画进实验区域，不照搬参考页把它放左侧工具条。
+ * 〔教材配套课件/教学设计·人教版 20.1，中偏强〕磁感线是假想曲线，用虚线画、每条一箭头、
+ *   画面明写「磁感线（虚线，假想）」；五条线沿用 116 节 em116FieldLinePoints 与 111 节 data-em111-*。
+ * 〔拓展，不要求初中掌握〕参考页 J / DAMPING / TURNS / AREA、force=NBI L、torque=k cos φ、
+ *   N·m / rad·s⁻¹ / A / T 数值与「中性面」一律不搬，只作定性状态卡。
+ * 〔本项目工程判断·弱〕像素版式、外圈回路折线、半周电流换向示意、拖角度 0.32°/px 全是课堂
+ *   示意量；全部由本冻结配置表与下面纯函数算好，元件层只读 F.em122，不另算物理。 */
+const EM122_MOTOR=Object.freeze({
+  palette:Object.freeze({paper:'#f4f3ef',surface:'#fffefa',ink:'#082d4f',muted:'#65737c',
+    line:'#dcded9',navy:'#123f63',teal:'#267b78',mint:'#dcebe4',field:'#0e7490',
+    nFront:'#c97a80',nSide:'#8d4b55',nTop:'#e8b0b2',nLine:'#a75f68',
+    sFront:'#5f8fc4',sSide:'#31567e',sTop:'#a6c6e5',sLine:'#4e84b4',
+    copper:'#f6a94a',copperDark:'#a87437',copperSoft:'#fff0b8',coilFill:'#f6a94a',
+    force:'#fbbf24',forceInk:'#b7791f',turn:'#16a34a',axle:'#b8c8d5',gold:'#e8bd55',
+    wire:'#82634a',wireOff:'#9ca9a4',on:'#dcfce7',off:'#f1f5f9',red:'#cf574f'}),
+  /* 与 116 节同样的三画板骨架：左立体主视图、右上换向器小窗、右下此刻状态卡；
+   * 右侧 x≥636 仍是通用观察卡。stage 的 scale/cx/cy 由本课配置给，em116Project 等纯函数
+   * 本来就收 g 参数，所以两课共用同一套 3D 几何，不另画一套。 */
+  stage:Object.freeze({x:24,y:112,w:446,h:344,cx:247,cy:268,scale:50,axleY:1.75,turnY:1.98}),
+  top:Object.freeze({x:480,y:112,w:140,h:140,cx:550,cy:182,R:30}),
+  note:Object.freeze({x:480,y:262,w:140,h:194}),
+  coil:Object.freeze({a:1.35,b:1.25}),
+  /* 第一百二十二节追问补做：①「通电导线受力」也用同一套三画板、3D 磁极箱与供电回路，
+   * 只是教材装置换成两根金属导轨＋可动导线 ab；导轨与 ab 的几何照样由内核算好挂上帧，
+   * 元件层只读不算物理。ab 的左右位置随手动观察角示意移动，不改教材自变量。 */
+  wire:Object.freeze({x1:180,x2:316,yTop:230,yBottom:350,drag:36}),
+  marks:Object.freeze(['all','field','force','none']),
+  angleMin:0,angleMax:180,
+  /* 供电回路整圈绕开磁极箱与线圈：左 x=52 在 N 箱左侧，右 x=452 在 S 箱右侧，
+   * 上 y=160 在磁极箱顶之上，下 y=432 在换向器之下。开关、电池都在这条回路里。 */
+  circuit:Object.freeze({
+    left:52,right:452,top:160,bottom:432,
+    sw:Object.freeze({x:24,y:286,w:56,h:26}),
+    /* 放大复核：电池原先在 x=322，长竖线正好穿过「磁感线（虚线，假想）」标注的 N → S，
+     * 挪到 x=400 的空白（底边仍在磁极箱下方），标注与电源互不遮挡。 */
+    bat:Object.freeze({x:400,y:432,short:7,long:7}),
+    brushA:Object.freeze({x:230,y:376}),brushB:Object.freeze({x:264,y:376}),
+    hub:Object.freeze({x:247,y:376,r:18}),
+    arrows:Object.freeze([Object.freeze({x1:120,y1:432,x2:150,y2:432}),
+      Object.freeze({x1:452,y1:380,x2:452,y2:350}),
+      Object.freeze({x1:370,y1:160,x2:340,y2:160}),
+      Object.freeze({x1:52,y1:220,x2:52,y2:250})])
+  }),
+  evidence:'〔教材规范性·人教版 2024 九全 20.4 想想做做，强〕〔教材配套教学设计·中偏强〕〔外部作品源码·中〕〔本项目工程判断·弱〕'
+});
+/* 换向器小窗：两个铜半环随线圈转、两电刷固定；只给「刚过平衡位置改电流方向」的定性示意，
+ * 不给角度伺服、力矩或电流数值。 */
+function em122CommutatorPoints(deg,g){
+  const rad=(Number(deg)||0)*Math.PI/180,
+    flip=Math.cos(rad)>=0?1:-1,
+    near=Math.abs(Math.cos(rad))<0.035;
+  return Object.freeze({cx:g.cx,cy:g.cy,r:g.R,flip:flip,near:near,
+    brushA:Object.freeze({x:g.cx-g.R-12,y:g.cy-5,w:10,h:10}),
+    brushB:Object.freeze({x:g.cx+g.R+2,y:g.cy-5,w:10,h:10}),
+    flow:flip*(near?0:1)});
+}
+/* 回路折线：元件层只画不算，通断由 F.em122.closed 决定铜色/灰色。 */
+function em122CircuitPoints(C){
+  const Q=C.circuit,L=Q.left,R=Q.right,T=Q.top,B=Q.bottom,
+    a=Q.brushA,b=Q.brushB,sw=Q.sw,bat=Q.bat;
+  return Object.freeze([
+    /* 电刷 A → 底边 → 电池左 */
+    Object.freeze([Object.freeze({x:a.x,y:a.y}),Object.freeze({x:a.x,y:B}),
+      Object.freeze({x:bat.x-11,y:B})]),
+    /* 电池右 → 右边 → 顶边 → 电刷 B */
+    Object.freeze([Object.freeze({x:bat.x+11,y:B}),Object.freeze({x:R,y:B}),
+      Object.freeze({x:R,y:T}),Object.freeze({x:b.x,y:T}),Object.freeze({x:b.x,y:b.y})]),
+    /* 电刷 B 侧另一路经开关回到电刷 A 侧（教材：电源和线圈组成闭合电路） */
+    Object.freeze([Object.freeze({x:L,y:T}),Object.freeze({x:L,y:sw.y+sw.h/2})]),
+    Object.freeze([Object.freeze({x:L,y:sw.y+sw.h/2}),Object.freeze({x:L,y:B}),
+      Object.freeze({x:a.x,y:B})])
+  ]);
+}
+function em122Observation(q,R,closed,comm,O){
+  const sc=(O&&O.scene)||'motor';
+  /* 第一百二十二节追问补做：三场景都给自己的「此刻状态」卡，文字仍按各自教材演示写。 */
+  if(sc==='wire')return Object.freeze({title:closed?'电路闭合':'电路断开',
+    lines:Object.freeze(['场景：01 通电导线受力（20.4 演示）',
+      '电路：'+(closed?'闭合（点开关可断开）':'断开（点开关可闭合）'),
+      '此刻：'+(closed?'导线 ab 受磁场力'+(R.spin>0?'向右':'向左'):'没有电流、不受力'),
+      '电流：'+(R.current==='a'?'a 向':'b 向')+'　磁极：'+(R.field==='Nup'?'N 上':'S 上'),
+      '规律：电流或磁感线只改一个，受力反向',
+      '磁感线（虚线，假想）'])});
+  if(sc==='coil')return Object.freeze({title:closed?'电路闭合':'电路断开',
+    lines:Object.freeze(['场景：02 通电线圈扭转（图 20.4-5）',
+      '电路：'+(closed?'闭合（点开关可断开）':'断开（点开关可闭合）'),
+      '此刻：'+(closed?'两边受力大小相等、方向相反':'没有电流、不受力'),
+      '平衡位置：线圈平面与磁感线垂直',
+      '能持续转吗：不能，停在平衡位置',
+      '磁感线（虚线，假想）'])});
+  const mode=({scrape:'只刮半周漆皮（半周供电）',commutator:'换向器（两个铜半环＋电刷）',
+    slips:'两个滑环（没有换向器）',balance:'停在平衡位置'})[R.mode]||R.mode;
+  return Object.freeze({title:closed?'电路闭合':'电路断开',
+    lines:Object.freeze(['方案：'+mode,
+      '电路：'+(closed?'闭合（点开关可断开）':'断开（点开关可闭合）'),
+      '此刻：'+(closed?(R.continuous?'能连续转动，'+(R.spin>0?'顺时针':'逆时针'):'不能连续转动，停在平衡位置附近'):'线圈中没有电流、不受力'),
+      '电流方向：'+(closed?(comm.flow>0?'a→b→c→d（示意）':comm.flow<0?'d→c→b→a（示意）':'刚过平衡位置，换向中'):'无'),
+      '换向器：刚过平衡位置改电流方向',
+      '磁感线（虚线，假想）'])});
+}
+function em122Augment(kind,q,R,F){
+  if(kind!=='motorContinuous')return;
+  const G=EM122_MOTOR,S=G.stage,Q=G.circuit,
+    marks=G.marks.indexOf(q.marks)>=0?q.marks:'all',
+    A=F.em111||{},
+    /* 与 116 节同款：真人拖铜色线圈时 q.angle 是「手动观察角」，覆盖后 F.coilAngle 仍是
+     * 画面／读数／状态栏唯一一份真相；不带 angle 时逐帧播放结果逐字不变。 */
+    deg=emf(q.angle!==undefined&&q.angle!==null&&q.angle!==''
+      ?emcl(Number(q.angle)||0,G.angleMin,G.angleMax):F.coilAngle,2),
+    closed=R.closed!==false,
+    comm=em122CommutatorPoints(deg,G.top);
+  if(deg!==F.coilAngle)F.coilAngle=deg;
+  const O=Object.freeze({
+    deg:deg,marks:marks,closed:closed,power:R.power,mode:R.mode,spin:R.spin,
+    field:R.field,current:R.current,
+    scene:A.scene||'motor',fieldShown:A.fieldShown!==false,
+    forceShown:A.forceShown!==false,labelsShown:A.labelsShown!==false,
+    currentShown:A.fieldShown!==false||A.forceShown!==false,
+    coil:em116CoilPoints(deg,S,G.coil),
+    wire:Object.freeze({x1:G.wire.x1,x2:G.wire.x2,yTop:G.wire.yTop,yBottom:G.wire.yBottom,
+      abX:emf(S.cx+G.wire.drag*Math.cos(deg*Math.PI/180),2)}),
+    poleBoxes:Object.freeze({N:em116BoxPoints(-2.72,0,0,0.88,3.35,1.9,S),
+      S:em116BoxPoints(2.72,0,0,0.88,3.35,1.9,S)}),
+    fieldLines:em116FieldLinePoints(S),
+    top:em116TopPoints(deg,G.top),
+    comm:comm,
+    circuit:em122CircuitPoints(G),
+    arrows:Q.arrows,layout:Q,
+    flowSign:closed?comm.flow:0,
+    nearBalance:comm.near,
+    geom:G,palette:G.palette,
+    observation:em122Observation(q,R,closed,comm,{scene:A.scene||'motor'})
+  });
+  F.em122=O;
+}
+/* ---- 第一百二十三节：画面里能直接操作的实物，不再做第二套 UI（内核配置表·追加块）----
+ * ken哥「能在实验中直接操作的 不要做成 ui 例如电路的开关闭环」：
+ * 电路通断本来就在教材装置的供电回路上，画面里那只开关就是操作入口；下方控件区
+ * 的「电路／电源／电路状态」下拉只是同一份 state.p 的第二个入口，删掉不丢教材状态。
+ * 三类归位方式，一份配置表说清，不在宿主写实验名：
+ *   drawn = 本课画面已画出开关符号／公共开关元件，把它变成可点命中（不新增器材）；
+ *   slot  = 本课没画开关，通用壳在右下空白补一个公共开关元件（与 122 节同一份画法）；
+ *   step  = 教材步骤条已经是操作入口（21.1 点②③④就是碰一下／按住／反复摩擦），
+ *           只撤下拉，不再添开关，避免自创装置。
+ * 〔教材规范性·人教版 2024 九全 20.2/20.3/20.4/20.6，强〕闭合开关／触接通电／
+ *   同时通断电／断开开关再动都是课本演示的操作，不是新自变量。
+ * 〔本项目实测·最强〕_diag_123_ops.cjs 清点 10 课控件与画面元件。 */
+const EM123_OPS=Object.freeze({
+  ops:Object.freeze({
+    inductionCondition:Object.freeze({key:'switch',on:'closed',off:'open',via:'drawn',label:'电路开关'}),
+    handGenerator:Object.freeze({key:'closed',on:'closed',off:'open',via:'drawn',label:'电路开关'}),
+    oersted:Object.freeze({key:'power',on:'on',off:'off',via:'drawn',label:'触接开关'}),
+    solenoidField:Object.freeze({key:'power',on:'on',off:'off',via:'drawn',label:'电路开关'}),
+    solenoidDistribution:Object.freeze({key:'power',on:'on',off:'off',via:'drawn',label:'电路开关'}),
+    electromagnet:Object.freeze({key:'power',on:'on',off:'off',via:'slot',label:'同时通断'}),
+    wireForce:Object.freeze({key:'power',on:'on',off:'off',via:'slot',label:'电源开关'}),
+    coilTwist:Object.freeze({key:'power',on:'on',off:'off',via:'slot',label:'电源开关'}),
+    emWaveGeneration:Object.freeze({key:'contact',via:'step',label:'导线与电池的接触'})
+  }),
+  /* step 统一由画面内教材步骤条承载；其余键只在本课 ops 里声明了才从控件区撤掉，
+   * 例如熔化／沸腾的 power 是酒精灯加热功率（W）连续量，不能一起撤。 */
+  boardKeys:Object.freeze(['step','switch','closed','power','contact']),
+  slot:Object.freeze({x:700,y:380,w:76,h:30}),
+  evidence:'〔教材规范性·人教版 2024 九全第二十章，强〕〔教材配套教学设计·中偏强〕〔本项目工程判断·弱〕〔本项目实测·最强〕'
+});
+function em123Op(kind){return EM123_OPS.ops[kind]||null}
+function em123Closed(kind,q){
+  const o=em123Op(kind);
+  return o&&o.via!=='step'&&q?q[o.key]===o.on:null;
+}
+function em123HideControl(exp,c){
+  if(EM123_OPS.boardKeys.indexOf(c.key)<0)return false;
+  if(c.key==='step')return true;
+  const o=em123Op(exp);
+  return !!o&&o.key===c.key;
+}
+Object.assign(MechanicsEngine,{EM123_OPS,em123Op,em123Closed,em123HideControl});
 Object.assign(MechanicsEngine,{EM_TEXTBOOK,EM_RULE,EM_DEMO,EM_KINDS,EM_STEPS,EM_DURATION,EM_VIEW,EM_PROBES,emf,emcl,emLerp,emHas,emSteps,emMotionDuration,emDipoleAngle,emParams,emPhysics,emFrame,emReadout,emRecord,emSolve,emConclusionReady,
 EM109_EXPLORE,EM109_QUIZ,em109Clean,em109FieldVector,em109ProbeAngle,em109Inside,em109Relocate,em109Trace,em109FieldLines,em109Grid,em109Augment,em109Quiz,
 em109SceneVector,em109SceneAngle,em109SceneInside,em109DeviceVector,em109NeedleAngle,
 EM113_CRANK,em113CleanTrace,em113TracePoints,em113Augment,
 EM113_RIG,em113CoilPoints,EM115_OERSTED,em115Deflection,em115Observation,em115Augment,
 EM116_TWIST,em116Project,em116BoxPoints,em116FieldLinePoints,em116CoilPoints,em116TopPoints,em116Observation,em116Augment,
-EM118_SOLENOID,em118World,em118FieldLines,em118Coil,em118Needles,em118Circuit,em118EndView,em118Observation,em118Augment});
+EM118_SOLENOID,em118World,em118FieldLines,em118Coil,em118Needles,em118Circuit,em118EndView,em118Observation,em118FieldGeometry,em118FieldDirection,em118Strength,em118LayerOffsets,em118Augment,
+EM120_EXPLORE,em120Hash,em120Filings,em120Compare,em120Pins,em120Unit,em120Observation,em120Augment,
+EM121_INDUCTION,em121CleanTrace,em121TracePoints,em121RowName,em121Observation,em121Augment,
+EM122_MOTOR,em122CommutatorPoints,em122CircuitPoints,em122Observation,em122Augment});
 /* ---- 第九十九节：人教版 2024 八下第十章《浮力》10.1／10.2 三条教材实验 ----
  * 依据分级：〔教材规范性·人教版 2024 八下 10.1 演示「称重法测浮力 测量浸没在水中的铝块所受的浮力」、
  *   10.1 实验「探究浮力的大小与哪些因素有关」、10.2 实验「探究浮力的大小与排开液体所受重力的关系」，
@@ -6296,6 +6940,415 @@ function i100Solve(kind,p){
   return {values:i100Record(kind,F),text:F.statusText,verdict:'',ok:true,frame:F};
 }
 Object.assign(MechanicsEngine,{I100_TEXTBOOK,I100_RULE,I100_DEMO,I100_KINDS,I100_OPT,I100_NAME,I100_STEPS,I100_DURATION,I100_VIEW,i100f,i100cl,i100Has,i100Steps,i100MotionDuration,i100Name,i100Params,i100Physics,i100Status,i100Frame,i100Readout,i100Record,i100ConclusionReady,i100Solve});
+/* F127_ENGINE_BEGIN */
+/* 第一百二十七节：第九章与第十三章 15 条课本演示的物理内核。
+ * 教材装置与结论边界见人教版 2024 八下 9.2/9.3/9.5、九全 13.1/13.2/13.3；
+ * 配套教学设计只作操作参考。像素、演示时钟、粒子数与未标教材的数据均为课堂示意。
+ * 本块不碰 DOM：同一份帧同时供器材画法、读数、状态栏、记录表和结论闸门使用。 */
+const F127_KINDS=Object.freeze(['plasticBagWater','sideHoleJets','magdeburg','suctionCup',
+  'testTubeRise','bottleCollapse','paperBlow','funnelPingpong','wingLift','boatsSpray',
+  'inkDiffusion','leadBond','compressionIgnition','airExpansionWork','sensorSpecificHeat']);
+const F127_PRESSURE=Object.freeze(['plasticBagWater','sideHoleJets','magdeburg','suctionCup',
+  'testTubeRise','bottleCollapse','paperBlow','funnelPingpong','wingLift','boatsSpray']);
+const F127_THERMAL=Object.freeze(['inkDiffusion','leadBond','compressionIgnition','airExpansionWork','sensorSpecificHeat']);
+/* 马德堡抽气演示只有这一份量程：9 次才由公式触及 18 kPa 下限。 */
+const F127_PUMP_MAX=9,F127_PUMP_MIN=18,F127_PUMP_RATIO=0.82;
+const F127_STEPS=Object.freeze({
+  plasticBagWater:[['ice','① 方形冰块装袋'],['melt','② 冰熔化成水（课堂加速）'],['judge','③ 自己写结论']],
+  sideHoleJets:[['sealed','① 三孔堵住、瓶里装水'],['flow','② 拔塞放水、看落点变化'],['judge','③ 自己写结论']],
+  magdeburg:[['air','① 合拢并试拉'],['vacuum','② 连续点泵抽气'],['pull','③ 拖右拉环'],['vent','④ 开阀进气再拉'],['judge','⑤ 自己写结论']],
+  suctionCup:[['sealed','① 压紧吸盘'],['loaded','② 挂钩码'],['pierced','③ 细针扎孔'],['judge','④ 自己写结论']],
+  testTubeRise:[['ready','① 拖小试管调深度'],['inverted','② 点手柄倒置'],['release','③ 看水流与爬升'],['judge','④ 自己写结论']],
+  bottleCollapse:[['empty','① 准备空瓶'],['rinse','② 热水涮瓶'],['pour','③ 倒出热水'],['cap','④ 旋紧瓶盖'],['cool','⑤ 冷却观察'],['vent','⑥ 开盖对照'],['judge','⑦ 自己写结论']],
+  paperBlow:[['still','① 两张纸自然竖直下垂'],['blow','② 向两纸中间吹气'],['judge','③ 自己写结论']],
+  funnelPingpong:[['still','① 漏斗倒置、松手看球'],['blow','② 从漏斗管向下吹气'],['judge','③ 自己写结论']],
+  wingLift:[['still','① 无风时机翼模型静止'],['wind','② 打开风源吹向机翼'],['judge','③ 自己写结论']],
+  boatsSpray:[['still','① 两船并排静在水面'],['spray','② 向两船中间喷水'],['judge','③ 自己写结论']],
+  inkDiffusion:[['ready','① 等量冷热水、各滴一滴墨水'],['diffuse','② 同时静置、不搅拌'],['judge','③ 自己写结论']],
+  leadBond:[['scrape','① 刮平并清洁接触面'],['press','② 压紧并稍旋转'],['load','③ 挂钩码检验'],['judge','④ 自己写结论']],
+  compressionIgnition:[['ready','① 疏松干燥脱脂棉放入厚壁筒'],['compress','② 压下活塞（快／慢对照）'],['judge','③ 自己写结论']],
+  airExpansionWork:[['ready','① 瓶内少量水、塞紧瓶塞'],['pump','② 向瓶内打气'],['release','③ 瓶塞跳起、看瓶口'],['judge','④ 自己写结论']],
+  sensorSpecificHeat:[['prepare','① 等质量同初温、插双探头'],['record','② 计算机开始记录'],['heat','③ 开红外加热器、同步采集'],['judge','④ 自己写结论']]
+});
+const F127_SENSOR_MODEL=Object.freeze({mass:0.05,initial:20,cWater:4200,cOil:2000,effectivePower:20,duration:60});
+/* 四项流体演示的课堂模型只此一份。漏斗 12 m/s 是本课件的演示分界，不是教材临界值；
+ * 两船的加速、减速与阻力只用于表现过程，不把示意积分当成真实测量。 */
+const F127_FLOW_MODEL=Object.freeze({paperSpeed:12,funnelWeak:6,funnelStrong:15,funnelSupport:12,
+  wingSpeed:14,boatJetSpeed:5,boatMinGap:100,boatSprayTime:1.8,boatAccel:70,boatDrag:30});
+const F127_DURATION=Object.freeze({plasticBagWater:3,sideHoleJets:5,magdeburg:3,suctionCup:3,
+  testTubeRise:3,bottleCollapse:4,paperBlow:2.5,funnelPingpong:2.5,wingLift:3,boatsSpray:5,
+  inkDiffusion:5,leadBond:2.5,compressionIgnition:2.5,airExpansionWork:3,sensorSpecificHeat:6});
+const F127_TEXTBOOK=Object.freeze({
+  plasticBagWater:'9.2 液体的压强：方形冰块在袋中时侧面不明显外鼓；冰熔化成水后，塑料袋被撑鼓，用来感受液体向侧壁也有压强。课件不把这个引入冒充液体压强公式实验。',
+  sideHoleJets:'9.2 液体的压强：同一塑料瓶侧壁不同高度开小孔，孔上方水深越大，孔口水流初速越大；本装置的落水高度也已固定标出，可比较落点。放水时液面下降，同一孔的初速与射程跟着变化。换成别的装置时，落点还受孔到接水面的高度影响，不能脱离装置笼统说“越深一定射得越远”。',
+  magdeburg:'9.3 大气压强：两半球合拢抽气后，外界大气压把半球紧压在一起；让空气重新进入，内外压强差消失，就容易分开。拉力与截面积是课堂示意量。',
+  suctionCup:'9.3 大气压强：吸盘压住后内部压强较小，外界大气压把它压在光滑板上；扎孔进气后内外压强趋于相等，吸盘脱落。',
+  testTubeRise:'9.3 大气压强配套演示：大试管装水并放入小试管，倒置后小试管向上运动。只作大气压作用的定性观察，不给小试管的运动定律定量结论。',
+  bottleCollapse:'9.3 大气压强配套演示：热水使瓶内空气和水蒸气受热，倒水旋紧后冷却，瓶内压强减小，外界大气压使可形变瓶变瘪。白雾与液化不在这里混作固体压强。',
+  paperBlow:'9.5 流体压强与流速的关系：向竖直下垂的两张纸中间吹气，中间空气流速大、压强小，外侧较大的压强把纸压向中间。',
+  funnelPingpong:'9.5 流体压强与流速的关系：倒置漏斗里的乒乓球在从漏斗管吹气时不落下；球上方气流快、压强小，下方较大的压强把球托起。',
+  wingLift:'9.5 流体压强与流速的关系：气流经过机翼模型，机翼上下表面的流速与压强不同，形成向上的升力。流线与升力数值均为示意，不引入高中环量公式。',
+  boatsSpray:'9.5 流体压强与流速的关系：向两只并排小船中间喷水，中间水流速大、压强小，两船在外侧较大压强作用下靠近。',
+  inkDiffusion:'13.2 分子动理论的初步知识：等量冷、热水中同时各滴一滴红墨水，不搅拌；热水中扩散更快，说明温度越高，分子无规则运动越剧烈。',
+  leadBond:'13.2 分子动理论的初步知识：把两块铅的接触面刮平、清洁，压紧并稍旋转，再挂钩码，铅块可保持结合，说明分子间存在引力；未处理接触面的对照不能同样归纳。',
+  compressionIgnition:'13.3 内能：厚壁玻璃筒内放疏松干燥脱脂棉，迅速压下活塞，对筒内气体做功，气体内能增大、温度升高，脱脂棉可燃烧；缓慢压缩作散热对照。',
+  airExpansionWork:'13.3 内能：瓶内装少量水并打气，瓶塞跳起时气体对外做功、内能减少、温度降低，水蒸气液化成小水滴形成白雾；白雾不是水蒸气本身。',
+  sensorSpecificHeat:'13.1 热量 比热容：两支试管分别盛等质量、同初温的水和食用油，用铁夹固定在铁架台上；双温度探头与液体接触良好，经数据采集器连接计算机。先开始记录，再同时打开同一红外加热器，比较两条温度—时间曲线。'
+});
+const F127_DEMO='模型边界：演示时钟均为课堂加速；装置尺寸、像素、粒子数、流线、未注明教材实测的压强／力／温度与射程都是示意量，仿真不替代真实实验。双试管用 30 mm 插入深度区分课堂演示的两种结果，不是教材给出的临界值。热学实验注意防烫，压缩点火与打气演示须由教师按规范操作。';
+const f127f=(x,n=3)=>Number((Number(x)||0).toFixed(n));
+const f127cl=(x,a,b)=>Math.max(a,Math.min(b,x));
+function f127Step(k,s){const A=F127_STEPS[k]||[];return A.some(x=>x[0]===s)?s:(A[0]&&A[0][0])}
+function f127Duration(k,q){
+  if(k==='magdeburg')return q.step==='vacuum'?0.55:q.step==='vent'?1.2:3;
+  if(k==='suctionCup')return 1.4;
+  if(k==='testTubeRise')return q.step==='inverted'?1.1:3;
+  if(k==='bottleCollapse')return ({rinse:0.9,pour:1,cap:0.7,cool:4,vent:1.2})[q.step]||4;
+  if(k==='compressionIgnition')return q.pace==='fast'?0.8:3.2;
+  if(k==='airExpansionWork'&&q.step==='pump')return 0.7;
+  return F127_DURATION[k]||3;
+}
+function f127Params(k,p){p=p||{};const q={step:f127Step(k,p.step),pace:p.pace==='slow'?'slow':'fast',
+  prepared:!!p.prepared,gauge:f127cl(Number(p.gauge)||0,0,80),on:!!p.on,restore:!!p.restore,
+  pumpStrokes:Math.round(f127cl(Number(p.pumpStrokes)||0,0,F127_PUMP_MAX)),pull:f127cl(Number(p.pull)||0,0,4000),
+  valve:p.valve==='on',ventFrom:f127cl(p.ventFrom==null?101:Number(p.ventFrom)||101,F127_PUMP_MIN,101),opened:!!p.opened,
+  mass:f127cl(Number(p.mass)||0,0,1000),depth:f127cl(p.depth==null?45:Number(p.depth)||45,10,70),inverted:!!p.inverted,
+  hot:!!p.hot,emptied:!!p.emptied,capped:!!p.capped,cooled:!!p.cooled,open:!!p.open,recording:!!p.recording,
+  flow:['off','weak','strong'].includes(p.flow)?p.flow:'off',hand:p.hand==null?true:!!p.hand,
+  angle:f127cl(p.angle==null?8:Number(p.angle)||0,0,12),
+  gap:f127cl(p.gap==null?260:Number(p.gap)||260,140,360)};return q}
+function f127Base(k,q){return {kind:k,step:q.step,stepName:(F127_STEPS[k].find(x=>x[0]===q.step)||[])[1],
+  canRun:false,ruleText:F127_TEXTBOOK[k],demo:F127_DEMO,num:0,value:0}}
+function f127Physics(k,q){
+  const R=f127Base(k,q),action=F127_STEPS[k][1]&&F127_STEPS[k][1][0];
+  R.actionStep=action;R.canRun=q.step===action;
+  if(k==='plasticBagWater'){
+    R.melt=q.step==='ice'?0:1;R.bulge=R.melt*38;R.num=R.melt;R.value=R.bulge;
+    R.status=R.melt?'冰已熔化成水：袋子侧面向外鼓起，水对底部和侧壁都有压强。':'方形冰块在袋中：侧面没有明显被撑开，准备观察熔化后的变化。';
+  }else if(k==='sideHoleJets'){
+    R.canRun=q.step==='flow';R.duration=8;R.num=0;R.value=0;
+    R.status=q.step==='sealed'?'上、中、下三个孔都堵住，瓶内水面相同；先比较三个孔上方的水深。':'拔塞后液面不断下降，三条水柱的初速和落点随当前水深改变；要同时看“不同孔”和“同一孔后来”。';
+  }else if(k==='magdeburg'){
+    R.pumpStrokes=q.pumpStrokes;R.valve=q.valve;
+    R.pInside=f127f(q.valve?101:Math.max(F127_PUMP_MIN,101*Math.pow(F127_PUMP_RATIO,q.pumpStrokes)),1);
+    R.dp=f127f(101-R.pInside,1);R.area=Math.PI*0.11*0.11;
+    R.force=R.dp*1000*R.area;R.pull=f127f(q.pull,1);
+    R.separated=!!q.opened||(R.pull>=40&&R.pull>=R.force);
+    R.num=R.pInside;R.value=R.force;
+    R.canRun=(q.step==='vacuum'&&!q.valve&&q.pumpStrokes>0)||(q.step==='vent'&&q.valve);
+    R.status=q.valve?'进气阀已打开，内外压强趋于相等；拖右拉环做同一套装置的前后对照。'
+      :R.separated?'右拉环拉力达到当前分离条件，两半球已经分开；回到第一步可重做。'
+      :q.step==='air'?'两半球内有空气，压强差很小；先拖右拉环试拉，再连续点抽气泵。'
+      :q.step==='vacuum'?'已抽气 '+q.pumpStrokes+' 次，内部 '+R.pInside+' kPa（示意）；继续点泵会逐次降低内压。'
+      :'右拉环拉力 '+R.pull.toFixed(0)+' N，大气压力估算 '+R.force.toFixed(0)+' N（示意）；再开阀进气对照。';
+  }else if(k==='suctionCup'){
+    R.mass=q.mass;R.area=Math.PI*0.025*0.025;
+    R.pInside=q.step==='pierced'?101:35;R.dp=f127f(101-R.pInside,1);
+    R.holdForce=R.dp*1000*R.area;R.weight=(q.mass+20)/1000*9.8;
+    R.detached=q.step==='pierced'&&R.holdForce<R.weight;
+    R.num=R.pInside;R.value=R.detached?0:1;R.canRun=q.step==='pierced';
+    R.status=R.detached?'空气沿针孔进入，压紧力已小于吸盘与钩码总重，吸盘脱落。'
+      :q.step==='loaded'?'已挂 '+q.mass+' g 钩码：压紧力约 '+R.holdForce.toFixed(1)+' N，大于总重约 '+R.weight.toFixed(1)+' N（示意），仍能压附。'
+      :'吸盘已压紧，先点钩码挂上负载，再用细针扎孔；不要还没挂码就看下落。';
+  }else if(k==='testTubeRise'){
+    R.depth=q.depth;R.deepEnough=q.depth>=30;R.inverted=q.inverted||q.step!=='ready';
+    R.rise=q.step==='release'&&R.deepEnough?q.depth:0;
+    R.slip=q.step==='release'&&!R.deepEnough?18:0;R.flow=q.step==='release'?1:0;
+    R.outcome=q.step!=='release'?'准备':R.deepEnough?'向上爬升':'浅插对照：未爬升';
+    R.num=R.depth;R.value=R.rise;R.canRun=q.step==='inverted'||q.step==='release';
+    R.status=q.step==='ready'?'上下拖小试管调整插入深度；当前 '+q.depth+' mm（课堂示意），再点旋转手柄倒置。'
+      :q.step==='inverted'?'装置已倒置，大试管口朝下；点小试管松手，观察水向下流时它怎样运动。'
+      :R.deepEnough?'水向下流，小试管向上爬升 '+R.rise+' mm（示意）；只作大气压作用的定性观察。'
+      :'浅插对照中水向下流，小试管没有向上爬升而向管口滑出；30 mm 只是本课件的演示分界。';
+  }else if(k==='bottleCollapse'){
+    R.hot=q.hot;R.emptied=q.emptied;R.capped=q.capped;R.cooled=q.cooled;R.open=q.open;
+    R.operation=q.open?'vent':q.cooled?'cool':q.capped?'cap':q.emptied?'pour':q.hot?'rinse':'empty';
+    R.temperature=q.hot?(q.cooled?25:80):25;
+    R.pInside=q.open?101:(q.cooled&&q.capped?72:101);R.dent=q.cooled&&q.capped&&!q.open?42:0;
+    R.num=R.temperature;R.value=R.dent;
+    R.canRun=(q.step==='cool'&&q.capped&&q.cooled&&!q.open)||(q.step==='vent'&&q.open)
+      ||(q.step==='rinse'&&q.hot)||(q.step==='pour'&&q.emptied)||(q.step==='cap'&&q.capped);
+    R.status=q.open?'瓶盖已打开，空气进入，瓶内外压强恢复一致，瓶壁形状恢复；与旋紧冷却组对照。'
+      :q.cooled?'旋紧后冷却，瓶内压强降到 '+R.pInside+' kPa（示意），外界大气压把瓶壁压瘪。'
+      :q.capped?'热水已倒出并旋紧瓶盖，瓶壁尚未变瘪；点瓶身开始冷却，之后还要开盖做对照。'
+      :q.emptied?'热水已经倒出，瓶盖还开着；点瓶盖旋紧，不能把未封口的瓶子直接冷却成密闭组。'
+      :q.hot?'热水已涮瓶，瓶内空气和水蒸气受热；点瓶身把热水倒出。'
+      :'先点热水杯把热水倒入瓶内涮瓶，再依次点瓶身倒水、点瓶盖旋紧。';
+  }else if(k==='paperBlow'){
+    R.on=q.step==='blow'&&q.on;R.restore=q.step==='still'&&q.restore;
+    R.speed=R.on?F127_FLOW_MODEL.paperSpeed:0;R.gap=R.on?18:86;
+    R.num=R.speed;R.value=R.gap;R.canRun=R.on||R.restore;
+    R.status=R.on?'正在向两纸中间吹气：两纸向中间靠拢；再点吹气口停止，观察它们恢复。'
+      :R.restore?'吹气口已关闭：两纸从靠拢位置恢复自然下垂。'
+      :'两纸自然下垂；点吹气口开始，停吹后还要观察恢复。';
+  }else if(k==='funnelPingpong'){
+    const M=F127_FLOW_MODEL;R.flow=q.flow;R.hand=q.hand;
+    R.speed=q.step==='still'?0:q.flow==='strong'?M.funnelStrong:q.flow==='weak'?M.funnelWeak:0;
+    R.airSupported=R.speed>=M.funnelSupport;R.supported=q.hand||R.airSupported;
+    R.height=R.supported?0:-70;R.num=R.speed;R.value=R.height;
+    R.canRun=q.step==='blow'&&!q.hand;
+    R.status=q.hand?'手正在托球；先点吹气口选气流，再点托球的手松开，比较球是否下落。'
+      :R.airSupported?'手已松开，强气流把乒乓球托在漏斗口；12 m/s 只是本课件的演示分界。'
+      :'手已松开，'+(R.speed?'弱气流不足以托住球，乒乓球下落。':'没有气流，乒乓球在重力作用下下落。');
+  }else if(k==='wingLift'){
+    const factor=q.angle/8;R.on=q.step==='wind'&&q.on;R.angle=q.angle;
+    R.speed=R.on?F127_FLOW_MODEL.wingSpeed:0;R.flowFactor=f127f(factor,3);
+    R.upper=R.speed*(1+0.25*factor);R.lower=R.speed*(1-0.18*factor);
+    R.dp=R.speed?180*factor:0;R.lift=R.speed?2.4*factor:0;R.rise=R.lift?28*factor:0;
+    R.num=R.speed;R.value=R.lift;R.canRun=R.on;
+    R.status=R.on?'风机已开；拖黄色手柄改迎角，流线、上下压强差与升力同步变化（均为示意）。'
+      :'风源未开，机翼模型静止；点风机送风，再拖黄色手柄改变迎角。';
+  }else if(k==='boatsSpray'){
+    const B=f127BoatState(q.gap,q.step==='spray'?F127_DURATION.boatsSpray:0);
+    R.initialGap=q.gap;R.gap=B.gap;R.clearGap=B.clearGap;R.boatSpeed=B.speed;R.stage=B.stage;R.collided=B.collided;
+    R.speed=q.step==='spray'?F127_FLOW_MODEL.boatJetSpeed:0;R.num=R.speed;R.value=R.gap;R.canRun=q.step==='spray';
+    R.status=q.step==='still'?'拖动任一只船调初始间距，再点中间喷水器；观察加速、减速和是否相碰。'
+      :'喷水结束后两船在阻力下减速；当前间距 '+R.gap.toFixed(1)+' mm（示意），'+(R.collided?'已经相碰。':'尚未相碰。');
+  }else if(k==='inkDiffusion'){
+    R.duration=30;R.coldT=10;R.hotT=60;R.num=0;R.value=0;R.canRun=q.step==='diffuse';
+    R.status='两杯水等量、墨水各一滴、同时开始、全程不搅拌；比较同一时刻两杯的扩散范围。';
+  }else if(k==='leadBond'){
+    R.prepared=q.prepared;R.load=q.step==='load'?500:0;R.held=q.step==='load'&&q.prepared;
+    R.dropped=q.step==='load'&&!q.prepared;R.contactGap=q.step==='scrape'?18:0;
+    R.num=q.prepared?1:0;R.value=R.held?R.load:0;R.canRun=q.step==='load';
+    R.status=q.step==='scrape'?'先把两个接触面刮平、刮亮并清洁；也可以跳过处理直接压紧，留作对照。':q.step==='press'?(q.prepared?'接触面已处理，压紧并稍旋转，让两面充分接触。':'接触面没有刮平清洁，仍压紧一次，作为对照。'):q.step==='load'?(R.held?'挂上 500 g 钩码，铅块仍保持结合。':'挂上 500 g 钩码，未处理接触面的下铅块与钩码一起脱开。'):'比较处理与未处理接触面的两组，结论只能归纳分子间存在引力。';
+  }else if(k==='compressionIgnition'){
+    R.pace=q.pace;R.ratio=10;R.currentRatio=q.step==='compress'?R.ratio:1;
+    R.temperature=q.step==='compress'?(q.pace==='fast'?f127f(293*Math.pow(R.ratio,0.4)-273,1):24):20;
+    R.ignited=q.step==='compress'&&q.pace==='fast';R.num=R.currentRatio;R.value=R.temperature;R.canRun=q.step==='compress';
+    R.status=q.step==='ready'?'把一小团疏松、干燥的脱脂棉放在筒底；先选快压或慢压，再点活塞。':q.pace==='fast'?'迅速压下活塞，外界对气体做功；气体温度估算到约 '+R.temperature.toFixed(0)+' ℃（绝热示意），脱脂棉达到着火条件。':'缓慢压下时热量有时间散出，最终温度接近室温，脱脂棉不燃烧；这是散热对照。';
+  }else if(k==='airExpansionWork'){
+    R.gauge=q.gauge;R.released=q.step==='release';R.temperature=R.released?12:20;R.fog=R.released?1:0;
+    R.num=R.gauge;R.value=R.fog;R.canRun=(q.step==='pump'&&q.gauge>0)||q.step==='release';
+    R.status=q.step==='pump'?'已打入空气，瓶内气压增加 '+R.gauge+' kPa（示意）；再点瓶塞让它跳起。':R.released?'瓶塞跳起，气体对外做功，温度降到约 '+R.temperature+' ℃（示意）；瓶口白雾是水蒸气液化成的小水滴。':'瓶内只有少量水，瓶塞塞紧；点打气筒两次增加瓶内气压。';
+  }else if(k==='sensorSpecificHeat'){
+    const M=F127_SENSOR_MODEL;R.mass=M.mass;R.initial=M.initial;R.cWater=M.cWater;R.cOil=M.cOil;R.duration=M.duration;
+    R.recording=q.recording;R.num=0;R.value=0;R.canRun=q.step==='heat'&&q.recording;
+    R.status=q.step==='prepare'?'两支试管装等质量、同初温的水和食用油，探头与液体接触良好；先点计算机开始记录。'
+      :q.step==='record'?'计算机已开始同步记录，两支探头都接好了；再点同一红外加热器开始加热。'
+      :q.step==='heat'&&q.recording?'同一红外加热器同时加热两支试管，计算机每秒同步采集；有效吸热功率 '+M.effectivePower+' W 仅为课堂模型。'
+      :'等 60 s 课堂演示结束，比较两条已经采集的温度—时间曲线，结论由自己写。';
+  }
+  R.statusText=R.status+' '+F127_DEMO;
+  return R;
+}
+function f127JetState(t){
+  /* Torricelli v=sqrt(2gh)，落点 x=v*sqrt(2H/g)。液面随三个孔排水下降；
+   * 数值用欧拉小步积分，当前液面、孔深、流速、射程共用同一时刻。 */
+  const holes=[{name:'上孔',y0:0.30,H:0.52},{name:'中孔',y0:0.20,H:0.42},{name:'下孔',y0:0.10,H:0.32}],
+    surface0=0.42,A=0.012,a=0.000012,dt=Math.max(0,t)/60;let surface=surface0;
+  for(let i=0;i<60;i++){
+    const speeds=holes.map(h=>Math.sqrt(Math.max(0,2*10*(surface-h.y0))));
+    const areaFlow=a*speeds.reduce((s,v)=>s+v,0);surface=Math.max(0.10,surface-areaFlow/A*dt);
+  }
+  const jets=holes.map(h=>{const depth=Math.max(0,surface-h.y0),v=Math.sqrt(2*10*depth),
+    range=v*Math.sqrt(2*h.H/10);return Object.assign({},h,{depth:f127f(depth),v:f127f(v),range:f127f(range)})});
+  return {t:f127f(t,2),surface:f127f(surface),jets};
+}
+function f127SensorHistory(t){
+  const out=[],steps=Math.max(1,Math.ceil(t)),M=F127_SENSOR_MODEL;
+  for(let i=0;i<=steps;i++){const sec=t*i/steps,Q=M.effectivePower*sec;
+    out.push({t:f127f(sec,1),water:f127f(M.initial+Q/(M.mass*M.cWater),2),oil:f127f(M.initial+Q/(M.mass*M.cOil),2)});}
+  return out;
+}
+function f127BoatState(initial,t){
+  const M=F127_FLOW_MODEL,min=M.boatMinGap,T=Math.max(0,Number(t)||0),dt=1/120;
+  let gap=f127cl(Number(initial)||260,140,360),v=0,collided=gap<=min,time=0,stage=collided?'相碰':'静止',
+    accelerated=false,decelerated=false;
+  const steps=Math.ceil(T/dt);
+  for(let i=0;i<steps&&!collided;i++){
+    const h=Math.min(dt,T-time);if(h<=0)break;
+    const spraying=time<M.boatSprayTime;
+    const a=(spraying?M.boatAccel:0)-(v>0?M.boatDrag:0);
+    v=Math.max(0,v+a*h);
+    const next=gap-2*v*h;
+    if(next<=min){gap=min;v=0;collided=true;stage='相碰';break}
+    gap=next;time+=h;stage=spraying?'加速靠近':v>0?'减速靠近':'停止';
+    if(stage==='加速靠近')accelerated=true;
+    if(stage==='减速靠近')decelerated=true;
+  }
+  if(T>=M.boatSprayTime&&!collided)stage=v>0?'减速靠近':'停止';
+  if(collided){v=0;stage='相碰'}
+  return {t:f127f(T,3),gap:f127f(gap,2),clearGap:f127f(Math.max(0,gap-min),2),speed:f127f(v,2),
+    collided,stage,accelerated,decelerated,spraying:!collided&&T<M.boatSprayTime&&T>0};
+}
+function f127Frame(k,p,u){
+  const q=f127Params(k,p),R=f127Physics(k,q),T=f127Duration(k,q),
+    ph=(u==null||u<0)?1:f127cl(u/T,0,1),F={kind:k,rig:R,params:q,u:f127f(u==null?T:u),phase:f127f(ph,4),
+    duration:T,statusText:R.statusText,motion:ph<1?{phase:ph,rig:R}:null,geom:{W:960,H:600,panelX:690}};
+  F.anim={progress:R.canRun?ph:0};
+  if(k==='plasticBagWater')F.anim.melt=R.melt*ph;
+  if(k==='sideHoleJets'){
+    const sec=R.canRun?ph*8:0;Object.assign(F,f127JetState(sec));F.anim.flow=ph;
+    F.readout={'当前液面 / m':F.surface,'下孔流速 / (m/s)':F.jets[2].v,'下孔落点 / m':F.jets[2].range};
+  }else if(k==='inkDiffusion'){
+    const drop=R.canRun?f127cl(ph/0.18,0,1):0,spread=R.canRun?f127cl((ph-0.18)/0.82,0,1):0,
+      sec=spread*30,kC=0.75,kH=1.65;
+    F.time=f127f(sec,2);F.coldRadius=f127f(kC*Math.sqrt(sec),2);F.hotRadius=f127f(kH*Math.sqrt(sec),2);
+    F.anim.drop=drop;F.anim.hot=F.hotRadius;F.anim.cold=F.coldRadius;
+    F.readout={'扩散时间 / s':F.time,'冷水扩散半径 / mm':F.coldRadius,'热水扩散半径 / mm':F.hotRadius};
+  }else if(k==='sensorSpecificHeat'){
+    const sec=R.canRun?ph*F127_SENSOR_MODEL.duration:0;F.time=f127f(sec,2);F.history=f127SensorHistory(sec);
+    const last=F.history[F.history.length-1];F.waterT=last.water;F.oilT=last.oil;
+    F.anim.heater=q.step==='heat'&&q.recording?1:0;F.anim.scan=R.canRun&&ph<1?ph:0;
+    F.readout={'采集时间 / s':F.time,'水温 / ℃':F.waterT,'油温 / ℃':F.oilT,'计算机记录':q.recording?'已开始':'未开始'};
+  }else{
+    F.anim.action=R.canRun?ph:(q.step==='judge'?1:0);
+    F.readout={'自变量 / 示意':R.num,'观察量 / 示意':R.value,'过程进度 / %':f127f(F.anim.action*100,1)};
+  }
+  if(k==='paperBlow'){
+    F.anim.action=R.on?ph:R.restore?1-ph:0;
+    F.readout={'吹气口':R.on?'开启':'关闭','中间风速 / (m/s)':R.speed,'两纸间距 / mm':f127f(86+(R.gap-86)*F.anim.action,1)};
+    F.statusText=(R.on?(ph<1?'气流进入两纸中间，纸的下端正向中间摆动。':'两纸已靠拢；再点吹气口停止，观察恢复。')
+      :R.restore&&ph<1?'吹气口已关闭，两纸正在恢复自然下垂。'
+      :R.restore?'停吹恢复过程已看完，两纸自然下垂。':'两纸自然下垂；点吹气口开始。')+' '+F127_DEMO;
+  }
+  if(k==='funnelPingpong'){
+    F.anim.action=R.canRun?ph:(R.supported?1:0);
+    F.readout={'托球的手':q.hand?'托住':'已松开','气流速度 / (m/s)':R.speed,'球的状态':R.supported?'仍在漏斗口':'下落'};
+    F.statusText=(q.hand?'手托着球，先比较气流档位，再点手松开。':R.airSupported?'强气流足够时，松手后球仍被托在漏斗口。':R.speed?'弱风不足以托球，松手后球下落。':'无风且已松手，球在重力作用下下落。')+' '+F127_DEMO;
+  }
+  if(k==='wingLift'){
+    F.anim.stream=R.on?ph:0;
+    F.readout={'迎角 / °':q.angle,'来流速度 / (m/s)':R.speed,'上下压强差 / Pa':f127f(R.dp*F.anim.action,1),'升力 / N':f127f(R.lift*F.anim.action,2)};
+    F.statusText=(R.on?(R.lift?'迎角 '+q.angle+'°：流线、压强差和升力同帧变化；继续拖黄色手柄做对照。':'迎角为 0°，本课堂模型的升力为 0；拖黄色手柄增大迎角。'):'风机已关闭，流线与升力都归零；黄色手柄仍可调整下一次观察的迎角。')+' '+F127_DEMO;
+  }
+  if(k==='boatsSpray'){
+    const B=f127BoatState(q.gap,R.canRun?ph*T:0);F.boats=B;
+    R.gap=B.gap;R.clearGap=B.clearGap;R.boatSpeed=B.speed;R.stage=B.stage;R.collided=B.collided;
+    R.accelerated=B.accelerated;R.decelerated=B.decelerated;R.value=B.gap;
+    F.anim.action=R.canRun?ph:0;
+    F.readout={'初始中心距 / mm':q.gap,'当前中心距 / mm':B.gap,'船速 / (mm/s)':B.speed,'过程':B.stage};
+    F.statusText=(q.step==='still'?'两船静止，中心距 '+q.gap+' mm；拖动船体调距，再点喷水器。'
+      :B.stage==='加速靠近'?'正在向中间喷水：两船受指向中间的力，加速靠近。'
+      :B.stage==='减速靠近'?'喷水器已停：两船因阻力减速，但仍有向前的速度。'
+      :B.stage==='相碰'?(B.decelerated?'两船已经相碰，速度归零；加速、停喷减速与相碰都已呈现。':'两船在停喷前已经相碰；回第一步调大初始间距，才能观察停喷后的减速。')
+      :'喷水与运动都已停止，两船尚未相碰。')+' '+F127_DEMO;
+  }
+  if(k==='leadBond'){
+    F.anim.press=q.step==='scrape'?0:1;
+    F.anim.drop=q.step==='load'&&R.dropped?ph:0;
+  }
+  if(k==='compressionIgnition'){
+    const active=q.step==='compress',fast=q.pace==='fast',
+      press=active?(fast?(ph<0.58?Math.pow(ph/0.58,2):1):ph*ph*(3-2*ph)):0,
+      heat=active?(fast?f127cl((press-0.18)/0.82,0,1):press):0,
+      finalT=fast?f127f(293*Math.pow(R.ratio,0.4)-273,1):24;
+    R.currentRatio=f127f(1+(R.ratio-1)*press,2);R.temperature=f127f(20+(finalT-20)*heat,1);
+    R.ignited=active&&fast&&ph>=0.58;R.burned=active&&fast&&ph>=0.82;
+    R.num=R.currentRatio;R.value=R.temperature;
+    F.anim.press=press;F.anim.gasHeat=heat;F.anim.burn=R.burned?1:0;
+    F.anim.flash=active&&fast?(ph<0.48?0:ph<0.62?(ph-0.48)/0.14:ph<0.88?1-(ph-0.62)/0.26:0):0;
+    F.statusText=(!active?'脱脂棉已放好，先选压缩方式，再点活塞。':fast?(R.burned?'快压结束：脱脂棉已经燃烧，活塞压到低位。':R.ignited?'筒内出现瞬时火光，脱脂棉开始燃烧。':'活塞快速下移，气体空间缩小、温度上升。'):'活塞缓慢下移，压缩的同时向外界散热。')+' '+F127_DEMO;
+    F.readout={'当前体积比 V0/V':R.currentRatio,'当前估算温度 / ℃':R.temperature,'瞬时火光':F.anim.flash>0?'有':'无'};
+  }
+  if(k==='airExpansionWork'){
+    F.anim.pump=0;F.anim.fog=0;F.anim.plugX=0;F.anim.plugY=0;F.anim.plugAngle=0;
+    if(q.step==='pump'){
+      R.gauge=f127f(Math.max(0,q.gauge-20)+20*ph,1);R.num=R.gauge;F.anim.pump=ph;
+      F.readout={'本次打气后增加气压 / kPa':R.gauge,'瓶塞':'仍塞紧','瓶内少量水':'可见'};
+    }else if(q.step==='release'){
+      const fog=f127cl((ph-0.35)/0.65,0,1);F.anim.plugX=150*ph;F.anim.plugY=-120*ph+180*ph*ph;
+      F.anim.plugAngle=460*ph;F.anim.fog=fog;R.temperature=f127f(20+(12-20)*fog,1);R.fog=fog>0?1:0;
+      F.statusText=(ph<0.35?'瓶内气体推动瓶塞斜向上飞出，气体对外做功。':fog<1?'瓶口出现白雾，温度正在下降；白雾是液态小水滴。':'瓶塞已飞出，瓶口白雾清楚可见；温度降到约 12 ℃（示意）。')+' '+F127_DEMO;
+      F.readout={'打气增加气压 / kPa':q.gauge,'气体温度 / ℃':R.temperature,'瓶口白雾':fog>0?'已出现':'尚未出现'};
+    }
+  }
+  if(k==='magdeburg'){
+    if(q.step==='vacuum'&&R.canRun){
+      const from=Math.max(F127_PUMP_MIN,101*Math.pow(F127_PUMP_RATIO,Math.max(0,q.pumpStrokes-1))),
+        to=Math.max(F127_PUMP_MIN,101*Math.pow(F127_PUMP_RATIO,q.pumpStrokes));
+      R.pInside=f127f(from+(to-from)*ph,1);
+    }else if(q.step==='vent'&&q.valve)R.pInside=f127f(q.ventFrom+(101-q.ventFrom)*ph,1);
+    R.dp=f127f(101-R.pInside,1);R.force=R.dp*1000*R.area;
+    R.separated=!!q.opened||(R.pull>=40&&R.pull>=R.force);R.num=R.pInside;R.value=R.force;
+    F.anim.pump=q.step==='vacuum'?ph:1;F.anim.vent=q.step==='vent'?ph:0;
+    F.statusText=(q.step==='vacuum'?'第 '+q.pumpStrokes+' 次抽气：内部压强 '+R.pInside.toFixed(1)+' kPa，继续点泵可再降。'
+      :q.step==='vent'?(ph>=1?'进气完成：内部压强 '+R.pInside.toFixed(1)+' kPa，内外压强差已降为 0；可拖右拉环做对照。':'正在进气：内部压强 '+R.pInside.toFixed(1)+' kPa，内外压强差正在缩小。')
+      :'右拉环拉力 '+R.pull.toFixed(0)+' N，大气压力估算 '+R.force.toFixed(0)+' N；'+(R.separated?'半球已分开。':'半球尚未分开。'))+' '+F127_DEMO;
+    F.readout={'抽气次数 / 次':q.pumpStrokes,'内部压强 / kPa':R.pInside,'大气压力估算 / N':f127f(R.force,1),'右拉环拉力 / N':R.pull};
+  }else if(k==='suctionCup'){
+    if(q.step==='pierced'){
+      R.pInside=f127f(35+(101-35)*ph,1);R.dp=f127f(101-R.pInside,1);
+      R.holdForce=R.dp*1000*R.area;R.detached=R.holdForce<R.weight;R.num=R.pInside;R.value=R.detached?0:1;
+      F.statusText=(ph>=1?'针孔进气完成：内外压强相等，'+(R.detached?'吸盘与钩码已脱落。':'吸盘仍压附。'):'针孔进气中：内部 '+R.pInside.toFixed(1)+' kPa，压紧力 '+R.holdForce.toFixed(1)+' N，总重 '+R.weight.toFixed(1)+' N（示意）。')+' '+F127_DEMO;
+    }
+    const dpAtDrop=R.weight/(R.area*1000),pAtDrop=101-dpAtDrop,
+      dropStart=f127cl((pAtDrop-35)/66,0,1);
+    F.anim.drop=R.detached?f127cl((ph-dropStart)/Math.max(.001,1-dropStart),0,1):0;
+    F.readout={'内部压强 / kPa':R.pInside,'压紧力 / N':f127f(R.holdForce,1),'钩码质量 / g':q.mass,'总重 / N':f127f(R.weight,2)};
+  }else if(k==='testTubeRise'){
+    F.anim.invert=q.step==='inverted'?ph:(R.inverted?1:0);
+    F.anim.rise=q.step==='release'?ph:0;F.anim.flow=q.step==='release'?ph:0;
+    F.readout={'插入深度 / mm':q.depth,'位置变化 / mm':f127f(R.rise*F.anim.rise,1),'水向下流 / %':f127f(F.anim.flow*100,1)};
+  }else if(k==='bottleCollapse'){
+    if(q.step==='cool'&&q.capped&&!q.open){
+      R.temperature=f127f(80+(25-80)*ph,1);R.pInside=f127f(101+(72-101)*ph,1);R.dent=f127f(42*ph,1);
+    }else if(q.step==='vent'&&q.open){
+      R.temperature=25;R.pInside=f127f(72+(101-72)*ph,1);R.dent=f127f(42*(1-ph),1);
+    }
+    R.num=R.temperature;R.value=R.dent;F.anim.dent=R.dent;
+    F.readout={'瓶内温度 / ℃':R.temperature,'瓶内压强 / kPa':R.pInside,'瓶壁凹陷 / %':R.dent,'瓶盖':q.open?'已开盖通气':'旋紧或未封盖'};
+  }
+  return F;
+}
+function f127Record(k,F){
+  const R=F.rig,q=F.params,base={kind:k,'教材步骤':R.stepName,step:q.step,num:R.num,value:R.value};
+  if(k==='plasticBagWater')return Object.assign(base,{'袋中物质':F.anim.melt>0.5?'水':'方形冰块','侧面外鼓 / %':f127f(F.anim.melt*38,1),melt:F.anim.melt});
+  if(k==='sideHoleJets'){
+    const J=F.jets,o={'时间 / s':F.t,'液面 / m':F.surface};
+    J.forEach(j=>{o[j.name+'水深 / m']=j.depth;o[j.name+'流速 / (m/s)']=j.v;o[j.name+'落点 / m']=j.range;o[j.name+'落水高度 / m']=j.H});
+    return Object.assign(base,o,{'孔位':'上 / 中 / 下同帧比较',t:F.t,depth:J[2].depth,range:J[2].range,
+      topDepth:J[0].depth,bottomDepth:J[2].depth,topV:J[0].v,bottomV:J[2].v,
+      topRange:J[0].range,bottomRange:J[2].range});
+  }
+  if(k==='magdeburg')return Object.assign(base,{'抽气次数 / 次':q.pumpStrokes,'内部压强 / kPa':R.pInside,'压强差 / kPa':R.dp,'大气压力估算 / N':f127f(R.force,0),'右拉环拉力 / N':f127f(R.pull,0),'是否拉开':R.separated?'是':'否',pInside:R.pInside,separated:R.separated,valve:q.valve});
+  if(k==='suctionCup')return Object.assign(base,{'钩码质量 / g':q.mass,'内部压强 / kPa':R.pInside,'内外压强差 / kPa':R.dp,'压紧力 / N':f127f(R.holdForce,1),'总重 / N':f127f(R.weight,2),'吸盘状态':R.detached?'脱落':'压附',detached:R.detached,holdForce:R.holdForce,weight:R.weight});
+  if(k==='testTubeRise')return Object.assign(base,{'插入深度 / mm':q.depth,'小试管位置变化 / mm':f127f(F.anim.rise*R.rise,1),'管口滑出 / mm':f127f(F.anim.rise*R.slip,1),'运动方向':R.rise>0&&F.anim.rise>0?'向上':R.slip>0?'向管口滑出':'尚未放手','水下流 / %':f127f(F.anim.flow*100,1),rise:F.anim.rise*R.rise,slip:F.anim.rise*R.slip,depth:q.depth});
+  if(k==='bottleCollapse')return Object.assign(base,{'瓶内温度 / ℃':R.temperature,'瓶内压强 / kPa':R.pInside,'瓶壁凹陷 / %':R.dent,'瓶盖状态':R.open?'开盖通气':R.capped?'旋紧':'未旋紧','操作阶段':R.operation,dent:R.dent,open:R.open,capped:R.capped});
+  if(k==='paperBlow')return Object.assign(base,{'吹气口':R.on?'开启':'关闭','中间风速 / (m/s)':R.speed,'两纸间距 / mm':f127f(86+(R.gap-86)*F.anim.action,1),'纸的运动':R.on?'靠拢':R.restore?'停吹后恢复':'自然下垂',speed:R.speed,gap:86+(R.gap-86)*F.anim.action,on:R.on,restored:R.restore});
+  if(k==='funnelPingpong')return Object.assign(base,{'托球的手':q.hand?'托住':'已松开','气流速度 / (m/s)':R.speed,'球的高度变化 / mm':f127f(F.anim.action*R.height,1),'球是否被托住':R.supported&&F.anim.action>0.8?'是':'否',speed:R.speed,supported:R.supported,hand:q.hand,airSupported:R.airSupported});
+  if(k==='wingLift')return Object.assign(base,{'迎角 / °':q.angle,'来流速度 / (m/s)':R.speed,'上方流速 / (m/s)':f127f(R.upper,2),'下方流速 / (m/s)':f127f(R.lower,2),'上下压强差 / Pa':f127f(F.anim.action*R.dp,1),'升力 / N':f127f(F.anim.action*R.lift,2),'机翼升高 / mm':f127f(F.anim.action*R.rise,1),speed:R.speed,lift:F.anim.action*R.lift,angle:q.angle,dp:F.anim.action*R.dp});
+  if(k==='boatsSpray')return Object.assign(base,{'中间喷水速度 / (m/s)':R.speed,'初始中心距 / mm':q.gap,'当前中心距 / mm':R.gap,'船速 / (mm/s)':R.boatSpeed,'过程':R.stage,'船的运动':R.collided?'相碰':R.stage,speed:R.speed,gap:R.gap,initialGap:q.gap,boatSpeed:R.boatSpeed,collided:R.collided,stage:R.stage,accelerated:R.accelerated,decelerated:R.decelerated});
+  if(k==='inkDiffusion')return Object.assign(base,{'扩散时间 / s':F.time,'冷水温 / ℃':10,'热水温 / ℃':60,'冷水扩散半径 / mm':F.coldRadius,'热水扩散半径 / mm':F.hotRadius,'是否搅拌':'否',t:F.time,cold:F.coldRadius,hot:F.hotRadius});
+  if(k==='leadBond')return Object.assign(base,{'接触面处理':q.prepared?'刮平清洁':'未处理（对照）','钩码质量 / g':R.load,'是否保持结合':R.held?'是':R.dropped?'否（钩码下落）':'尚未检验',prepared:q.prepared,held:R.held,dropped:R.dropped});
+  if(k==='compressionIgnition')return Object.assign(base,{'压缩方式':q.pace==='fast'?'迅速压下':'缓慢压下','体积比 V0/V':R.ratio,'估算末温 / ℃':R.temperature,'脱脂棉':R.ignited?'燃烧':'不燃烧',pace:q.pace,ignited:R.ignited,burn:R.ignited?1:0});
+  if(k==='airExpansionWork')return Object.assign(base,{'打气增加气压 / kPa':R.gauge,'瓶塞是否跳起':R.released?'是':'否','气体温度 / ℃':R.temperature,'瓶口现象':R.fog?'有白雾':'无白雾',gauge:R.gauge,released:R.released,fog:R.fog});
+  if(k==='sensorSpecificHeat')return Object.assign(base,{'采集时间 / s':F.time,'装置':'双试管＋同一红外加热器','计算机记录':q.recording?'已开始':'未开始','质量 / kg':F127_SENSOR_MODEL.mass,'初温 / ℃':F127_SENSOR_MODEL.initial,'水温 / ℃':F.waterT,'油温 / ℃':F.oilT,'水升温 / ℃':f127f(F.waterT-F127_SENSOR_MODEL.initial,2),'油升温 / ℃':f127f(F.oilT-F127_SENSOR_MODEL.initial,2),'同步采样点 / 个':F.history.length,t:F.time,waterT:F.waterT,oilT:F.oilT,historyN:F.history.length});
+  return base;
+}
+function f127ConclusionReady(k,rows){
+  const rs=(rows||[]).filter(r=>r&&r.kind===k),has=f=>rs.some(f);
+  if(k==='plasticBagWater')return has(r=>r.melt<0.5)&&has(r=>r.melt>=0.5);
+  if(k==='sideHoleJets')return new Set(rs.map(r=>f127f(r.t,1))).size>=2
+    &&has(r=>r.t>0&&r.bottomDepth>r.topDepth&&r.bottomV>r.topV)
+    &&new Set(rs.map(r=>r.depth)).size>=2&&new Set(rs.map(r=>r.range)).size>=2;
+  if(k==='magdeburg')return has(r=>r.pInside<30&&!r.separated)&&has(r=>r.pInside>=100&&r.separated&&r.valve);
+  if(k==='suctionCup')return has(r=>!r.detached&&r['钩码质量 / g']>0&&r.holdForce>r.weight)&&has(r=>r.detached);
+  if(k==='testTubeRise')return has(r=>r.rise>20&&r.depth>=30)&&has(r=>r.rise===0&&r.slip>0&&r.depth<30);
+  if(k==='bottleCollapse')return has(r=>r.capped&&!r.open&&r.dent===0)&&has(r=>r.dent>20&&r['瓶内压强 / kPa']<80)
+    &&has(r=>r.open&&r.dent===0&&r['瓶内压强 / kPa']>=100);
+  if(k==='paperBlow')return has(r=>r.on&&r.speed>0&&r.gap<40)&&has(r=>!r.on&&r.restored&&r.speed===0&&r.gap>=80);
+  if(k==='funnelPingpong')return has(r=>!r.hand&&r.speed===0&&!r.supported)
+    &&has(r=>!r.hand&&r.speed>0&&!r.airSupported&&!r.supported)
+    &&has(r=>!r.hand&&r.airSupported&&r.supported);
+  if(k==='wingLift'){
+    const windy=rs.filter(r=>r.speed>0&&r.lift>0&&r.dp>0);
+    return has(r=>r.speed===0&&r.lift===0)&&new Set(windy.map(r=>r.angle)).size>=2;
+  }
+  if(k==='boatsSpray')return has(r=>r.speed===0&&r.gap===r.initialGap)
+    &&has(r=>r.collided&&r.decelerated&&r.gap===F127_FLOW_MODEL.boatMinGap);
+  if(k==='inkDiffusion')return has(r=>r.t>=30&&r.hot>r.cold);
+  if(k==='leadBond')return has(r=>r.held)&&has(r=>r.dropped);
+  if(k==='compressionIgnition')return has(r=>r.ignited)&&has(r=>!r.ignited&&r.pace==='slow');
+  if(k==='airExpansionWork')return has(r=>!r.released&&r.gauge>0)&&has(r=>r.released&&r.fog);
+  if(k==='sensorSpecificHeat')return has(r=>r.t>=60&&r.historyN>=4&&r.oilT>r.waterT);
+  return rs.length>=2;
+}
+function f127Solve(k,p){const F=f127Frame(k,p,null);return {values:f127Record(k,F),text:F.statusText,verdict:'',ok:true,frame:F}}
+
+Object.assign(MechanicsEngine,{F127_KINDS,F127_PRESSURE,F127_THERMAL,F127_PUMP_MAX,F127_PUMP_MIN,F127_PUMP_RATIO,F127_STEPS,F127_DURATION,F127_SENSOR_MODEL,F127_FLOW_MODEL,F127_TEXTBOOK,F127_DEMO,f127Duration,f127Params,f127Physics,f127JetState,f127SensorHistory,f127BoatState,f127Frame,f127Record,f127ConclusionReady,f127Solve});
+/* F127_ENGINE_END */
 global.MechanicsEngine=MechanicsEngine;
 if(typeof module!=='undefined'&&module.exports)module.exports=MechanicsEngine;
 })(typeof window!=='undefined'?window:globalThis);

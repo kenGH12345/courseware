@@ -11,9 +11,6 @@ body{margin:0;font:14px/1.6 "Microsoft YaHei",system-ui,sans-serif;color:var(--i
 .top{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:12px 18px;border-bottom:1px solid var(--line);background:#fff;position:sticky;top:0;z-index:50}
 .brand{font-weight:800;font-size:17px}
 .brand small{display:block;font-size:11px;color:var(--muted);font-weight:400}
-.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto}
-.tab{border:1px solid var(--line);background:#fff;color:var(--muted);border-radius:999px;padding:7px 16px;font-size:14px;cursor:pointer}
-.tab.on{background:var(--primary);border-color:var(--primary);color:#fff;font-weight:700}
 /* 常驻「回课本目录」：不带 ?exp= 单独打开课件时也看得见；带 ?exp= 时这颗链接
  * 会被移进深链横条，全页始终只有一颗，不重复、不消失。 */
 .toc-home-link{display:inline-flex;align-items:center;white-space:nowrap;flex:0 0 auto;
@@ -30,6 +27,9 @@ body{margin:0;font:14px/1.6 "Microsoft YaHei",system-ui,sans-serif;color:var(--i
 /* 自由搭建页跟电路/光学保持一致：元件库在左，画布在中，元件设置在右 */
 .build-lab{grid-template-columns:170px minmax(0,1fr) 280px}
 .board-bar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.panel-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.panel-head h3{margin:0}
+.panel-head .btn{margin-left:auto;font-size:11px;padding:3px 9px;white-space:nowrap}
 .btn{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:8px;padding:6px 11px;font-size:13px;cursor:pointer}
 .btn:hover{border-color:var(--primary);background:#eff4ff}
 .btn.on{background:var(--primary);color:#fff;border-color:var(--primary)}
@@ -141,19 +141,14 @@ body{margin:0;font:14px/1.6 "Microsoft YaHei",system-ui,sans-serif;color:var(--i
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#17233d;color:#fff;padding:9px 16px;border-radius:9px;font-size:13px;z-index:300;opacity:0;pointer-events:none;transition:opacity .2s}
 .toast.on{opacity:1}
 @media(max-width:1080px){.build-lab{grid-template-columns:150px minmax(0,1fr)}.build-inspector{grid-column:1 / -1}}
-@media(max-width:900px){.lab,.build-lab{grid-template-columns:1fr}.build-inspector{grid-column:auto}.readout{grid-template-columns:repeat(2,1fr)}.tabs{width:100%;margin-left:0}}
+@media(max-width:900px){.lab,.build-lab{grid-template-columns:1fr}.build-inspector{grid-column:auto}.readout{grid-template-columns:repeat(2,1fr)}}
 </style>
 </head>
 <body>
 <div class="top">
   <div class="brand">初中声学实验台<small>自由搭建 · 实时物理 · 做中学</small></div>
   <a class="toc-home-link" id="tocHomeLink" href="初中物理实验室.html" target="_self">← 初中物理实验室</a>
-  <div class="tabs">
-    <button class="tab on" data-view="build">自由搭建</button>
-    <button class="tab" data-view="lab">声学实验台</button>
-    <button class="tab" data-view="doc">声音与规律</button>
-    <button class="tab" data-view="quest">动手闯关</button>
-  </div>
+  <!-- 第一百二十四节：顶部页签统一去掉 -->
 </div>
 <div class="wrap">
   <section class="view on" id="view-build">
@@ -189,21 +184,23 @@ body{margin:0;font:14px/1.6 "Microsoft YaHei",system-ui,sans-serif;color:var(--i
     <div class="exp-tabs" id="expTabs"></div>
     <div class="lab">
       <div class="panel col">
-        <h3>实验操作</h3>
+        <!-- 第一百二十六节：重置实验在实验面板右上角；步骤条在面板左上角
+             （面板头正下方、画布上方）；记录／清空／报告三个真按钮停进 park，
+             由 __I126__.mountStepActions 挂进做中学第 ②／③ 步卡。 -->
+        <div class="panel-head"><h3>实验操作</h3><button class="btn" id="btnReset">重置实验</button></div>
+        <div id="lessonChain"></div>
         <div class="board-box"><svg id="board" viewBox="0 0 960 600"></svg></div>
         <div class="status" id="status"></div>
         <div class="readout" id="readout"></div>
         <div id="controls"></div>
-        <div id="lessonChain"></div>
-        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px">
-          <button class="btn" id="btnReset">重置实验</button>
-          <button class="btn" id="labRec">记录这组读数</button>
-          <button class="btn" id="labClear">清空记录</button>
-          <button class="btn" id="labReport">生成实验报告</button>
-        </div>
       </div>
       <div class="panel col">
         <h3>做中学 · 先猜 → 记录 → 写结论</h3>
+        <div id="inquiryActionPark" style="display:none">
+          <button class="btn" id="labRec" data-i126-step="2">记录这组读数</button>
+          <button class="btn" id="labClear" data-i126-step="2">清空记录</button>
+          <button class="btn" id="labReport" data-i126-step="3">生成实验报告</button>
+        </div>
         <div id="inquirySteps"></div>
         <h3 style="margin-top:10px">数据记录与实时判断</h3>
         <div id="dataPanel"></div>
@@ -225,8 +222,876 @@ body{margin:0;font:14px/1.6 "Microsoft YaHei",system-ui,sans-serif;color:var(--i
   </section>
 </div>
 <div class="toast" id="toast"></div>
-<script src="acoustics-engine.js"></script>
-<script src="inquiry-core.js"></script>
+<script data-inline="acoustics-engine.js">
+/* =========================================================
+ * AcousticsEngine — 初中声学实验的物理计算（纯函数，不碰 DOM）
+ * 覆盖：振动频率 / 音调、振幅与响度、介质与声速、真空罩衰减、
+ *       回声测距、人耳听觉范围、音色波形。
+ * 数值按中学教材定性规律给出，用于课堂观察，不作精密声学测量。
+ * ========================================================= */
+(function(global){
+'use strict';
+
+const MEDIA={
+  air:{name:'空气',v:340,color:'#2563eb'},
+  water:{name:'水',v:1500,color:'#0891b2'},
+  steel:{name:'钢铁',v:5200,color:'#64748b'},
+  vacuum:{name:'真空',v:0,color:'#c62828'}
+};
+
+// 钢尺悬臂基频：f ∝ 1/L²。L 为伸出桌面的长度（cm），
+// 取 L=10cm 时约 220Hz（A3），于是 f = 220·(10/L)²
+function rulerFrequency(L){
+  const len=Math.max(1,Number(L)||10);
+  return 220*Math.pow(10/len,2);
+}
+// 频率 → 音调描述与听觉范围
+function pitchOf(f){
+  if(f<20)return {level:'次声波',audible:false,tone:'人耳听不到（低于 20 Hz）'};
+  if(f>20000)return {level:'超声波',audible:false,tone:'人耳听不到（高于 20000 Hz）'};
+  if(f<250)return {level:'低音',audible:true,tone:'音调低'};
+  if(f<800)return {level:'中音',audible:true,tone:'音调中'};
+  if(f<2500)return {level:'高音',audible:true,tone:'音调高'};
+  return {level:'很高',audible:true,tone:'音调很高'};
+}
+// 振幅 → 相对声强（∝ A²）；A 取 0~1 的归一化拨动幅度
+function intensityOf(amplitude){
+  const a=Math.max(0,Math.min(1,Number(amplitude)||0));
+  return a*a;
+}
+// 距离衰减：点声源声强 ∝ 1/r²
+function distanceFactor(r){
+  const d=Math.max(0.1,Number(r)||1);
+  return 1/(d*d);
+}
+// 声强 → 分贝（以参考声强 I0 为 0 dB）
+function decibels(intensity){
+  const I=Math.max(1e-12,Number(intensity)||0);
+  return 10*Math.log10(I/1e-12);
+}
+// 真空罩：气压比例 p(0~1) 决定能传出来的声强比例，线性近似
+function vacuumTransmission(pressure){
+  const p=Math.max(0,Math.min(1,Number(pressure)||0));
+  return p;
+}
+// 回声：往返时间 = 2d / v，v=0（真空）时不可听
+function echo(distance,medium){
+  const m=MEDIA[medium]||MEDIA.air, d=Math.max(0,Number(distance)||0);
+  if(!m.v)return {time:null,audible:false,reason:'真空不能传声，没有回声'};
+  const t=2*d/m.v;
+  return {time:t,audible:t>0.1,reason:t>0.1?'耳能分辨原声与回声':'间隔不大于 0.1 s，原声与回声混在一起'};
+}
+// 声音从声源到接收者的完整链路：介质声速 + 真空衰减 + 距离衰减 + 振幅
+function propagate(source,listener,medium,pressure){
+  const m=MEDIA[medium]||MEDIA.air;
+  const dx=(listener.x||0)-(source.x||0),dy=(listener.y||0)-(source.y||0);
+  const r=Math.max(1,Math.hypot(dx,dy)/40); // 画布 40px 视作 1 m
+  const amp=Math.max(0,Math.min(1,Number(source.amplitude)||0));
+  const base=intensityOf(amp);
+  const trans=m.v===0?0:vacuumTransmission(pressure);
+  const I=base*distanceFactor(r)*trans;
+  const f=Number(source.frequency)||440,p=pitchOf(f);
+  return {
+    intensity:I, dB:trans===0?null:decibels(I),
+    distance:r, medium:m.name, speed:m.v,
+    frequency:f, pitch:p,
+    audible:trans>0&&I>1e-6&&p.audible,
+    reason:trans===0?'真空不能传声':(!p.audible?p.tone:(I<=1e-6?'距离太远，声音太弱':'能听到'))
+  };
+}
+// 音色波形：同频率不同形状，形状决定音色
+function waveform(shape,f,phase,amp){
+  const a=Math.max(0,Math.min(1,Number(amp)||1)),t=Number(phase)||0;
+  const x=(2*Math.PI*(Number(f)||440)*t)% (2*Math.PI);
+  if(shape==='square')return a*(Math.sin(x)>=0?1:-1);
+  if(shape==='saw')return a*(2*((x/(2*Math.PI))%1)-1);
+  if(shape==='triangle')return a*(2/Math.PI)*Math.asin(Math.sin(x));
+  return a*Math.sin(x); // sine
+}
+
+/* =========================================================
+ * 《听觉范围》可视化一帧：物理判定和动画节奏都由同一份频率算出，宿主只画不算。
+ * 为什么要放进内核：skill 架构规范第九节要求「画法函数必须能从绘制状态拿到
+ * 求解结果」，不能只读元件自己的参数；把节奏收进纯函数才能被单测直接验证。
+ *
+ * 🔴 诚实边界：屏幕不可能按 20 kHz 振动。ringDur / coneDur / scrollDur / cycles
+ * 是按 log10(f) 单调压缩后的「课堂慢放示意」，只保证频率越高 → 波纹越快、
+ * 锥盆越快、波形越密、滚动越快，方向与教材定性规律一致；数值不是真实周期，
+ * 不许当测量值读。静止态、真空态另由 pitch.audible 决定，不靠动画造假。
+ * ========================================================= */
+const HEARING_AXIS={x0:120,x1:840,logMin:0,logMax:4.5,lo:20,hi:20000};
+const clampH=(v,a,b)=>Math.max(a,Math.min(b,v));
+function hearingAxisX(f){
+  const u=Math.log10(Math.max(1,Number(f)||440));
+  const A=HEARING_AXIS;
+  return A.x0+(clampH(u,A.logMin,A.logMax)-A.logMin)/(A.logMax-A.logMin)*(A.x1-A.x0);
+}
+function hearingFrame(f){
+  const freq=Math.max(1,Number(f)||440),p=pitchOf(freq);
+  const u=clampH(Math.log10(freq),HEARING_AXIS.logMin,HEARING_AXIS.logMax);
+  return {
+    f:freq,pitch:p,audible:p.audible,level:p.level,tone:p.tone,
+    x:hearingAxisX(freq),loX:hearingAxisX(HEARING_AXIS.lo),hiX:hearingAxisX(HEARING_AXIS.hi),
+    cycles:Math.max(2,Math.min(12,Math.round(2+u*2))),
+    ringDur:clampH(2.4-u*0.42,0.75,2.1),      // 与自由搭建扩散圈共用同一公式
+    coneDur:clampH(1.2-u*0.19,0.35,1.1),
+    scrollDur:clampH(3.8-u*0.62,0.9,3.6),
+    /* 次声／超声也是声波，仍在传播：波纹照画，只是耳朵不回应。
+     * 把「听不到」画成「没有波」是零伪造视觉明令禁止的假画面。 */
+    waves:true
+  };
+}
+
+/* =========================================================
+ * 《声的利用·发声扬声器旁的蜡烛》可视化一帧。
+ * 人教版八上 2.3 演示：在发声的扬声器前放一支点燃的蜡烛，调大扬声器的音量，
+ * 观察火焰摇动；现象说明声波传递了能量，烛焰晃动是「转换法」把看不见的
+ * 能量传递变成看得见的运动。教案还要求「音量足够大、距离要适当」两条控制条件。
+ *
+ * 物理层只复用已验证的定性关系：相对声强 ∝ A²（intensityOf）、
+ * 点声源 ∝ 1/r²（distanceFactor）；声源停 ⇒ 到达的能量为 0 ⇒ 烛焰不晃。
+ * 🔴 诚实边界：swing / period / waves 是按到达烛焰的相对声能压缩后的
+ * 「课堂摆幅示意」，不是烛焰流体力学的测量值，也没有单位换算成真实位移；
+ * 真实实验里音量过大甚至会吹灭烛焰，本页不做熄灭判定，不伪造阈值。
+ * 一份帧同时供实验台画布、读数卡、记录表、自由搭建的元件画法与判据使用。
+ * ========================================================= */
+const SOUND_ENERGY_RULE={
+  volumeMin:0.1,volumeMax:1,
+  distMin:0.5,distMax:3,
+  swingMax:40,swingScale:40,
+  periodMin:0.45,periodMax:1.5,
+  wavesMax:5,
+  note:'烛焰摆幅是按到达烛焰的相对声能压缩后的课堂示意量，不是测量值'
+};
+function soundEnergyFrame(opts){
+  const o=opts||{},R=SOUND_ENERGY_RULE;
+  const volume=clampH(Number(o.volume==null?0.3:o.volume),0,1);
+  const distance=clampH(Number(o.distance==null?1:o.distance),R.distMin,R.distMax);
+  const playing=o.playing!==false&&volume>0;
+  const I=playing?intensityOf(volume)*distanceFactor(distance):0;
+  const energy=Math.sqrt(I);
+  const swing=playing?clampH(energy*R.swingScale,0,R.swingMax):0;
+  const period=playing?clampH(R.periodMax-energy*0.9,R.periodMin,R.periodMax):0;
+  const waves=playing?Math.max(2,Math.min(R.wavesMax,Math.round(2+energy*R.wavesMax))):0;
+  return {volume,distance,playing,
+    I:Number(I.toFixed(4)),energy:Number(energy.toFixed(4)),
+    swing:Number(swing.toFixed(1)),period:Number(period.toFixed(2)),waves,
+    audible:playing&&I>1e-6,note:R.note};
+}
+
+/* =========================================================
+ * 《探究乐器声音的波形图》一帧：人教版八上 2.2 演示
+ * 「将音叉、钢琴与长笛发出的声音分别输送到计算机（或示波器）中，观察声音的波形图」。
+ * 物理层只用真实声学里「音色由谐波成分决定」这一条：不同发声体的谐波幅度表
+ * 不同，归一化后基频与峰值都相同 ⇒ 教材要求的「疏密相同、振幅相同、形状不同」。
+ * 🔴 诚实边界：谐波表是典型成分构造的课堂示意波形，不是真实乐器采样；
+ * 时间窗与屏幕滚动速度是慢放示意，不许当测量值读。
+ * ========================================================= */
+const INSTRUMENT_WAVE_RULE={
+  window:0.01,samples:240,
+  instruments:{
+    fork:{name:'音叉',harmonics:[1,0.02]},
+    piano:{name:'钢琴',harmonics:[1,0.45,0.28,0.12]},
+    flute:{name:'长笛',harmonics:[1,0.18,0.06]}
+  },
+  fMin:110,fMax:1760,fDefault:440,
+  note:'按典型谐波成分构造的课堂示意波形，不是真实乐器采样；时间窗与滚动速度是屏幕慢放示意'
+};
+function instrumentWaveFrame(opts){
+  const o=opts||{},R=INSTRUMENT_WAVE_RULE;
+  const inst=R.instruments[o.instrument]?o.instrument:'fork';
+  const f=clampH(Number(o.frequency==null?R.fDefault:o.frequency),R.fMin,R.fMax);
+  const amp=clampH(Number(o.amplitude==null?0.7:o.amplitude),0,1);
+  const playing=o.playing!==false&&amp>0;
+  const harmonics=R.instruments[inst].harmonics.slice();
+  const cycles=Math.max(2,Math.round(f*R.window));
+  const span=cycles/f;
+  const raw=[];let rawPeak=0;
+  for(let i=0;i<=R.samples;i++){
+    const t=(i/R.samples)*span;
+    let v=0;
+    for(let k=0;k<harmonics.length;k++)v+=harmonics[k]*Math.sin(2*Math.PI*(k+1)*f*t);
+    raw.push(v);rawPeak=Math.max(rawPeak,Math.abs(v));
+  }
+  const norm=rawPeak||1,a=playing?amp:0;
+  /* 归一化后三种乐器的峰值相同（教材：振幅相同 → 响度相同），只有形状不同 */
+  const samples=raw.map(v=>Number((v/norm*a).toFixed(4)));
+  const energy=harmonics.reduce((s,x)=>s+x*x,0);
+  const upper=harmonics.slice(1).reduce((s,x)=>s+x*x,0);
+  return {
+    instrument:inst,name:R.instruments[inst].name,
+    frequency:f,amplitude:amp,playing,
+    harmonics,cycles,span:Number(span.toFixed(6)),
+    peak:Number(a.toFixed(3)),
+    timbreIndex:Number(Math.sqrt(upper/energy).toFixed(3)),
+    samples,scroll:Number((8/cycles).toFixed(3)),
+    regular:true,note:R.note
+  };
+}
+
+/* =========================================================
+ * 《噪声的波形图》一帧：人教版 2024 八上 2.4 演示。
+ * 教材装置是「音叉」与「泡沫塑料块刮擦玻璃板」分别接到示波器，
+ * 比较波形是否有规则。两种声源共用同一时间窗与峰值，只改变波形的规则性，
+ * 不把振幅、疏密差异混进这次对照。
+ *
+ * 刮玻璃用固定种子的确定序列构造非周期波形：同一条件重画仍逐点相同，
+ * 不会每次刷新都伪造一组新的「实测」。repeatError 是同一屏相隔一个音叉周期
+ * 再比一次的重复误差，只用来帮助判据区分规则／无规则，不是教材给的测量量。
+ * 时间窗、频率、幅值与滚动速度均是课堂示意，不是声学采样数据。
+ * ========================================================= */
+const NOISE_WAVE_RULE=Object.freeze({
+  window:0.01,samples:240,frequency:400,cycles:4,amplitude:0.7,
+  sources:Object.freeze({
+    fork:Object.freeze({name:'音叉',action:'轻敲音叉',regular:true}),
+    scrape:Object.freeze({name:'泡沫塑料块刮玻璃',action:'用泡沫塑料块刮擦玻璃板',regular:false})
+  }),
+  note:'音叉与刮玻璃共用同一时间窗和峰值；波形由确定性模型构造，是课堂示意，不是真实声学采样；滚动与频率均为慢放示意'
+});
+function noiseWaveFrame(opts){
+  const o=opts||{},R=NOISE_WAVE_RULE;
+  const source=R.sources[o.source]?o.source:'fork',S=R.sources[source];
+  const playing=o.playing===true,amp=playing?R.amplitude:0;
+  const span=R.cycles/R.frequency,n=R.samples,raw=[];
+  let seed=20240204;
+  const rnd=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
+  let smooth=0;
+  for(let i=0;i<=n;i++){
+    let v;
+    if(source==='fork')v=Math.sin(2*Math.PI*R.cycles*i/n);
+    else{
+      /* 固定随机冲量经短窗平滑后叠加缓慢漂移：相邻点连续，整屏不重复。 */
+      smooth=smooth*0.36+(rnd()*2-1)*0.64;
+      const drift=0.22*Math.sin(2*Math.PI*(Math.SQRT2)*i/n)
+        +0.13*Math.sin(2*Math.PI*(Math.PI)*i/n+0.4);
+      v=smooth+drift;
+    }
+    raw.push(v);
+  }
+  /* 只让首尾相接，避免滚动到接缝时跳变；中间仍是非周期、不规则波形。 */
+  if(source==='scrape')raw[n]=raw[0];
+  const rawPeak=Math.max(...raw.map(v=>Math.abs(v)))||1;
+  const samples=raw.map(v=>Number((v/rawPeak*amp).toFixed(4)));
+  const period=Math.round(n/R.cycles);let err=0,count=0;
+  for(let i=period;i<=n;i++){err+=Math.abs(samples[i]-samples[i-period]);count++}
+  const repeatError=count?Number((err/count/R.amplitude).toFixed(4)):0;
+  return {
+    source,name:S.name,action:S.action,playing,regular:S.regular,
+    frequency:R.frequency,cycles:R.cycles,span:Number(span.toFixed(6)),
+    peak:Number(amp.toFixed(3)),samples,repeatError,
+    scroll:Number((8/R.cycles).toFixed(3)),note:R.note,
+    environmentNote:'从物理学角度看，发声体做无规则振动时产生的声音是噪声；从环境保护角度看，妨碍正常休息、学习和工作的声音，即使波形有规则，也可能成为噪声'
+  };
+}
+
+const AcousticsEngine={MEDIA,rulerFrequency,pitchOf,intensityOf,distanceFactor,decibels,
+  vacuumTransmission,echo,propagate,waveform,HEARING_AXIS,hearingAxisX,hearingFrame,
+  SOUND_ENERGY_RULE,soundEnergyFrame,INSTRUMENT_WAVE_RULE,instrumentWaveFrame,
+  NOISE_WAVE_RULE,noiseWaveFrame};
+global.AcousticsEngine=AcousticsEngine;
+if(typeof module!=='undefined'&&module.exports)module.exports=AcousticsEngine;
+})(typeof window!=='undefined'?window:globalThis);
+</script>
+<script data-inline="inquiry-core.js">
+/* =========================================================
+ * InquiryCore — 初中物理"做中学"通用骨架
+ * ---------------------------------------------------------
+ * 负责：猜想选择 → 记录数据 → 画图 → 写结论 → 生成报告 → 闯关判定
+ * 不负责：具体实验的物理模型、取数、器材描述（这些由宿主 config 提供）
+ *
+ * 用法：
+ *   InquiryCore.init({
+ *     state,                    // 宿主的 state 对象（必须有 records/conclusion/guesses/done）
+ *     container: {              // DOM 节点选择器
+ *       dataPanel:'#dataPanel', reportHost:'#reportHost',
+ *       quests:'#quests', status:'#status',
+ *       recBtn:'#recBtn', recClear:'#recClear', reportBtn:'#reportBtn',
+ *       steps:'#inquirySteps'  // 可选：实验台右侧「先猜→记录→写结论」三步栏
+ *     },
+ *     guess: GUESSES,           // {qid:{q, options:[], answer}}
+ *     quests: QUESTS,           // [{id,title,desc,preset,test(a)}]
+ *     kinds: EXP_KINDS,         // {kind:{name, cols:[{t,v}], summary(rec)}}
+ *     detectKind: ()=>kind,     // 当前实验类型
+ *     readSample: ()=>({U,I,R,P,kind,...}),  // 取一组读数
+ *     gearList: ()=>['...'],    // 器材清单文本行
+ *     chart: {x:'I', y:'U', xLabel:'I / A', yLabel:'U / V', xUnit:'A', yUnit:'V'},
+ *     prompt: (kind,rec)=>'...',// 结论引导问题
+ *     onRecord: ()=>{},         // 记录后的额外动作（如 recalc）
+ *     onGuessLoad: (qid)=>{},   // 选完猜想载入电路（宿主实现）
+ *     toast: (msg)=>{},         // 状态提示
+ *     loadPreset: (name)=>{},   // 载入预设（宿主实现）
+ *     switchView: (v)=>{},      // 切页签（宿主实现，可选）
+ *     verify: {},               // {key:{preset,tip,view}} 讲解页验证按钮
+ *     questForKind: kind=>qid,  // 可选：实验类型 → 猜想题 id（三步栏用）
+ *     stepHint: kind=>'...',    // 可选：第 2 步「什么时候能记」的实验专属提示
+ *     stepPrompt: kind=>'...',  // 可选：第 3 步卡片里的短提示（报告里仍用完整 prompt）
+ *     stepRecordReady: (kind,rec)=>bool, // 可选：「第 2 步算做完了」的实验专属尺
+ *     autoStep: false,          // 可选：关掉「做完一步自动切下一步」（默认开）
+ *     neutralGuessNote: true 或 qid=>bool, // 可选：猜完不立刻判对错；传函数可只给指定课开
+ *   // InquiryCore.focusStep(n,'reject')：宿主把某一步亮出来讲原因，不写数据
+ *     format: {                 // 可选：数值格式
+ *       x: v=>v.toFixed(2), y: v=>v.toFixed(2)
+ *     }
+ *   });
+ * ========================================================= */
+(function(global){
+'use strict';
+
+const DEFAULT={
+  chart:{x:'I',y:'U',xLabel:'I / A',yLabel:'U / V'},
+  format:{}
+};
+
+let C=null; // 当前配置
+const $=s=>document.querySelector(s);
+
+function fmtX(v){return C.format.x?C.format.x(v):Number(v).toFixed(2)}
+function fmtY(v){return C.format.y?C.format.y(v):Number(v).toFixed(2)}
+
+/* ---------- 图像：通用二维折线图 ---------- */
+function drawCurve(rec){
+  if(!rec||!rec.length)return '';
+  const ch=C.chart,W=264,H=150,x0=42,y0=124,pw=W-x0-14,ph=y0-24;
+  const xs=rec.map(r=>Math.abs(Number(r[ch.x])||0));
+  const ys=rec.map(r=>Math.abs(Number(r[ch.y])||0));
+  const maxX=Math.max(...xs,0.01)*1.15, maxY=Math.max(...ys,0.01)*1.15;
+  const X=v=>x0+Math.abs(v)/maxX*pw, Y=v=>y0-Math.abs(v)/maxY*ph;
+  const pts=rec.map((r,i)=>({x:X(xs[i]),y:Y(ys[i]),i:i+1}));
+  const line=pts.length>1?`<polyline id="curveLine" points="${pts.map(p=>p.x.toFixed(1)+','+p.y.toFixed(1)).join(' ')}" fill="none" stroke="#2563eb" stroke-width="2"/>`:'';
+  /* data-curve-i 给宿主「点图上的点＝回看那一组记录」用；只是定位下标，
+   * 不改 DOM 结构、不算物理、不印结论。没配 hoverTime 的课件读不到这个钩子。 */
+  const dots=pts.map(p=>`<circle class="curve-pt" data-curve-i="${p.i-1}" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4" fill="#fff" stroke="#c62828" stroke-width="2"/><text x="${(p.x+6).toFixed(1)}" y="${(p.y-6).toFixed(1)}" font-size="9" fill="#61708f">${p.i}</text>`).join('');
+  const grid=[0.25,0.5,0.75,1].map(t=>`<line x1="${x0}" y1="${(y0-t*ph).toFixed(1)}" x2="${(x0+pw).toFixed(1)}" y2="${(y0-t*ph).toFixed(1)}" stroke="#e8edf5" stroke-width="1"/><line x1="${(x0+t*pw).toFixed(1)}" y1="${y0-ph}" x2="${(x0+t*pw).toFixed(1)}" y2="${y0}" stroke="#e8edf5" stroke-width="1"/>`).join('');
+  return `<div style="margin-top:10px"><div class="tip-small">${ch.title||('关系图（横轴 '+ch.xLabel+'，纵轴 '+ch.yLabel+'，数字对应上表次数）')}</div>
+    <svg id="curveSvg" viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;background:#fff;border:1px solid var(--line);border-radius:6px">
+      ${grid}
+      <line x1="${x0}" y1="${y0}" x2="${x0+pw}" y2="${y0}" stroke="#17233d" stroke-width="1.4"/>
+      <line x1="${x0}" y1="${y0}" x2="${x0}" y2="${y0-ph}" stroke="#17233d" stroke-width="1.4"/>
+      <text x="${x0-9}" y="${y0-ph/2}" font-size="10" fill="#61708f" text-anchor="middle" transform="rotate(-90 ${x0-9} ${y0-ph/2})">${ch.yLabel}</text>
+      <text x="${x0+pw/2}" y="${y0+17}" font-size="10" fill="#61708f" text-anchor="middle">${ch.xLabel}</text>
+      <text x="${x0-5}" y="${y0+11}" font-size="9" fill="#61708f" text-anchor="end">0</text>
+      <text x="${x0+pw}" y="${y0+11}" font-size="9" fill="#61708f" text-anchor="end">${fmtX(maxX)}</text>
+      <text x="${x0-5}" y="${y0-ph+8}" font-size="9" fill="#61708f" text-anchor="end">${fmtY(maxY)}</text>
+      ${line}${dots}
+    </svg></div>`;
+}
+
+/* ---------- 记录表 ---------- */
+function recordKind(rec){return (rec[0]&&rec[0].kind)||'generic'}
+/* 一条记录都还没有时也要能打开报告（只写结论、先看提示）。
+ * 有些宿主只登记了本课件用到的实验类型，没有 generic 这一项；
+ * 以前这里直接读 def.name 会抛错，报告弹窗整块打不开。 */
+const GENERIC_KIND={name:'本实验',cols:[]};
+function kindDef(kind){return C.kinds[kind]||C.kinds.generic||GENERIC_KIND}
+/* 结论提示要跟着「现在做的是哪个实验」，不是「记录表最后一行是哪个实验」。
+ * 一条记录都还没有、或换了实验但旧记录还在时，用 recordKind 会串到别的实验。 */
+function promptKind(rec){
+  if(C.detectKind){const k=C.detectKind();if(k)return k}
+  return recordKind(rec);
+}
+function recordsHTML(){
+  const rec=C.state.records||[];
+  if(!rec.length){
+    /* 宿主可给空表一句自己的提示（如动能实验「跑完会自动记」）。
+     * 没声明、或声明了却返回空的课件，仍是原来那句，DOM 不变。 */
+    const note=C.emptyRecordsNote&&C.emptyRecordsNote();
+    const defNote=C.mountStepActions
+      ?'还没有记录。调好条件后，在做中学第 ② 步里点「记录这组读数」，测几组取平均值。'
+      :'还没有记录。调好条件后点「记录这组读数」，测几组取平均值。';
+    return `<p class="tip-small">${note||defNote}</p>`;
+  }
+  const kind=recordKind(rec),def=kindDef(kind);
+  const cols=def.cols;
+  /* 宽表（8 列以上或宿主标 wide:true）在 270px 右栏里要横向滑动看全，
+   * 单元格必须不折行：否则浏览器把短表头列压到 33px，「教材步骤」「25.94 cm」
+   * 会被挤成两行竖排字，横滑也读不成一行一组。只给宽表加，旧窄表 DOM 一字不变。 */
+  const wide=cols.length>=8||def.wide===true;
+  const td='padding:2px 4px;border-bottom:1px solid var(--line);text-align:center'
+    +(wide?';white-space:nowrap':'');
+  const rows=rec.map((r,i)=>`<tr><td style="${td}">${i+1}</td>${cols.map(c=>`<td style="${td}">${c.v(r)}</td>`).join('')}</tr>`).join('');
+  const summary=def.summary?def.summary(rec):'';
+  const showChart=def.chart!==false;
+  /* 300px 右栏里列数一多，「接触面」「W有/J」这些表头会被挤成一列竖排字，
+   * 最右几列还直接看不见。只给 8 列以上的宽表包一层可横向滑动的容器；
+   * 列数少的旧课件 HTML 一个字符都不变（未声明宽表的课件行为不变）。 */
+  /* 8 列以上是老规矩；宿主也可以在 EXP_KINDS 里显式标 wide:true，
+   * 避免为了给某一课加一列就去改全局阈值、把别的课件一起带变形。 */
+  const thStyle=wide?' style="white-space:nowrap;padding:2px 4px"':'';
+  const table=`<table style="width:100%;${wide?`min-width:${(cols.length+1)*54}px;`:''}border-collapse:collapse;font-size:12px;margin-top:6px"><tr style="color:#61708f"><th${thStyle}>次</th>${cols.map(c=>`<th${thStyle}>${c.t}</th>`).join('')}</tr>${rows}</table>`;
+  const tablePart=wide
+    ?`<div class="tip-small" data-rec-scroll-tip="1" style="margin:6px 0 0">这组的量较多，表格可左右滑动看全 ${cols.length} 列</div>
+      <div data-rec-scroll="1" data-rec-cols="${cols.length}" style="overflow-x:auto;max-width:100%;-webkit-overflow-scrolling:touch">${table}</div>`
+    :table;
+  return `<div class="tip-small" style="margin:0 0 2px">实验：${def.name}</div>
+    ${tablePart}
+    ${summary?`<div class="kv"${wide?' style="display:block"':''}><span>结果</span><b>${summary}</b></div>`:''}${showChart?drawCurve(rec):''}`;
+}
+
+/* ---------- 报告拼装 ---------- */
+function buildReport(){
+  const rec=C.state.records||[],L=[],kind=recordKind(rec),def=kindDef(kind);
+  L.push(C.reportTitle||('实验报告'));
+  L.push('生成时间：'+new Date().toLocaleString('zh-CN'));
+  L.push('');
+  L.push('一、实验与器材');
+  (C.gearList?C.gearList():[]).forEach(x=>L.push('· '+x));
+  L.push('');
+  const allPicked=Object.keys(C.state.guesses||{}).filter(k=>C.state.guesses[k]!=null&&C.guess[k]);
+  const kindQuest=(C.kindQuest||{})[kind];
+  const picked=kindQuest?(allPicked.includes(kindQuest)?[kindQuest]:[]):allPicked.slice(-1);
+  if(picked.length){
+    L.push('实验前的猜想：');
+    picked.forEach(k=>{
+      const g=C.guess[k],q=(C.quests||[]).find(x=>x.id===k);
+      L.push('· ['+(q?q.title:k)+'] 我猜：'+g.options[C.state.guesses[k]]);
+    });
+    L.push('');
+  }
+  L.push('二、测量数据（'+(rec.length?def.name:kindDef(promptKind(rec)).name)+'）');
+  if(!rec.length)L.push(C.mountStepActions
+    ?'（还没有记录。在做中学第 ② 步里点「记录这组读数」记录。）'
+    :'（还没有记录。用画布上方的「记录这组读数」记录。）');
+  else{
+    const cols=def.cols;
+    /* 宿主可给窄栏实验一份「一行一组」的报告格式：300px 右栏里按 9 字符
+     * padEnd 拼的表格会被中文挤成逐字竖排。没声明的课件仍是原来的表格。 */
+    const custom=C.reportRows?C.reportRows(kind,rec):null;
+    if(custom&&custom.length)custom.forEach(x=>L.push(x));
+    else{
+      L.push('次数    '+cols.map(c=>c.t.padEnd(9)).join(''));
+      rec.forEach((r,i)=>L.push(String(i+1).padEnd(6)+' '+cols.map(c=>String(c.v(r)).padEnd(9)).join('')));
+    }
+    if(def.summary)L.push(def.summary(rec));
+  }
+  L.push('');
+  L.push('三、结论（学生填写）');
+  L.push('【提示】'+(C.prompt?C.prompt(promptKind(rec),rec):'请根据数据写出你的结论。'));
+  L.push('我的结论：'+(C.state.conclusion&&C.state.conclusion.trim()?C.state.conclusion.trim():'（请在这里写下你的结论）'));
+  /* 宿主可选：给老师讲评用的证据组清单，不改学生原文、不打分。
+   * 未声明的课件报告一字不变。 */
+  const ev=C.reportEvidence?C.reportEvidence(promptKind(rec),rec,C.state.conclusion):null;
+  if(ev&&ev.length)ev.forEach(x=>L.push(x));
+  return L.join('\n');
+}
+
+/* ---------- 数据面板 ---------- */
+function renderDataPanel(){
+  const host=$(C.container.dataPanel);if(!host)return;
+  const reportId=(C.container.reportHost||'#reportHost').replace('#','');
+  host.innerHTML=`<div class="tip-small" style="margin-bottom:6px">${C.mountStepActions
+    ?'记录、清空、生成报告都在做中学第 ②／③ 步里':'记录、清空、生成报告都在工具栏里'}，不用选中任何东西就能用。</div>
+    ${recordsHTML()}
+    <div id="${reportId}"></div>`;
+  syncSteps();
+}
+// 多工作区切换：把数据面板/报告宿主指向另一组容器
+function setDataHost(dataSel,reportSel){
+  C.container.dataPanel=dataSel;C.container.reportHost=reportSel;
+  renderDataPanel();
+}
+
+/* ---------- 报告弹窗 ---------- */
+function openReport(){
+  const box=$(C.container.reportHost);if(!box)return;
+  box.innerHTML='';
+  const rec=C.state.records||[];
+  const kind=recordKind(rec),pk=promptKind(rec);
+  const def=kindDef(kind);
+  const hint=document.createElement('div');hint.className='tip-small';hint.style.cssText='margin:8px 0 4px';
+  hint.innerHTML='<b>先写你的结论</b>（'+(rec.length?def.name:kindDef(pk).name)+'）：'
+    +(C.prompt?C.prompt(pk,rec):'');
+  const ct=document.createElement('textarea');
+  ct.id='conclusionText';ct.value=C.state.conclusion||'';
+  ct.placeholder=C.conclusionPlaceholder||'请根据记录的数据写下你的结论。';
+  ct.style.cssText='width:100%;box-sizing:border-box;min-height:88px;padding:8px;font:13px/1.6 inherit;color:#17233d;background:#fff;border:1px solid var(--line);border-radius:6px;resize:vertical';
+  const ta=document.createElement('textarea');
+  ta.id='reportText';ta.readOnly=true;ta.value=buildReport();
+  ta.style.cssText='width:100%;box-sizing:border-box;margin-top:8px;padding:8px;font:12px/1.6 monospace;color:#17233d;background:#fff;border:1px solid var(--line);border-radius:6px';
+  const fit=()=>{const lines=ta.value.split('\n').reduce((n,s)=>n+Math.max(1,Math.ceil(s.length/24)),0);ta.style.height=Math.min(760,Math.max(260,lines*19+24))+'px'};
+  fit();
+  ct.oninput=()=>{
+    C.state.conclusion=ct.value;
+    ta.value=buildReport();fit();
+    syncSteps();checkQuests();
+  };
+  const bar=document.createElement('div');bar.style.cssText='display:flex;gap:6px;flex-wrap:wrap;margin-top:6px';
+  const cb=document.createElement('button');cb.className='btn';cb.id='reportCopy';cb.textContent='复制报告';
+  cb.onclick=async()=>{
+    let done=false;
+    try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(ta.value);done=true}}catch(e){}
+    if(!done){ta.focus();ta.select();done=document.execCommand('copy')}
+    C.toast(done?'实验报告已复制到剪贴板。':'复制失败，请手动选中文本复制。');
+  };
+  const db=document.createElement('button');db.className='btn';db.id='reportDl';db.textContent='下载 .txt';
+  db.onclick=()=>{
+    const blob=new Blob([ta.value],{type:'text/plain;charset=utf-8'}),url=URL.createObjectURL(blob);
+    const a=document.createElement('a');a.href=url;a.download=(C.reportFile||'实验报告')+'.txt';document.body.appendChild(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),2000);
+    C.toast('实验报告已下载为文本文件。');
+  };
+  bar.append(cb,db);box.append(hint,ct,ta,bar);
+}
+
+/* ---------- 记录一组读数 ---------- */
+function recordReading(opts){
+  /* 宿主可声明 canRecord()：教材要求「杠杆水平平衡后才能记录数据」这类闸门。
+   * 没声明的课件行为不变（电路/光学/声学照旧随时可记）。 */
+  const gate=C.canRecord&&C.canRecord();
+  if(gate&&!gate.ok){C.toast(gate.msg||'现在还不能记录这组数据。');return}
+  const sample=C.readSample();
+  if(!sample){C.toast('暂时没有读数，先让实验有反应再记录。');return}
+  C.state.records=C.state.records||[];
+  C.state.records.push(sample);
+  /* skipOnRecord：跑完自动记这一组时跳过宿主的 onRecord（本项目是重算整页）。
+   * 重算会 resetLabMotion()，把刚跑完的 done 抹掉，等于「跑完又变回没跑」。
+   * 不传这个标记的手动记录路径照旧。 */
+  if(!(opts&&opts.skipOnRecord))C.onRecord&&C.onRecord();
+  renderDataPanel();
+}
+
+/* ---------- 闯关 ---------- */
+function checkQuests(){
+  if(C.shouldCheck&&!C.shouldCheck())return;
+  C.state.done=C.state.done||{};
+  (C.quests||[]).forEach(q=>{if(!C.state.done[q.id]&&q.test(C.questContext?C.questContext():C.lastStatus&&C.lastStatus()))C.state.done[q.id]=true});
+  renderQuests();
+}
+function renderQuests(){
+  const host=$(C.container.quests);if(!host)return;
+  host.innerHTML=(C.quests||[]).map((q,i)=>{
+    const g=C.guess&&C.guess[q.id],picked=C.state.guesses&&C.state.guesses[q.id];
+    const neutral=typeof C.neutralGuessNote==='function'?C.neutralGuessNote(q.id):C.neutralGuessNote;
+    const guessHTML=g?`<div class="guess-box" data-guess-for="${q.id}">
+      <div class="guess-q"><b>先猜一下：</b>${g.q}</div>
+      ${g.options.map((o,j)=>`<label class="guess-opt ${picked===j?'on':''}"><input type="radio" name="g-${q.id}" value="${j}" ${picked===j?'checked':''}>${o}</label>`).join('')}
+      <div class="guess-note">${neutral
+        ?(picked==null?'先选一个，再载入实验；别急着看对错。':'你选了「'+g.options[picked]+'」。先别改，跑完实验用记录的数据检验它。')
+        :(picked==null?'选一个再载入实验；猜错没关系，实验后看对不对。':(picked===g.answer?'✓ 你猜的符合规律，等实验验证。':'你选了一个猜想，等实验用数据检验它。'))}</div>
+    </div>`:'';
+    return `<div class="quest ${C.state.done&&C.state.done[q.id]?'done':''}" id="q-${q.id}">
+      <div class="qnum">${i+1}</div><div style="flex:1"><h4>${q.title}</h4><p>${q.desc}</p>
+      ${guessHTML}
+      <div class="qtools"><button class="btn" data-load="${q.preset}" data-quest="${q.id}">载入起始实验</button></div></div>
+      <div class="state">${C.state.done&&C.state.done[q.id]?'✓ 已完成':'未完成'}</div></div>`;
+  }).join('');
+  host.querySelectorAll('[name^="g-"]').forEach(r=>r.onchange=()=>{
+    C.state.guesses[r.name.slice(2)]=Number(r.value);
+    // 闯关页和右侧三步栏是同一份 state.guesses：在任一处选了猜想，
+    // 另一处的选中态也要跟着变，否则学生会以为自己没选过。
+    renderQuests();renderSteps();
+  });
+  host.querySelectorAll('[data-load]').forEach(b=>b.onclick=()=>{
+    const qid=b.dataset.quest;
+    if(C.guess&&C.guess[qid]&&C.state.guesses[qid]==null){
+      const box=b.closest('.quest').querySelector('.guess-box');
+      if(box){box.classList.remove('shake');void box.offsetWidth;box.classList.add('shake')}
+      C.toast('先选一个猜想，再载入实验。');
+      return;
+    }
+    const load=()=>{
+      C.loadPreset(b.dataset.load);
+      const g=C.guess&&C.guess[qid];
+      if(g)setTimeout(()=>C.toast('先猜了「'+g.options[C.state.guesses[qid]]+'」，现在用实验数据检验它。'),60);
+    };
+    if(C.switchView)C.switchView('lab');
+    load();
+  });
+  syncSteps();
+}
+
+/* ---------- 实验台右侧「做中学三步」 ----------
+ * 以前猜想要切到「动手闯关」页、记录按钮在左栏、写结论要点「生成实验报告」
+ * 才出现，学生常常记完数据就走，漏掉最后一步。这里把三步收进同一栏。
+ * 三张卡一次全展开时右栏最高 831px，记录表与推导都被顶到首屏外；改成 tab 后
+ * 一次只展开一步，但**三块面板都留在 DOM 里**：选过的猜想、写过的结论、记过的数据
+ * 切换时都不清空；记录表本来就在 #dataPanel 常显，不进 tab。
+ * 只说「该做什么、做到哪一步」，**不显示答案、不判猜想对错、不替学生做决定**。
+ * 未声明 container.steps 的课件行为不变（电路/光学/声学旧单文件不受影响）。 */
+function stepsHost(){return C&&C.container.steps?$(C.container.steps):null}
+function currentQuestId(){
+  const kind=C.detectKind?C.detectKind():null;
+  if(C.questForKind&&kind){const q=C.questForKind(kind);if(q)return q}
+  const q=(C.quests||[]).find(x=>x.preset==='p'+kind);
+  return q?q.id:((C.quests||[])[0]||{}).id||null;
+}
+/* 界面状态只放这一处。activeStep＝当前展开哪一步；prevDone 认「刚完成」这一步
+ * （只在 false→true 时自动切）；lastQuestKey 认「换了实验」（换实验回到第 1 步）。 */
+let activeStep=1,prevDone=null,lastQuestKey=null,stepSwitchWhy='';
+function stepDoneFlags(){
+  const rec=C.state.records||[],qid=currentQuestId();
+  const picked=C.state.guesses&&qid?C.state.guesses[qid]:null;
+  const conclusion=(C.state.conclusion||'').trim();
+  const kind=C.detectKind?C.detectKind():recordKind(rec);
+  /* 宿主可给「第 2 步算不算做完」一条自己的尺（动能要两组对照齐、杠杆要 3 组）。
+   * 没声明的课件退回「记满 2 组」，不擅自把「跑了一组」当成做完。 */
+  const ready=C.stepRecordReady?C.stepRecordReady(kind,rec):rec.length>=2;
+  /* 宿主可按课给第 3 步一条自己的尺（结论要用上记录里的哪几组）；
+   * 没声明的课件仍是「写了字就算」，行为与原来完全一样。 */
+  const conclusionOK=C.stepConclusionReady
+    ?C.stepConclusionReady(kind,rec,conclusion)
+    :conclusion.length>0;
+  return {1:picked!=null,2:!!ready,3:!!conclusionOK};
+}
+/* 提示文字由「这次为什么切换」推出来，不写在事件处理里：
+ * 选完猜想会连着重绘一次三步栏，事件里直接改文字会被 innerHTML 重建抹掉。 */
+/* 四种提示都压在 300px 右栏的一行里：放大截图实测原来的长句会折行，
+ * 第二行只剩「都还在。」这种孤尾巴（快捷行上踩过同一个坑）。 */
+function stepAutoNote(){
+  if(stepSwitchWhy==='reject')return '这组没进表，留在第 ② 步看原因；点标签可回看。';
+  if(stepSwitchWhy==='auto'&&activeStep>1)
+    return '第 '+(activeStep-1)+' 步做完，自动切到第 '+activeStep+' 步；点标签可回看。';
+  if(stepSwitchWhy==='manual')return '点标签可回看，填过的都在。';
+  return '做完自动切下一步；点标签可回看，填过的都在。';
+}
+function applyStep(){
+  const host=stepsHost();if(!host)return;
+  host.setAttribute('data-active-step',String(activeStep));
+  host.setAttribute('data-step-switch',stepSwitchWhy);
+  host.querySelectorAll('[data-step-tab]').forEach(btn=>{
+    const on=Number(btn.dataset.stepTab)===activeStep;
+    btn.classList.toggle('on',on);
+    btn.setAttribute('aria-selected',on?'true':'false');
+    // ARIA tabs 的 roving tabindex：键盘 Tab 只落在当前那一步，
+    // 其余两步用左右方向键切，别让键盘用户连 Tab 三次才走完一栏。
+    btn.setAttribute('tabindex',on?'0':'-1');
+  });
+  host.querySelectorAll('[data-step]').forEach(panel=>{
+    const on=Number(panel.dataset.step)===activeStep;
+    panel.hidden=!on;
+    panel.style.display=on?'':'none';
+    if(on)panel.removeAttribute('aria-hidden');else panel.setAttribute('aria-hidden','true');
+  });
+  const note=host.querySelector('[data-step-auto-note]');
+  if(note)note.textContent=stepAutoNote();
+  /* 选完猜想会连着重绘一次三步栏，刚聚焦的标签按钮随 innerHTML 一起被删掉；
+   * 这时把焦点接回新展开的标签，别让它掉回 body（键盘／读屏用户会迷路）。
+   * 学生正在别的输入框打字时焦点没丢，就不抢。 */
+  if(stepSwitchWhy==='auto'||stepSwitchWhy==='reject'){
+    const a=document.activeElement;
+    const lost=!a||a===document.body||!document.contains(a);
+    if(lost){const btn=host.querySelector('[data-step-tab="'+activeStep+'"]');if(btn)btn.focus()}
+  }
+}
+/* 宿主可用 focusStep(n) 把某一步亮出来（如「这组数据不合格」要讲原因）；
+ * 学生手动点标签也走这里，标 manual，便于专项区分「自己选的」和「自动切的」。 */
+function setActiveStep(n,why,moveFocus){
+  if(!stepsHost())return;
+  activeStep=Math.max(1,Math.min(3,Number(n)||1));
+  stepSwitchWhy=why||'';
+  applyStep();
+  /* W3C WCAG 3.2.2（A 级）：改变设置自动引起上下文变化，须在使用控件前告知；
+   * 官方理解文档还写明「展开选项卡不算上下文变化，除非也改变了焦点」。
+   * 我们自动收起旧面板时，焦点还留在那个被隐藏的单选框上，键盘／读屏用户会丢位置。
+   * 所以自动切换要把焦点交给新展开的标签（事先告知由栏顶那句 note 承担），
+   * 手动点标签时焦点本来就在按钮上，不重复抢。 */
+  if(moveFocus!==false&&(why==='auto'||why==='reject')){
+    const btn=stepsHost().querySelector('[data-step-tab="'+activeStep+'"]');
+    if(btn)btn.focus();
+  }
+}
+function syncSteps(){
+  const host=stepsHost();if(!host)return;
+  const rec=C.state.records||[],qid=currentQuestId();
+  const picked=C.state.guesses&&qid?C.state.guesses[qid]:null;
+  const conclusion=(C.state.conclusion||'').trim();
+  /* 标签上的徽章只写短状态，具体「已记 N 组」留在第 ② 步卡片里，
+   * 免得 300px 的右栏把三个标签挤折行。 */
+  const put=(i,txt)=>{const el=host.querySelector('[data-step-state="'+i+'"]');if(el)el.textContent=txt};
+  put(1,picked==null?'待做':'已选');
+  put(2,rec.length?'已记':'待做');
+  put(3,conclusion?'已写':'待做');
+  const cnt=host.querySelector('[data-step-count]');if(cnt)cnt.textContent=String(rec.length);
+  // 结论可能在报告弹窗那边改过，反向同步回来。但不能抢焦点：
+  // 学生每敲一个字都重设 value，光标会跳回开头。
+  const sct=host.querySelector('#stepConclusion');
+  if(sct&&document.activeElement!==sct)sct.value=C.state.conclusion||'';
+  const rct=document.querySelector('#conclusionText');
+  if(rct&&document.activeElement!==rct)rct.value=C.state.conclusion||'';
+  const rpt=document.querySelector('#reportText');
+  if(rpt)rpt.value=buildReport();
+  /* 宿主可以在每次同步时刷新第 ② 步里的说明（如自动记录的开关状态、被拦下的那组及原因）。
+   * 没声明的课件什么都不多做。 */
+  if(C.onStepsSync)C.onStepsSync(host);
+  /* 自动切换只在「刚完成这一步、而且学生还停在这一步」时发生。
+   * 学生在第 ③ 步打字、手动回看第 ① 步、不合格数据没进表，都不切；
+   * 切换只改展开哪块，不写数据、不判对错、不自动记录。 */
+  const done=stepDoneFlags();
+  if(prevDone&&C.autoStep!==false){
+    for(let n=1;n<=2;n++){
+      if(done[n]&&!prevDone[n]&&activeStep===n){
+        setActiveStep(n+1,'auto');
+        break;
+      }
+    }
+  }
+  prevDone=done;
+  applyStep();
+}
+function renderSteps(){
+  const host=stepsHost();if(!host)return;
+  const kind=C.detectKind?C.detectKind():recordKind(C.state.records||[]);
+  const qid=currentQuestId(),g=C.guess&&qid?C.guess[qid]:null;
+  const picked=C.state.guesses&&qid?C.state.guesses[qid]:null;
+  /* 换实验（猜想题换了）回到第 1 步，并清掉上一实验的「刚完成」记忆；
+   * 选猜想、切页、切图表这些重画保留当前展开的那一步。 */
+  const key=qid||kind;
+  if(lastQuestKey!==key){activeStep=1;prevDone=null;stepSwitchWhy='';lastQuestKey=key}
+  const hint=C.stepHint?C.stepHint(kind):'';
+  /* 卡片里用短提示，报告里仍用完整 prompt：长的引导问题放在报告弹窗里读，
+   * 不把右栏撑到屏幕外。 */
+  const prompt=C.stepPrompt?C.stepPrompt(kind,C.state.records||[])
+    :(C.prompt?C.prompt(kind,C.state.records||[]):'请根据记录的数据写下你的结论。');
+  const card=(n,title,body)=>`<div class="step-card" data-step="${n}" role="tabpanel" id="stepPanel${n}" aria-labelledby="stepTab${n}" style="border:1px solid #dfe7f3;background:#fff;border-radius:8px;padding:5px 8px;margin-bottom:4px">`
+    +`<div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:700;color:#334155">`
+    +`<span>${title}</span></div>`
+    +`<div style="margin-top:3px">${body}</div></div>`;
+  const guessHTML=g?`<div class="step-guess"><div style="font-size:12px;color:#334155;margin-bottom:4px">${g.q}</div>`
+      +`<div style="display:flex;gap:6px;flex-wrap:wrap">${g.options.map((o,j)=>`<label style="font-size:12px;display:inline-flex;gap:3px;align-items:center;padding:2px 7px;border:1px solid ${picked===j?'#2563eb':'#dfe7f3'};border-radius:12px;background:${picked===j?'#e0edff':'#fff'};color:${picked===j?'#1d4ed8':'#475569'}"><input type="radio" name="step-g-${qid}" value="${j}" ${picked===j?'checked':''}>${o}</label>`).join('')}</div>`
+      +`<div class="tip-small" style="margin-top:2px">选完先别看对错，跑完用记录表的数据检验它。</div></div>`
+    :'<div class="tip-small">这一关没有猜想题，直接从第 2 步开始。</div>';
+  /* 宿主可给第 ② 步一段自己的说明（如「跑完自动记下能用的一组」）。
+   * 没声明的课件保持原来的那句，连下面的说明位都不渲染，DOM 与旧版一致。 */
+  const twoNote=C.recordStepNote?C.recordStepNote(kind,C.state.records||[]):null;
+  const autoSlots=twoNote
+    ?'<div data-auto-hint class="tip-small" style="margin-top:3px"></div>'
+      +'<div data-auto-reject class="tip-small" style="margin-top:3px;color:#b45309"></div>':'';
+  const tabs=[{n:1,label:'① 先猜'},{n:2,label:'② 记录'},{n:3,label:'③ 写结论'}].map(t=>
+    `<button type="button" class="step-tab" role="tab" id="stepTab${t.n}" data-step-tab="${t.n}" aria-controls="stepPanel${t.n}" aria-selected="false">`
+    +`<span>${t.label}</span><span data-step-state="${t.n}">待做</span></button>`).join('');
+  /* 第一百二十三节审核修正：卡片里的按钮是真实 DOM 节点，host.innerHTML= 会把它们
+   * 连同步卡一起销毁，重画后就再也找不到 #labRec / #labReport。重画前先把两个
+   * 节点停回骨架容器外的 #inquiryActionPark，重画后由 mountStepActions 挂回去，
+   * 宿主与 InquiryCore 绑的 onclick 仍不丢。没声明钩子的课件这一段是空操作。 */
+  if(C.mountStepActions){
+    /* 第一百二十六节：停靠名单由宿主配置给（actionIds），默认仍是力学系那两个 id。
+     * 声学／光学／电路课本实验页用的按钮 id 不同，统一交互时不必为了骨架改名。 */
+    const park=document.getElementById('inquiryActionPark');
+    if(park)(C.actionIds||['labRec','labReport']).forEach(id=>{
+      const n=document.getElementById(id);
+      if(n&&n.parentNode!==park)park.appendChild(n);
+    });
+  }
+  host.innerHTML=`<div class="step-tabs" role="tablist" aria-label="做中学三步" data-step-tabs>${tabs}</div>`
+    +`<div class="tip-small" data-step-auto-note aria-live="polite" style="margin:0 0 5px">做完自动切下一步；点标签可回看，填过的都在。</div>`
+    +card(1,'① 先猜一下',guessHTML)
+    /* 分行，别把「自动记什么／已记几组／什么时候能记／留痕」五句话
+     * 挤成一段小字墙：收成 tab 后这块是唯一展开的面板，更得一眼读得下去。 */
+    /* 第一百二十三节：宿主声明 mountStepActions 时，把「记录这组读数」真实按钮
+     * 挂进第 ② 步卡；没声明的课件仍是原来那句提示，DOM 与旧版一致。 */
+    +card(2,'② 记录数据',(C.mountStepActions?'<div data-step-action="2"></div>':'')
+      /* 说明文字与按钮并存：宿主给的「跑完自动记／不合格写明原因」是课标要求的
+       * 数据判断提示，不能因为按钮搬进卡片就把这行说明删掉。 */
+      +(twoNote?`<div class="tip-small">${twoNote}</div>`
+        :`<div class="tip-small">${C.mountStepActions?'点上面这个按钮记一组':'点左边「记录这组读数」'}</div>`)
+      +`<div class="tip-small">已记 <b data-step-count>0</b> 组。${hint}</div>`
+      +autoSlots)
+    +card(3,'③ 自己写结论',`<div class="tip-small" style="margin-bottom:3px">${prompt}</div>`
+      +`<textarea id="stepConclusion" placeholder="别抄课件上的数字，写一条能解释你记下的几组数据的规律。" style="width:100%;box-sizing:border-box;min-height:52px;padding:6px;font:12px/1.5 inherit;color:#17233d;background:#fff;border:1px solid #dfe7f3;border-radius:6px;resize:vertical"></textarea>`
+      +(C.mountStepActions?'<div data-step-action="3" style="margin-top:5px"></div>':''));
+  /* 每重画一次三步栏都把真实按钮节点搬回对应步骤卡，事件绑定不丢。 */
+  if(C.mountStepActions)C.mountStepActions(host);
+  host.querySelectorAll('[data-step-tab]').forEach(btn=>btn.onclick=()=>{
+    setActiveStep(Number(btn.dataset.stepTab),'manual');syncSteps();
+  });
+  /* tab 的标准键盘操作：← → 换上一步下一步，Home / End 到首尾。
+   * 只收拢显示，焦点跟着走，不改任何数据。 */
+  const tablist=host.querySelector('[data-step-tabs]');
+  if(tablist)tablist.onkeydown=e=>{
+    let next=null;
+    if(e.key==='Home')next=1;
+    else if(e.key==='End')next=3;
+    else if(e.key==='ArrowRight')next=activeStep%3+1;
+    else if(e.key==='ArrowLeft')next=(activeStep+1)%3+1;
+    if(next==null)return;
+    e.preventDefault();
+    setActiveStep(next,'manual');
+    const btn=host.querySelector('[data-step-tab="'+next+'"]');
+    if(btn)btn.focus();
+    syncSteps();
+  };
+  host.querySelectorAll('[name^="step-g-"]').forEach(r=>r.onchange=()=>{
+    C.state.guesses[r.name.slice(7)]=Number(r.value);
+    renderQuests();renderSteps();
+  });
+  const sct=host.querySelector('#stepConclusion');
+  if(sct)sct.oninput=()=>{C.state.conclusion=sct.value;syncSteps();checkQuests()};
+  syncSteps();
+}
+
+/* ---------- 讲解页验证按钮 ---------- */
+function bindVerify(){
+  document.querySelectorAll('[data-verify]').forEach(b=>b.onclick=()=>{
+    const v=C.verify&&C.verify[b.dataset.verify];if(!v)return;
+    if(C.switchView)C.switchView(v.view||'lab');
+    C.loadPreset(v.preset);
+    setTimeout(()=>C.toast(v.tip),80);
+  });
+}
+
+/* ---------- 初始化 ---------- */
+function init(config){
+  C=Object.assign({},DEFAULT,config);
+  C.container=Object.assign({dataPanel:'#dataPanel',reportHost:'#reportHost',quests:'#quests',status:'#status',recBtn:'#recBtn',recClear:'#recClear',reportBtn:'#reportBtn'},config.container||{});
+  activeStep=1;prevDone=null;lastQuestKey=null;stepSwitchWhy='';
+  const rb=$(C.container.recBtn);if(rb)rb.onclick=recordReading;
+  const cl=$(C.container.recClear);if(cl)cl.onclick=()=>{C.state.records=[];C.state.conclusion='';C.onRecord&&C.onRecord();renderDataPanel()};
+  const rp=$(C.container.reportBtn);if(rp)rp.onclick=openReport;
+  bindVerify();
+  renderQuests();
+  renderDataPanel();
+  renderSteps();
+}
+
+// 换实验一定会换图表配置：此刻重建三步栏，猜想题和结论提示才跟着换。
+function setChart(chart){if(C&&chart){Object.assign(C.chart,chart);renderSteps()}}
+global.InquiryCore={init,drawCurve,recordsHTML,renderDataPanel,buildReport,openReport,recordReading,checkQuests,renderQuests,renderSteps,syncSteps,recordKind,bindVerify,setChart,setDataHost,
+  focusStep:setActiveStep,stepDoneFlags};
+})(window);
+</script>
+<script id="i126-ui-block">
+/* =========================================================================
+ * 第一百二十六节 · 统一交互：做中学 ②③ 步卡里挂的是「真按钮」
+ * ken哥 截图：「这个还有实验没清理完」——第 123 节的按钮归位只做了力学系，
+ * 声学／光学／电路课本实验页还把「重置实验／记录这组读数／清空记录／生成实验报告」
+ * 排在实验面板里；「这节课按 4 步做」步骤条也散在面板底部。
+ * 本块只做一件事：把 #inquiryActionPark 里的真实按钮节点搬进对应步卡。
+ * 移动 DOM 节点而不是 clone / 新建，宿主与 InquiryCore 绑的 onclick 都还在；
+ * 重画三步栏前由 inquiry-core.js 按 actionIds 把节点停回 park，再挂回来。
+ * 〔本项目工程判断·弱〕挂载位与按钮分档；〔本项目实测〕_diag_126_ui.cjs / _diag_126_deep.cjs。
+ * ========================================================================= */
+(function(){
+'use strict';
+function mountStepActions(host){
+  if(!host)return;
+  const park=document.getElementById('inquiryActionPark');if(!park)return;
+  const a=host.querySelector('[data-step-action="2"]'),
+        b=host.querySelector('[data-step-action="3"]');
+  park.querySelectorAll('button[data-i126-step]').forEach(n=>{
+    const to=n.dataset.i126Step==='3'?b:a;
+    if(to&&n.parentNode!==to)to.appendChild(n);
+  });
+}
+/* 重画三步栏后兜底：少数课件在块执行之后才第一次 renderSteps，
+ * 这里只在「挂位空着且 park 里还有按钮」时补挂一次，不改骨架调度。 */
+function ensure(){
+  const host=document.getElementById('inquirySteps');
+  if(host&&host.querySelector('[data-step-action]'))mountStepActions(host);
+}
+window.__I126__={mountStepActions,ensure,
+  /* 判据读的是「真按钮现在挂在哪一步卡里」，不是 park 里还剩几个节点。 */
+  buttons:()=>[...document.querySelectorAll('button[data-i126-step]')]
+    .map(n=>({id:n.id,step:n.dataset.i126Step,
+      inStep:n.closest('[data-step-action]')?.dataset.stepAction||'',
+      hidden:getComputedStyle(n).display==='none'})),
+  state:()=>({
+    park:!!document.getElementById('inquiryActionPark'),
+    inStep:window.__I126__.buttons().map(b=>b.id+':'+b.inStep),
+    resetInHead:!!document.querySelector('.panel-head button'),
+    stepsTop:!!document.querySelector('.panel-head ~ #lessonChain, .panel-head ~ #tbSteps')
+  })};
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',ensure);else ensure();
+})();
+</script>
 <script>
 /* ===================== 基础数据与不可变工具 ===================== */
 'use strict';
@@ -436,6 +1301,7 @@ Object.keys(TYPES).forEach(k=>{BUILD_TYPES[k]={name:TYPES[k].name,def:TYPES[k].d
 let state={exp:'build',L:20,force:0.7,pressure:1,medium:'air',distance:170,shape:'sine',frequency:440,
   volume:0.3,candleDist:1,playing:false,
   instrument:'fork',instFreq:440,instAmp:0.7,instPlaying:true,
+  noiseSource:'fork',noisePlaying:false,
   sourceOn:true,chainStep:-1,chainNote:'',ventFrom:null,
   records:[],conclusion:'',guesses:{},done:{},phase:0};
 /* 声源是否还在振动：只由这一份状态决定振幅、声波、读数与记录，不在画法里另写一份。 */
@@ -447,6 +1313,9 @@ const energyFrame=()=>AcousticsEngine.soundEnergyFrame({
 const waveFrame=()=>AcousticsEngine.instrumentWaveFrame({
   instrument:state.instrument,frequency:state.instFreq,
   amplitude:state.instAmp,playing:state.instPlaying});
+/* 人教版八上 2.4：音叉与泡沫塑料块刮玻璃共用一帧，未操作前不展示答案波形。 */
+const noiseFrame=()=>AcousticsEngine.noiseWaveFrame({
+  source:state.noiseSource,playing:state.noisePlaying});
 let build={comps:[],sel:null,seq:1,phase:0};
 let solution=null,buildInfo=null,lastStatus={text:'',kind:''};
 const isBuild=()=>state.exp==='build';
@@ -476,20 +1345,20 @@ function solve(input){
 /* ===================== 实验定义（7 个） ===================== */
 const EXPS={
   pitch:{name:'音调与频率',unit:'伸出长度',xLabel:'钢尺伸出 L / cm',yLabel:'频率 f / Hz',
-    tip:'钢尺伸出越长，振动越慢，频率越低，音调越低。每次拨动幅度要相同（控制变量法）。'},
+    tip:'按条件链每步只改钢尺伸出长度，拨动幅度保持相同（控制变量法），各记一组再比较。'},
   loudness:{name:'响度与振幅',unit:'拨动力度',xLabel:'振幅 A',yLabel:'相对声强',
-    tip:'保持钢尺伸出长度不变，用不同的力拨动：振幅越大，响度越大。'},
+    tip:'保持钢尺伸出长度不变，用不同的力拨动，各记一组比较振幅与响度。'},
   medium:{name:'声音传播需要介质',unit:'罩内气压',xLabel:'气压占比',yLabel:'听到的相对声强',
     tip:'先猜抽走空气后铃声会怎样，再按条件链一步步做；抽气前后各记一组，用数据检验猜想。'},
   /* 首屏别印「发声体在振动」这个答案：学生还没猜、还没做，先给结论就不叫探究了。 */
   generate:{name:'声音的产生',unit:'敲击力度',xLabel:'敲击力度',yLabel:'乒乓球弹开幅度',
     tip:'先选右边「① 先猜」里的猜想，再按下面的条件链敲音叉；看球怎么动，用记下的数据自己判断。'},
   timbre:{name:'音色与波形',unit:'波形',xLabel:'',yLabel:'',chart:false,
-    tip:'频率相同、波形形状不同，音色就不同。示波器上波形越密音调越高，起伏越大响度越大。'},
+    tip:'按条件链换波形形状、换频率、换起伏各记一组，比较示波器上的疏密与起伏。'},
   echo:{name:'回声测距',unit:'距离',xLabel:'距离 d / m',yLabel:'回声时间 t / s',
-    tip:'回声是声音遇到障碍物反射回来的。间隔大于 0.1 s 才能与原声分开。'},
+    tip:'按条件链改距离各记一组，比较回声时间；先猜间隔多大才能与原声分开。'},
   hearing:{name:'听觉范围',unit:'频率',xLabel:'频率 f / Hz',yLabel:'',chart:false,
-    tip:'人耳能听到 20 Hz ~ 20000 Hz。低于 20 Hz 是次声波，高于 20000 Hz 是超声波。'},
+    tip:'按条件链换频率各记一组，看哪一段能听到、哪一段听不到，自己分段。'},
   /* 人教版八上 2.3 演示：发声的扬声器前放点燃的蜡烛，调大音量看火焰摇动。
    * 首屏不印「声波传递能量」这个结论，先猜 + 四步条件链 + 自己写结论。 */
   soundEnergy:{name:'扬声器旁的烛焰',unit:'音量',xLabel:'到达烛焰的相对声强 I',yLabel:'烛焰摆幅（示意）',
@@ -498,9 +1367,11 @@ const EXPS={
    * 教材要求三者「疏密程度相同、振幅相同、只有形状不同」；首屏不印音色结论。 */
   instrumentWave:{name:'探究乐器声音的波形图',unit:'发声体',
     xLabel:'第几组（按条件链顺序）',yLabel:'形状指标（二次以上谐波占比）',
-    tip:'先猜「三种乐器发同一个音，示波器上的波形会怎样」，再按条件链四步各记一组：每步只改一个条件，自己写规律。'}
+    tip:'先猜「三种乐器发同一个音，示波器上的波形会怎样」，再按条件链四步各记一组：每步只改一个条件，自己写规律。'},
+  noiseWave:{name:'噪声的波形图',unit:'声源',xLabel:'第几组',yLabel:'相隔一周期的重复误差（示意）',
+    tip:'先猜音叉和泡沫塑料块刮玻璃的波形是否一样，再直接点画面里的两种声源；同一显示时间窗、同一峰值，只比较波形是否规则。'}
 };
-const EXP_ORDER=['pitch','loudness','medium','generate','timbre','instrumentWave','echo','hearing','soundEnergy','build'];
+const EXP_ORDER=['pitch','loudness','medium','generate','timbre','instrumentWave','noiseWave','echo','hearing','soundEnergy','build'];
 /* 本课内的「条件链」：只换当前这一课的条件，不跳到别的实验（单课模式仍只显示这一课）。
  * 人教版八上 2.1 教案要求真空罩「抽气后再逐渐放入空气」做前后对照，并辨析
  * 「振动停止，发声停止，但已发出的声音还在传播」；这条链把两步都变成能按的按钮。 */
@@ -541,6 +1412,14 @@ const LESSON_CHAIN={
     {t:'④ 只改频率',keep:'乐器、振幅 0.70 都不换',change:'频率 440 → 880 Hz',
       set:s=>{s.instrument='flute';s.instFreq=880;s.instAmp=0.7;s.instPlaying=true},
       note:'乐器不变，只把频率调高一倍；数一数这一屏的波峰比刚才多还是少。'}
+  ],
+  noiseWave:[
+    {t:'① 轻敲音叉',keep:'显示时间窗与波形峰值都不换',change:'先让音叉发声',
+      set:s=>{s.noiseSource='fork';s.noisePlaying=true},
+      note:'音叉的声音送到示波器：先看这一屏波形有没有按同一形状重复，记下你的观察。'},
+    {t:'② 泡沫塑料刮玻璃',keep:'显示时间窗与波形峰值都不换',change:'只换声源：音叉 → 泡沫塑料块刮玻璃',
+      set:s=>{s.noiseSource='scrape';s.noisePlaying=true},
+      note:'只换发声方式，别改时间窗和峰值；看这一屏还能不能找到重复的形状，再记一组。'}
   ],
   medium:[    {t:'① 罩内有空气',keep:'闹钟一直振动',change:'气压 100%',
       set:s=>{s.sourceOn=true;s.pressure=1;s.ventFrom=null},note:'有空气：闹钟在振动，也能听到铃声。先记这一组作基准。'},
@@ -584,21 +1463,24 @@ function applyChain(i){
 function soundRecordGate(){
   if(!CHAIN_KINDS.includes(state.exp))return null;
   if(state.chainStep<0)return {ok:false,msg:'先按上面的第 ① 步调好条件，看读数和画面变了，再记这一组。'};
+  if(state.exp==='noiseWave'&&!state.noisePlaying)return {ok:false,msg:'声源已停止，示波器是平线；请再点一种声源，看清波形后记这一组。'};
   return null;
 }
-const CHAIN_KINDS=['generate','medium','soundEnergy','instrumentWave'];
+const CHAIN_KINDS=['generate','medium','soundEnergy','instrumentWave','noiseWave'];
 function soundStepHint(kind){
   if(kind==='soundEnergy')return '按条件链四步各记一组：关音乐、开音乐、调大音量、拉远距离，才好比较。';
   if(kind==='instrumentWave')return '按条件链四步各记一组：音叉、换钢琴、换长笛、再只改频率，才好比较。';
+  if(kind==='noiseWave')return '直接点画面里的音叉与泡沫塑料刮玻璃，各记一组；比较波形有没有规则。';
   return CHAIN_KINDS.includes(kind)?'按条件链每步记一组，至少 3 组才好比较。':'';
 }
 function soundStepRecordReady(kind,rec){
+  if(kind==='noiseWave')return new Set(rec.filter(r=>r.observed).map(r=>r.source)).size>=2;
   if(kind==='soundEnergy'||kind==='instrumentWave')return rec.length>=4;
   return CHAIN_KINDS.includes(kind)?rec.length>=3:rec.length>=2;
 }
 function soundEmptyRecordsNote(){
   return CHAIN_KINDS.includes(state.exp)
-    ?'还没有记录。先点上面条件链的第 ① 步，看读数和画面变了，再点「记录这组读数」。'
+    ?'还没有记录。先点面板左上角条件链的第 ① 步，看读数和画面变了，再做中学第 ② 步里点「记录这组读数」。'
     :null;
 }
 /* 单课模式：课本目录点哪一课，这套课件就只显示哪一课（只在带有效 ?exp= 时生效）。
@@ -610,11 +1492,11 @@ const SINGLE_LESSON=(()=>{try{
 }catch(e){return ''}})();
 /* 一课对应一关、一套自由搭建示例、一个讲解页验证按钮；别的实验不在这里露面。 */
 const SINGLE_QUEST_OF_EXP={pitch:'q1',loudness:'q2',medium:'q3',generate:'q4',
-  timbre:'q5',instrumentWave:'q9',echo:'q6',hearing:'q7',soundEnergy:'q8'};
+  timbre:'q5',instrumentWave:'q9',noiseWave:'q10',echo:'q6',hearing:'q7',soundEnergy:'q8'};
 const SINGLE_SAMPLE_OF_EXP={generate:'forkEar',pitch:'rulerPitch',medium:'bellEar',timbre:'scopeWave',
   soundEnergy:'speakerCandle',instrumentWave:'instrumentScope'};
 const SINGLE_VERIFY_OF_EXP={pitch:'v1',loudness:'v2',medium:'v3',generate:'v4',
-  timbre:'v5',instrumentWave:'v9',echo:'v6',hearing:'v7',soundEnergy:'v8'};
+  timbre:'v5',instrumentWave:'v9',noiseWave:'v10',echo:'v6',hearing:'v7',soundEnergy:'v8'};
 const GUESSES={
   q1:{q:'钢尺伸出桌面越长，音调会怎样？',options:['越高','越低','不变'],answer:1},
   q2:{q:'用更大的力拨钢尺，声音会怎样？',options:['音调变高','响度变大','都没变'],answer:1},
@@ -625,7 +1507,9 @@ const GUESSES={
   q7:{q:'下面哪个频率人耳听不到？',options:['440 Hz','15 Hz','5000 Hz'],answer:1},
   q8:{q:'把扬声器音量调大、对着点燃的蜡烛，烛焰会怎样？',options:['晃得更明显','一点不变','立刻熄灭'],answer:0},
   q9:{q:'音叉、钢琴、长笛发同一个音（同频同响），示波器上的波形会怎样？',
-    options:['完全一样','形状不同','只有疏密不同'],answer:1}
+    options:['完全一样','形状不同','只有疏密不同'],answer:1},
+  q10:{q:'音叉与泡沫塑料块刮玻璃的声音送到示波器，波形会怎样？',
+    options:['音叉较规则，刮玻璃无规则','两种都同样规则','音叉无规则，刮玻璃较规则'],answer:0}
 };
 const QUESTS=[
   {id:'q1',title:'探究音调与频率',desc:'改变钢尺伸出长度，用相同的力拨动，记录频率和音调。',preset:'pitch20',
@@ -651,7 +1535,11 @@ const QUESTS=[
   {id:'q9',title:'探究三种乐器声音的波形图',
     desc:'按四步条件链各记一组：音叉、换钢琴、换长笛，再只把频率调高一倍，然后自己写规律。',
     preset:'instrumentFork',
-    test:a=>a&&a.kind==='instrumentWave'&&a.records>=4&&!!a.conclusion}
+    test:a=>a&&a.kind==='instrumentWave'&&a.records>=4&&!!a.conclusion},
+  {id:'q10',title:'比较音叉与刮玻璃的波形',
+    desc:'直接点两种声源，各记一组，再自己写波形是否有规则以及噪声的环境保护边界。',
+    preset:'noiseFork',
+    test:a=>a&&a.kind==='noiseWave'&&a.sources>=2&&!!a.conclusion}
 ];
 /* 骨架持有的是同一个 QUESTS 引用，原地收拢即可，不用另起一份关卡表。 */
 if(SINGLE_LESSON){
@@ -660,9 +1548,9 @@ if(SINGLE_LESSON){
 }
 const EXP_KINDS={
   pitch:{name:'音调与频率',cols:[{t:'伸出 L/cm',v:r=>r.L},{t:'频率 f/Hz',v:r=>Math.round(r.f)},{t:'音调',v:r=>r.tone}],
-    summary:rec=>rec.length>=2?(rec[0].L>rec[rec.length-1].L?'伸出越长，频率越低，音调越低':'伸出越短，频率越高，音调越高'):''},
+    summary:rec=>rec.length>=2?'不同伸出长度下的频率见上表，自己比较':''},
   loudness:{name:'响度与振幅',cols:[{t:'振幅 A',v:r=>r.A},{t:'相对声强',v:r=>r.I},{t:'响度',v:r=>r.loud}],
-    summary:()=>'振幅越大，声强越大，响度越大'},
+    summary:rec=>'已记 '+rec.length+' 组；相对声强是课堂示意量'},
   /* 4 列 + 序号在 300px 右栏会挤成竖排字，显式声明宽表（只影响这一课） */
   medium:{name:'传播介质',wide:true,cols:[{t:'步骤',v:r=>r.step||'—'},{t:'气压占比',v:r=>r.p},{t:'相对声强',v:r=>r.I},{t:'能否听到',v:r=>r.audible?'能':'不能'}],
     /* 只按记下的数据说现象，不替学生写「真空不能传声」这个结论 */
@@ -673,7 +1561,7 @@ const EXP_KINDS={
   generate:{name:'声音的产生',cols:[{t:'步骤',v:r=>r.step||'—'},{t:'敲击力度',v:r=>r.A},{t:'球弹开幅度',v:r=>r.ball}]},
   timbre:{name:'音色与波形',cols:[{t:'波形',v:r=>r.shape},{t:'频率',v:r=>Math.round(r.f)},{t:'音色',v:r=>r.tone}],chart:false},
   echo:{name:'回声测距',cols:[{t:'距离 d/m',v:r=>r.d},{t:'回声 t/s',v:r=>r.t},{t:'能否分辨',v:r=>r.ok?'能':'不能'}],
-    summary:()=> '回声时间 t = 2d / v'},
+    summary:rec=>'已记 '+rec.length+' 组；距离与回声时间见上表，自己比较'},
   hearing:{name:'听觉范围',cols:[{t:'频率 f/Hz',v:r=>Math.round(r.f)},{t:'类别',v:r=>r.k},{t:'能否听到',v:r=>r.ok?'能':'不能'}],chart:false},
   /* 5 列在 300px 右栏会挤，与 medium 一样显式声明 wide */
   soundEnergy:{name:'声的利用 · 烛焰',wide:true,
@@ -689,6 +1577,10 @@ const EXP_KINDS={
     /* 只按记下的数据说现象，不替学生写「音色不同」这个结论 */
     summary:rec=>rec.length>=2?'频率 '+rec[0].f+' → '+rec[rec.length-1].f
       +' Hz，形状指标 '+rec[0].idx+' → '+rec[rec.length-1].idx:''},
+  noiseWave:{name:'噪声的波形图',wide:true,
+    cols:[{t:'步骤',v:r=>r.step||'—'},{t:'声源',v:r=>r.name},{t:'相同峰值',v:r=>r.peak},
+      {t:'波形观察',v:r=>r.shape},{t:'重复误差（示意）',v:r=>r.err}],
+    summary:rec=>rec.length>=2?'两种声源峰值相同，重复误差（示意）'+rec[0].err+' → '+rec[rec.length-1].err:''},
   generic:{name:'声学实验',cols:[{t:'频率',v:r=>Math.round(r.f)||0},{t:'声强',v:r=>Number(r.I||0).toFixed(3)}]}
 };
 function conclusionPrompt(kind){
@@ -701,8 +1593,25 @@ function conclusionPrompt(kind){
     echo:'回声时间和距离有什么关系？',
     hearing:'人耳听觉范围是多少？哪些频率听不到？',
     soundEnergy:'对照四组：音量、距离、声源开关分别改变时，烛焰摆幅跟着怎么变？这说明什么？',
-    instrumentWave:'比较四组：同频同幅只换乐器时，波形的形状、疏密、起伏各变了什么？只改频率时又变了什么？'
+    instrumentWave:'比较四组：同频同幅只换乐器时，波形的形状、疏密、起伏各变了什么？只改频率时又变了什么？',
+    noiseWave:'比较音叉与刮玻璃两组：哪种波形有规则、哪种无规则？有规则的声音在什么情况下也可能是噪声？'
   })[kind]||'你从数据里发现了什么规律？';
+}
+function soundStepPrompt(kind){
+  if(kind==='noiseWave')return '对照音叉与泡沫塑料块刮玻璃两组：哪种波形有规则、哪种无规则？再从环境保护角度说明：有规则的声音在什么情况下也可能是噪声？';
+  if(kind==='soundEnergy')return '对照四组：声源开关、音量、距离分别改变时，烛焰摆幅怎么变？用一句话写下你看到的规律。';
+  if(kind==='instrumentWave')return '对照四组：同频同幅只换乐器时，波形的形状、疏密、起伏各变了什么？只改频率时又变了什么？用一句话写下你看到的规律。';
+  if(kind==='generate'||kind==='medium')return '对照上面几组：每步只改了一个条件，读数怎么变？用一句话写下你看到的规律。';
+  return conclusionPrompt(kind);
+}
+function soundReportRows(kind,rec){
+  if(kind==='noiseWave')return rec.map((r,i)=>(i+1)+'. '+r.step+'：'+r.name+'，峰值 '+r.peak+'，你看到「'+r.shape+'」，重复误差（示意）'+r.err);
+  if(kind==='instrumentWave')return rec.map((r,i)=>(i+1)+'. '+r.step+'：'+r.name+'，'+r.f+' Hz，峰值 '+r.peak+'，形状指标 '+r.idx);
+  if(kind==='soundEnergy')return rec.map((r,i)=>(i+1)+'. '+r.step+'：音量 '+r.volume+'，距离 '+r.d+' m，相对声强 '+r.I+'，摆幅示意 '+r.swing);
+  if(kind==='generate'||kind==='medium')return rec.map((r,i)=>(i+1)+'. '+r.step+'：'+(kind==='medium'
+    ? '气压 '+Math.round(r.p*100)+'%，相对声强 '+r.I+(r.audible?'，能听到':'，听不到')
+    : '力度 '+r.A+'，球弹开 '+r.ball+' cm'));
+  return null;
 }
 
 /* ===================== 讲解页 ===================== */
@@ -716,6 +1625,8 @@ const DOC=[
     '人教版八上 2.2 演示：把音叉、钢琴与长笛的声音分别送到示波器，三者波形疏密程度相同（频率、音调相同）、振幅相同（响度相同），只有形状不同（音色不同）；乐音的波形是有规则的，乐器分打击、弦、管三类。']},
   {t:'三、人耳、回声与噪声',h:['人耳能听到 20 Hz ~ 20000 Hz。低于 20 Hz 是次声波，高于 20000 Hz 是超声波，人都听不到。',
     '回声是声音遇到障碍物反射回来。原声与回声间隔大于 0.1 s 才能分辨，据此可测距离：s = vt/2。',
+    '人教版八上 2.4 演示：用示波器观察音叉发声的波形，再观察泡沫塑料块刮擦玻璃板时的波形，比较两者是否有规则。',
+    '从物理学角度看，发声体做无规则振动时产生的声音是噪声；从环境保护角度看，妨碍正常休息、学习和工作的声音，即使波形有规则，也可能成为噪声。',
     '噪声控制有三条途径：在声源处、在传播过程中、在人耳处减弱。']},
   {t:'四、声的利用',h:['人教版八上 2.3 演示：在发声的扬声器前放一支点燃的蜡烛，调大音量，观察火焰摇动。',
     '实验里要求音量足够大、扬声器到烛焰的距离要适当；还用「关掉音乐／调大音量／拉远距离」做分步对照。',
@@ -731,11 +1642,11 @@ function renderDoc(){
       ${(SINGLE_LESSON
         ?[['v1','验证音调与频率'],['v2','验证响度与振幅'],['v3','验证真空不能传声'],['v4','验证声音由振动产生'],
           ['v5','验证音色波形'],['v6','验证回声测距'],['v7','验证听觉范围'],['v8','验证扬声器旁的烛焰'],
-          ['v9','验证乐器波形']]
+          ['v9','验证乐器波形'],['v10','验证噪声波形']]
           .filter(x=>x[0]===SINGLE_VERIFY_OF_EXP[SINGLE_LESSON])
         :[['v1','验证音调与频率'],['v2','验证响度与振幅'],['v3','验证真空不能传声'],['v4','验证声音由振动产生'],
           ['v5','验证音色波形'],['v6','验证回声测距'],['v7','验证听觉范围'],['v8','验证扬声器旁的烛焰'],
-          ['v9','验证乐器波形']])
+          ['v9','验证乐器波形'],['v10','验证噪声波形']])
         .map(x=>`<button class="btn" data-verify="${x[0]}">${x[1]}</button>`).join('')}</div></div>`;
 }
 
@@ -807,7 +1718,7 @@ function drawBoard(){
     h+=`<rect x="150" y="416" width="120" height="14" rx="2" fill="#94a3b8" stroke="#17233d" stroke-width="1.5"/>
       <path d="M250 416 L${250+w} ${tip} L${250+w} ${tip+9} L250 425 Z" fill="#e2e8f0" stroke="#17233d" stroke-width="2"/>
       <path d="${wavePath(120,250,720,46,AcousticsEngine.rulerFrequency(state.L),state.force,'sine',0.05)}" fill="none" stroke="#2563eb" stroke-width="2.4"/>
-      <text x="480" y="180" font-size="14" fill="#61708f" text-anchor="middle">波形：越密音调越高，起伏越大响度越大</text>`;
+      <text x="480" y="180" font-size="14" fill="#61708f" text-anchor="middle">波形：看疏密与起伏，自己比较（示意）</text>`;
   }else if(exp==='medium'){
     const p=state.pressure,srcOn=state.sourceOn;
     /* 抽气机不是装饰：软管真接在玻璃罩底座接口上，表盘指针按同一份 p 转，
@@ -929,6 +1840,49 @@ function drawBoard(){
     h+=`<text x="630" y="100" font-size="14" fill="#61708f" text-anchor="middle">${F.name} · ${Math.round(F.frequency)} Hz · 峰值 ${F.peak.toFixed(2)} · 这一屏 ${F.cycles} 个周期</text>
       <text x="630" y="410" font-size="13" fill="#61708f" text-anchor="middle">${F.note}（${F.scroll.toFixed(2)} s/屏）</text>`;
     if(!F.playing)h+=`<text x="630" y="155" font-size="13" fill="#b45309" text-anchor="middle">已停止发声：示波器上是平线</text>`;
+  }else if(exp==='noiseWave'){
+    /* 人教版八上 2.4：直接点教材里的两种声源；未操作前平线，不先展示答案。
+     * 当前帧只来自 noiseFrame()；波形、读数、记录与判据共用同一时间窗和峰值。 */
+    const F=noiseFrame(),active=F.playing?F.source:'';
+    h+=`<text x="480" y="76" font-size="16" fill="#17233d" text-anchor="middle" font-weight="700">2.4 演示 · 噪声的波形图</text>
+      <text x="480" y="102" font-size="12" fill="#61708f" text-anchor="middle">点左边声源让它发声；再点当前声源可停止。两种声源的时间窗和峰值相同</text>`;
+    const cards=[{key:'fork',y:132,name:'① 音叉',sub:'轻敲音叉'},{key:'scrape',y:292,name:'② 泡沫塑料块',sub:'刮擦玻璃板'}];
+    cards.forEach(c=>{
+      const on=active===c.key;
+      h+=`<g data-noise-hit="${c.key}" style="cursor:pointer" role="button" aria-label="${c.sub}">
+        <rect x="54" y="${c.y}" width="232" height="138" rx="12" fill="${on?'#e8f2ff':'#f7faff'}" stroke="${on?'#2563eb':'#c9d4e6'}" stroke-width="${on?3:1.5}"/>
+        <rect data-noise-hit-pad="1" x="54" y="${c.y}" width="232" height="138" rx="12" fill="transparent"/>
+        <text x="170" y="${c.y+24}" font-size="13" fill="#17233d" text-anchor="middle" font-weight="700">${c.name}</text>`;
+      if(c.key==='fork'){
+        h+=`<g data-noise-fork="1">
+          <path d="M143 ${c.y+45} V${c.y+91} M197 ${c.y+45} V${c.y+91} M143 ${c.y+91} Q170 ${c.y+111} 197 ${c.y+91} M170 ${c.y+103} V${c.y+122}" fill="none" stroke="#64748b" stroke-width="7" stroke-linecap="round"/>
+          ${on?`<path d="M132 ${c.y+47} Q123 ${c.y+68} 132 ${c.y+89} M208 ${c.y+47} Q217 ${c.y+68} 208 ${c.y+89}" fill="none" stroke="#2563eb" stroke-width="2"><animate attributeName="opacity" values="0.25;1;0.25" dur="0.55s" repeatCount="indefinite"/></path>`:''}
+        </g>`;
+      }else{
+        h+=`<rect x="91" y="${c.y+48}" width="158" height="63" rx="5" fill="#e0f2fe" fill-opacity=".55" stroke="#64748b" stroke-width="2"/>
+          <line x1="101" y1="${c.y+60}" x2="237" y2="${c.y+60}" stroke="#fff" stroke-width="3"/>
+          <g data-noise-scraper="1">${on?'<animateTransform attributeName="transform" type="translate" values="-10 0;18 0;-10 0" dur="0.55s" repeatCount="indefinite"/>':''}
+            <rect x="129" y="${c.y+38}" width="74" height="34" rx="8" fill="#fef3c7" stroke="#b45309" stroke-width="2"/>
+            <circle cx="148" cy="${c.y+52}" r="3" fill="#fbbf24"/><circle cx="169" cy="${c.y+58}" r="4" fill="#fbbf24"/><circle cx="188" cy="${c.y+49}" r="3" fill="#fbbf24"/>
+          </g>`;
+      }
+      h+=`<text x="170" y="${c.y+130}" font-size="11" fill="${on?'#1d4ed8':'#61708f'}" text-anchor="middle">${on?'正在发声 · 再点停止':c.sub+' · 点这里'}</text></g>`;
+    });
+    h+=`<defs><clipPath id="noiseClip"><rect x="326" y="126" width="574" height="270" rx="10"/></clipPath></defs>
+      <rect x="326" y="126" width="574" height="270" rx="10" fill="#0f172a" stroke="#17233d" stroke-width="2"/>
+      <line x1="340" y1="261" x2="886" y2="261" stroke="#334155" stroke-width="1"/>
+      <text x="613" y="151" font-size="12" fill="#94a3b8" text-anchor="middle">示波器 · 相同时间窗 ${(F.span*1000).toFixed(1)} ms · 相同峰值 ${F.peak.toFixed(2)}</text>`;
+    let wd='';const nn=F.samples.length-1;
+    for(let j=0;j<2;j++)for(let i=0;i<=nn;i++){
+      const x=340+j*546+(i/nn)*546,y=261-F.samples[i]*82;
+      wd+=(i||j?' L':'M')+x.toFixed(1)+' '+y.toFixed(1);
+    }
+    h+=`<g clip-path="url(#noiseClip)"><path class="inst-wave-scroll" data-noise-wave="1" data-noise-source="${F.source}" data-noise-repeat-error="${F.repeatError}" d="${wd}" fill="none" stroke="#4ade80" stroke-width="2.5" style="animation-duration:${F.scroll}s;animation-play-state:${F.playing?'running':'paused'}"/></g>
+      <text x="613" y="420" font-size="13" fill="#61708f" text-anchor="middle">${F.playing?'当前声源：'+F.name:'还没有让声源发声：示波器是平线'}</text>
+      <text x="613" y="445" font-size="12" fill="#61708f" text-anchor="middle">看：这一屏的形状会不会重复？记下观察，再换另一种声源</text>
+      <text x="480" y="492" font-size="11" fill="#61708f" text-anchor="middle">${F.note}</text>
+      <text x="480" y="526" font-size="11.5" fill="#8a5a16" text-anchor="middle">环境保护角度：妨碍正常休息、学习和工作的声音，即使波形有规则，也可能成为噪声</text>
+      <text x="480" y="552" font-size="11" fill="#61708f" text-anchor="middle">物理学角度与环境保护角度要分开；这里不播放真实音频，波形是课堂示意</text>`;
   }else if(exp==='hearing'){
     /* 🔴 原来只画一根滑杆 + 一个圆点，824 字符、0 个动画元素，画面 80% 空白。
      * 现在按 skill 架构规范第九节做「频率驱动的分层渲染」：物理判定与动画节奏
@@ -991,7 +1945,7 @@ function renderStatus(){
   const e=EXPS[state.exp],box=$('#status');if(!box)return;
   let txt=e.tip,kind='';
   if(state.exp==='medium'){
-    txt=state.pressure<=0?'真空不能传声：听不到铃声。':`气压 ${Math.round(state.pressure*100)}%，听到的声音越来越${state.pressure<0.3?'小':'清楚'}。`;
+    txt=state.pressure<=0?'当前气压 0%：听不到铃声，记一组再比较。':`气压 ${Math.round(state.pressure*100)}%，听到的相对声强见读数区。`;
     kind=state.pressure<=0?'bad':'';
   }
   if(state.exp==='hearing'){
@@ -1000,10 +1954,10 @@ function renderStatus(){
   }
   /* 🔴 条件链自己的说明优先：第 ④ 步也是「停声源」，通用提示会把
    * 「把声源停了和介质少了分开」这个对照用意盖掉（放大复核实测）。 */
-  if((state.exp==='soundEnergy'||state.exp==='instrumentWave')&&state.chainNote){
+  if((state.exp==='soundEnergy'||state.exp==='instrumentWave'||state.exp==='noiseWave')&&state.chainNote){
     txt=state.chainNote;kind='';
-  }else if((state.exp==='soundEnergy'||state.exp==='instrumentWave')&&state.chainStep<0){
-    txt='还没调条件。先按下面条件链的第 ① 步看对照组，再逐组记下来。';kind='warn';
+  }else if((state.exp==='soundEnergy'||state.exp==='instrumentWave'||state.exp==='noiseWave')&&state.chainStep<0){
+    txt='还没调条件。先按面板左上角条件链的第 ① 步看对照组，再逐组记下来。';kind='warn';
   }
   if((state.exp==='medium'||state.exp==='generate')&&state.chainNote){
     txt=state.chainNote;kind='';
@@ -1027,6 +1981,11 @@ function renderReadout(){
     items=[['气压',Math.round(state.pressure*100)+'%'],['相对声强',(state.pressure*(ampNow()*ampNow())).toFixed(3)],['声源',state.sourceOn?'持续振动':'已停止']];
   }else if(state.exp==='generate'){
     items=[['敲击力度',ampNow().toFixed(2)],['球弹开幅度',(ampNow()*3).toFixed(1)+' cm'],['声源',state.sourceOn?'持续振动':'已停止']];
+  }else if(state.exp==='noiseWave'){
+    const F=noiseFrame();
+    items=[['声源',F.name],['发声状态',F.playing?'正在发声':'已停止（平线）'],
+      ['相同时间窗',(F.span*1000).toFixed(0)+' ms（示意）'],
+      ['相同峰值',F.peak.toFixed(2)],['重复误差（示意）',F.repeatError.toFixed(3)]];
   }else if(state.exp==='instrumentWave'){
     const F=waveFrame();
     items=[['乐器',F.name],['频率',Math.round(F.frequency)+' Hz'],
@@ -1061,6 +2020,7 @@ const CTRL={
     <div class="field"><label>到烛焰距离 ${state.candleDist.toFixed(1)} m</label><input type="range" id="cDist" min="0.5" max="3" step="0.1" value="${state.candleDist}"></div>
     <div class="field"><button class="btn" id="cPlay" type="button">${state.playing?'暂停音乐':'播放音乐'}</button></div>
     <p class="tip-small">一次只改一个条件：调音量时别动距离，拉距离时别动音量；上面条件链的四步替你守着这件事。教材实验注意事项：扬声器要对准烛焰，距离要适当（别太远也别太近），音量要足够大才看得清现象。</p>`,
+  noiseWave:()=>`<p class="tip-small">直接点画面里的音叉或泡沫塑料块刮玻璃：点另一种声源就切换，再点当前声源就停止。两次观察共用同一时间窗和峰值；波形、频率与滚动都是课堂示意，不是真实声学采样。</p>`,
   instrumentWave:()=>`<div class="field"><label>发声体</label><select id="cInst">
     ${[['fork','音叉'],['piano','钢琴'],['flute','长笛']].map(x=>`<option value="${x[0]}" ${state.instrument===x[0]?'selected':''}>${x[1]}</option>`).join('')}</select></div>
     <div class="field"><label>频率 ${Math.round(state.instFreq)} Hz</label><input type="range" id="cInstF" min="110" max="1760" step="110" value="${state.instFreq}"></div>
@@ -1109,7 +2069,8 @@ function renderExpTabs(){
  * 旧版 generate 落到默认的 d/t（回声的距离／时间），而它的记录里根本没有
  * 这两列，图上只剩一个贴在原点的点，横竖轴标签却写得像有数据。 */
 const CHART_XY={pitch:['L','f'],loudness:['A','I'],medium:['p','I'],
-  generate:['A','ball'],echo:['d','t'],soundEnergy:['I','swing'],instrumentWave:['n','idx']};
+  generate:['A','ball'],echo:['d','t'],soundEnergy:['I','swing'],instrumentWave:['n','idx'],
+  noiseWave:['n','err']};
 function setChartFor(exp){
   const e=EXPS[exp];if(!e||e.chart===false)return;
   const xy=CHART_XY[exp];if(!xy)return;
@@ -1260,12 +2221,13 @@ function loadPreset(name){
     medium100:{exp:'medium',pressure:1},medium10:{exp:'medium',pressure:0.1},generate:{exp:'generate',force:0.8},
     timbre:{exp:'timbre',shape:'sine'},echo170:{exp:'echo',distance:170},hearing440:{exp:'hearing',frequency:440},
     energySmall:{exp:'soundEnergy',volume:0.3,candleDist:1,playing:true},
-    instrumentFork:{exp:'instrumentWave',instrument:'fork',instFreq:440,instAmp:0.7,instPlaying:true}};
+    instrumentFork:{exp:'instrumentWave',instrument:'fork',instFreq:440,instAmp:0.7,instPlaying:true},
+    noiseFork:{exp:'noiseWave',noiseSource:'fork',noisePlaying:true}};
   const p=m[name];if(!p)return;
   state.exp=p.exp;tocSyncUrl(state.exp);state.records=[];state.conclusion='';
   /* 预设＝替学生调好一组示例条件，等价于条件链里对应的那一步；
    * 链的数值与 medium100/medium10/generate 三个预设共用一份，不另造两套数字。 */
-  state.chainStep=p.exp==='medium'?(name==='medium10'?1:0):(p.exp==='generate'?1:((p.exp==='soundEnergy'||p.exp==='instrumentWave')?1:-1));
+  state.chainStep=p.exp==='medium'?(name==='medium10'?1:0):(p.exp==='generate'?1:((p.exp==='soundEnergy'||p.exp==='instrumentWave'||p.exp==='noiseWave')?(p.exp==='noiseWave'?0:1):-1));
   state.chainNote='';
   Object.keys(p).forEach(k=>{if(k!=='exp')state[k]=p[k]});
   setChartFor(p.exp);
@@ -1298,6 +2260,9 @@ function takeSample(){
   if(e==='timbre')return {kind:e,shape:({sine:'正弦',square:'方波',saw:'锯齿',triangle:'三角'})[state.shape],f:440,tone:'音色不同'};
   if(e==='echo'){const t=AcousticsEngine.echo(state.distance,'air');return {kind:e,d:state.distance,t:Number(t.time.toFixed(3)),ok:t.audible}}
   if(e==='hearing')return {kind:e,f:Math.round(f),k:pit.level,ok:pit.audible};
+  if(e==='noiseWave'){const F=noiseFrame();return {kind:e,step:chainStepLabel(),n:state.records.length+1,
+    source:F.source,name:F.name,peak:F.peak,shape:F.playing?(F.regular?'有规则':'无规则'):'平线（未发声）',
+    err:F.repeatError,observed:F.playing};}
   if(e==='instrumentWave'){const F=waveFrame();return {kind:e,step:chainStepLabel(),n:state.records.length+1,
     name:F.name,f:Math.round(F.frequency),peak:F.peak,idx:F.timbreIndex,
     cycles:F.cycles,instrument:F.instrument};}
@@ -1310,12 +2275,15 @@ function questContext(){
     shape:state.shape,frequency:state.exp==='hearing'?state.frequency:0,
     volume:state.volume,candleDist:state.candleDist,playing:state.playing,
     instrument:state.instrument,instFreq:state.instFreq,
+    sources:new Set((state.records||[]).filter(r=>r&&r.kind==='noiseWave'&&r.observed).map(r=>r.source)).size,
     conclusion:(state.conclusion||'').trim()};
 }
 InquiryCore.init({
   state,
   container:{dataPanel:'#dataPanel',reportHost:'#reportHost',quests:'#quests',status:'#status',
     recBtn:'#recBtn',recClear:'#recClear',reportBtn:'#reportBtn',steps:'#inquirySteps'},
+  mountStepActions:host=>window.__I126__&&window.__I126__.mountStepActions(host),
+  actionIds:['labRec','labClear','labReport'],
   guess:GUESSES,quests:QUESTS,kinds:EXP_KINDS,
   /* 🔴 右侧「先猜 → 记录 → 写结论」三步栏以前是空的：不是没做骨架，是声学
    * 接 InquiryCore 时漏了 container.steps，力学那份传了，所以只有力学有三步栏。
@@ -1324,26 +2292,12 @@ InquiryCore.init({
   shouldCheck:()=>!!lastStatus.kind,
   neutralGuessNote:true,
   stepHint:soundStepHint,stepRecordReady:soundStepRecordReady,
-  stepPrompt:(kind)=>(kind==='soundEnergy')
-    ?'对照四组：声源开关、音量、距离分别改变时，烛焰摆幅怎么变？用一句话写下你看到的规律。'
-    :((kind==='instrumentWave')
-      ?'对照四组：同频同幅只换乐器时，波形的形状、疏密、起伏各变了什么？只改频率时又变了什么？用一句话写下你看到的规律。'
-    :((kind==='generate'||kind==='medium')
-      ?'对照上面几组：每步只改了一个条件，读数怎么变？用一句话写下你看到的规律。'
-      :conclusionPrompt(kind))),
+  stepPrompt:soundStepPrompt,
   emptyRecordsNote:soundEmptyRecordsNote,
   canRecord:soundRecordGate,
   /* 两课报告的数据行改成「一行一组」：300px 右栏里按 9 字符对齐的表格
    * 会被中文挤成逐字竖排。别的实验仍走骨架原来的表格格式。 */
-  reportRows:(kind,rec)=>(kind==='instrumentWave')
-    ? rec.map((r,i)=>(i+1)+'. '+r.step+'：'+r.name+'，'+r.f+' Hz，峰值 '+r.peak+'，形状指标 '+r.idx)
-    : ((kind==='soundEnergy')
-    ? rec.map((r,i)=>(i+1)+'. '+r.step+'：音量 '+r.volume+'，距离 '+r.d+' m，相对声强 '+r.I+'，摆幅示意 '+r.swing)
-    : ((kind==='generate'||kind==='medium')
-      ? rec.map((r,i)=>(i+1)+'. '+r.step+'：'+(kind==='medium'
-          ? '气压 '+Math.round(r.p*100)+'%，相对声强 '+r.I+(r.audible?'，能听到':'，听不到')
-          : '力度 '+r.A+'，球弹开 '+r.ball+' cm'))
-      : null)),
+  reportRows:soundReportRows,
   reportTitle:'初中声学实验 · 实验报告',reportFile:'声学实验报告',
   conclusionPlaceholder:'写一条能解释你记下的几组数据的规律，别只抄数字。',
   chart:{x:'x',y:'y',xLabel:'',yLabel:'',title:''},
@@ -1352,7 +2306,8 @@ InquiryCore.init({
   gearList:()=>({pitch:['钢尺','桌面'],loudness:['钢尺','桌面'],medium:['玻璃罩','闹钟','抽气机'],
     generate:['音叉','橡胶锤','乒乓球','细线'],timbre:['示波器','信号源'],echo:['声源','墙壁','停表'],
     hearing:['信号源','频率计'],soundEnergy:['扬声器','蜡烛','火柴'],
-    instrumentWave:['音叉','钢琴','长笛','示波器（或计算机）']})[state.exp]||['声学实验器材'],
+    instrumentWave:['音叉','钢琴','长笛','示波器（或计算机）'],
+    noiseWave:['音叉','泡沫塑料块','玻璃板','示波器（或计算机）']})[state.exp]||['声学实验器材'],
   toast:showToast,loadPreset,switchView,
   onRecord:()=>recalc(),
   verify:{v1:{preset:'pitch20',tip:'音调与频率：伸出越长，频率越低。'},
@@ -1363,21 +2318,38 @@ InquiryCore.init({
     v6:{preset:'echo170',tip:'回声时间 t = 2d / v。'},
     v7:{preset:'hearing440',tip:'拖到次声或超声区，人耳就听不到了。'},
     v8:{preset:'energySmall',tip:'扬声器旁的烛焰：按四步条件链，一次只改一个条件，各记一组。'},
-    v9:{preset:'instrumentFork',tip:'乐器波形：按四步条件链各记一组，比较同频同幅时三件乐器的波形。'}}
+    v9:{preset:'instrumentFork',tip:'乐器波形：按四步条件链各记一组，比较同频同幅时三件乐器的波形。'},
+    v10:{preset:'noiseFork',tip:'噪声波形：点音叉与泡沫塑料块刮玻璃各记一组，再写规则性与环境保护角度的噪声边界。'}}
 });
 
 /* ===================== 初始化 ===================== */
-document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>switchView(b.dataset.view));
+/* 第一百二十四节：页签按钮统一去掉，绑定一起撤；切视图仍走 switchView。 */
 $('#btnReset').onclick=()=>{state.L=20;state.force=0.7;state.pressure=1;state.distance=170;state.frequency=440;state.shape='sine';
   state.volume=0.3;state.candleDist=1;state.playing=false;
   state.instrument='fork';state.instFreq=440;state.instAmp=0.7;state.instPlaying=true;
+  state.noiseSource='fork';state.noisePlaying=false;
   state.records=[];state.conclusion='';
   state.sourceOn=true;state.chainStep=-1;state.chainNote='';state.ventFrom=null;
   recalc();showToast('实验已重置，条件链回到第 ① 步之前。')};
 $('#labRec').onclick=()=>{InquiryCore.recordReading()};
 $('#labReport').onclick=()=>{InquiryCore.openReport()};
+/* 第一百二十六节：搬进第 ② 步卡的「清空记录」按同一份 state 清表并重画三步栏。 */
+$('#labClear').onclick=()=>{state.records=[];state.conclusion='';InquiryCore.renderDataPanel();InquiryCore.renderSteps();recalc()};
 $('#buildClear').onclick=()=>{build.comps=[];build.sel=null;state.records=[];state.conclusion='';recalc();renderBuildInspector();showToast('画布已清空。')};
-$('#board').addEventListener('click',()=>{});
+$('#board').addEventListener('click',e=>{
+  if(state.exp!=='noiseWave')return;
+  const hit=e.target&&e.target.closest?e.target.closest('[data-noise-hit]'):null;
+  if(!hit)return;
+  const src=hit.dataset.noiseHit;
+  if(src!=='fork'&&src!=='scrape')return;
+  const same=state.noiseSource===src&&state.noisePlaying;
+  state.noiseSource=src;state.noisePlaying=!same;
+  state.chainStep=src==='fork'?0:1;
+  state.chainNote=same
+    ?'声源已停止，示波器回到平线；再点一种声源继续观察。'
+    :(LESSON_CHAIN.noiseWave[state.chainStep]||{}).note||'';
+  recalc();
+});
 renderDoc();renderBuildPalette();renderBuildExamples();renderExpTabs();setChartFor('pitch');recalc();
 /* 单课模式别拿「音叉 + 乒乓球」这套别的实验的默认装置填画布 */
 if(!SINGLE_LESSON)loadBuildSample('forkEar');

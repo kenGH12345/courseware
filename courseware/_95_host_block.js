@@ -190,7 +190,7 @@ EXPS95.resistanceFactors={
     msg:'先做②③④三组对照，每次只看电流表示数与灯的亮度，再记这一组。'}),
   stepRecordReady:CE.resistanceFactorsConclusionReady,
   motion:{idleHint:()=>'观察器材和写结论这两步画面不动；点「连播全部阶段」会按教材顺序把 A、B、D、C 依次接入、看电流怎么变。',
-    hint:()=>'只换一个条件，其余条件不变：电流表示数变小说明这一段电阻更大（转换法＋控制变量法）。'},
+    hint:()=>'只换一个条件，其余条件不变；记下电流表示数，把三组放在一起比较（转换法＋控制变量法）。'},
   prompt:()=>'A 与 B、B 与 D、B 与 C 各自只换了什么条件？电流表示数怎样变？把三组数据放在一起，自己写出材料、长度、横截面积对电阻的影响。'
 };
 Object.assign(EXPS94,EXPS95);

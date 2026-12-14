@@ -26,14 +26,14 @@ const ALL_SCRIPTS = ['_matter.min.js', 'mechanics-engine.js', 'mechanics-element
 const LITE_SCRIPTS = ['mechanics-engine.js', 'mechanics-elements.js', 'inquiry-core.js'];
 
 const OUTPUTS = [
-  {topic:'all',      file:'力学实验台.html',        scripts:ALL_SCRIPTS,  desc:'总复习版（默认全部 59 个实验、全部 68 种器材）'},
+  {topic:'all',      file:'力学实验台.html',        scripts:ALL_SCRIPTS,  desc:'总复习版（默认全部 74 个实验、全部 69 种器材）'},
   {topic:'force',    file:'力学-力与测量.html',     scripts:LITE_SCRIPTS, desc:'力与测量 · 6 个实验（7.1 小铁球受到磁体的作用／挤压玻璃瓶看细管液柱／重力与质量／探究重力与质量的关系／测力／密度）'},
   {topic:'motion',   file:'力学-运动与力.html',     scripts:ALL_SCRIPTS,  desc:'运动与力 · 5 个实验（速度/二力平衡/摩擦力/牛顿第二定律/牛顿第一定律与惯性，按 8.2→8.3 教材顺序，保留真实接触）'},
-  {topic:'pressure', file:'力学-压强.html',         scripts:LITE_SCRIPTS, desc:'压强 · 5 个实验（压力作用效果／液体压强 U 形管／大气压测量／连通器虹吸覆杯／单杯开孔调液面高度量落点）'},
+  {topic:'pressure', file:'力学-压强.html',         scripts:LITE_SCRIPTS, desc:'压强 · 15 个实验（9.1 压力作用效果＋9.2 液体压强 4 课＋9.3 大气压 5 课＋9.5 流体压强与流速 4 课）'},
   {topic:'buoyancy', file:'力学-浮力.html',         scripts:LITE_SCRIPTS, desc:'浮力 · 4 个实验'},
   {topic:'machine',  file:'力学-简单机械.html',     scripts:LITE_SCRIPTS, desc:'机械能 · 简单机械 · 8 个实验（动能/能量滑板/弹簧小球/杠杆/12.3 探究定滑轮和动滑轮的特点/12.4 使用动滑轮是否省功/滑轮组/斜面效率）'},
   {topic:'thermal',  file:'物理-物态变化.html',     scripts:LITE_SCRIPTS, desc:'八上第三章 物态变化 · 8 个实验（3.1 用温度计测量水的温度／固体熔化／水沸腾／蒸发快慢／片下水珠／纸锅烧水／酒精蒸发吸热／碘的升华和凝华）'},
-  {topic:'innerEnergy', file:'物理-内能.html',      scripts:LITE_SCRIPTS, desc:'九全第十三章 内能 · 2 个实验（比较不同物质吸热的情况／分子热运动与扩散）'},
+  {topic:'innerEnergy', file:'物理-内能.html',      scripts:LITE_SCRIPTS, desc:'九全第十三章 内能 · 7 个实验（13.1 比热容 3 课＋13.2 分子动理论 2 课＋13.3 内能 2 课）'},
   {topic:'measurement', file:'物理-长度与时间.html', scripts:LITE_SCRIPTS, desc:'八上第一章 机械运动 · 2 个实验（用刻度尺测量长度／用秒表测量时间）'},
   {topic:'massDensity', file:'物理-质量与密度.html', scripts:LITE_SCRIPTS, desc:'八上第六章 质量与密度 · 3 个实验（用天平测量固体和液体的质量／探究同种物质的质量与体积的关系／测量液体和固体的密度）'},
   {topic:'heatEngine', file:'物理-热机.html', scripts:LITE_SCRIPTS, desc:'九全第十四章 内能的利用 · 2 个实验（14.2 加热橡胶塞封口的试管／汽油机和柴油机模型）'},

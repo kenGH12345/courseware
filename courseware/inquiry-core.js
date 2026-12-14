@@ -32,7 +32,7 @@
  *     stepPrompt: kind=>'...',  // 可选：第 3 步卡片里的短提示（报告里仍用完整 prompt）
  *     stepRecordReady: (kind,rec)=>bool, // 可选：「第 2 步算做完了」的实验专属尺
  *     autoStep: false,          // 可选：关掉「做完一步自动切下一步」（默认开）
- *     neutralGuessNote: true,   // 可选：猜完不立刻判对错（先猜后揭，别提前给答案）
+ *     neutralGuessNote: true 或 qid=>bool, // 可选：猜完不立刻判对错；传函数可只给指定课开
  *   // InquiryCore.focusStep(n,'reject')：宿主把某一步亮出来讲原因，不写数据
  *     format: {                 // 可选：数值格式
  *       x: v=>v.toFixed(2), y: v=>v.toFixed(2)
@@ -100,7 +100,10 @@ function recordsHTML(){
     /* 宿主可给空表一句自己的提示（如动能实验「跑完会自动记」）。
      * 没声明、或声明了却返回空的课件，仍是原来那句，DOM 不变。 */
     const note=C.emptyRecordsNote&&C.emptyRecordsNote();
-    return `<p class="tip-small">${note||'还没有记录。调好条件后点「记录这组读数」，测几组取平均值。'}</p>`;
+    const defNote=C.mountStepActions
+      ?'还没有记录。调好条件后，在做中学第 ② 步里点「记录这组读数」，测几组取平均值。'
+      :'还没有记录。调好条件后点「记录这组读数」，测几组取平均值。';
+    return `<p class="tip-small">${note||defNote}</p>`;
   }
   const kind=recordKind(rec),def=kindDef(kind);
   const cols=def.cols;
@@ -150,7 +153,9 @@ function buildReport(){
     L.push('');
   }
   L.push('二、测量数据（'+(rec.length?def.name:kindDef(promptKind(rec)).name)+'）');
-  if(!rec.length)L.push('（还没有记录。用画布上方的「记录这组读数」记录。）');
+  if(!rec.length)L.push(C.mountStepActions
+    ?'（还没有记录。在做中学第 ② 步里点「记录这组读数」记录。）'
+    :'（还没有记录。用画布上方的「记录这组读数」记录。）');
   else{
     const cols=def.cols;
     /* 宿主可给窄栏实验一份「一行一组」的报告格式：300px 右栏里按 9 字符
@@ -167,6 +172,10 @@ function buildReport(){
   L.push('三、结论（学生填写）');
   L.push('【提示】'+(C.prompt?C.prompt(promptKind(rec),rec):'请根据数据写出你的结论。'));
   L.push('我的结论：'+(C.state.conclusion&&C.state.conclusion.trim()?C.state.conclusion.trim():'（请在这里写下你的结论）'));
+  /* 宿主可选：给老师讲评用的证据组清单，不改学生原文、不打分。
+   * 未声明的课件报告一字不变。 */
+  const ev=C.reportEvidence?C.reportEvidence(promptKind(rec),rec,C.state.conclusion):null;
+  if(ev&&ev.length)ev.forEach(x=>L.push(x));
   return L.join('\n');
 }
 
@@ -174,7 +183,8 @@ function buildReport(){
 function renderDataPanel(){
   const host=$(C.container.dataPanel);if(!host)return;
   const reportId=(C.container.reportHost||'#reportHost').replace('#','');
-  host.innerHTML=`<div class="tip-small" style="margin-bottom:6px">记录、清空、生成报告都在工具栏里，不用选中任何东西就能用。</div>
+  host.innerHTML=`<div class="tip-small" style="margin-bottom:6px">${C.mountStepActions
+    ?'记录、清空、生成报告都在做中学第 ②／③ 步里':'记录、清空、生成报告都在工具栏里'}，不用选中任何东西就能用。</div>
     ${recordsHTML()}
     <div id="${reportId}"></div>`;
   syncSteps();
@@ -255,10 +265,11 @@ function renderQuests(){
   const host=$(C.container.quests);if(!host)return;
   host.innerHTML=(C.quests||[]).map((q,i)=>{
     const g=C.guess&&C.guess[q.id],picked=C.state.guesses&&C.state.guesses[q.id];
+    const neutral=typeof C.neutralGuessNote==='function'?C.neutralGuessNote(q.id):C.neutralGuessNote;
     const guessHTML=g?`<div class="guess-box" data-guess-for="${q.id}">
       <div class="guess-q"><b>先猜一下：</b>${g.q}</div>
       ${g.options.map((o,j)=>`<label class="guess-opt ${picked===j?'on':''}"><input type="radio" name="g-${q.id}" value="${j}" ${picked===j?'checked':''}>${o}</label>`).join('')}
-      <div class="guess-note">${C.neutralGuessNote
+      <div class="guess-note">${neutral
         ?(picked==null?'先选一个，再载入实验；别急着看对错。':'你选了「'+g.options[picked]+'」。先别改，跑完实验用记录的数据检验它。')
         :(picked==null?'选一个再载入实验；猜错没关系，实验后看对不对。':(picked===g.answer?'✓ 你猜的符合规律，等实验验证。':'你选了一个猜想，等实验用数据检验它。'))}</div>
     </div>`:'';
@@ -319,7 +330,12 @@ function stepDoneFlags(){
   /* 宿主可给「第 2 步算不算做完」一条自己的尺（动能要两组对照齐、杠杆要 3 组）。
    * 没声明的课件退回「记满 2 组」，不擅自把「跑了一组」当成做完。 */
   const ready=C.stepRecordReady?C.stepRecordReady(kind,rec):rec.length>=2;
-  return {1:picked!=null,2:!!ready,3:conclusion.length>0};
+  /* 宿主可按课给第 3 步一条自己的尺（结论要用上记录里的哪几组）；
+   * 没声明的课件仍是「写了字就算」，行为与原来完全一样。 */
+  const conclusionOK=C.stepConclusionReady
+    ?C.stepConclusionReady(kind,rec,conclusion)
+    :conclusion.length>0;
+  return {1:picked!=null,2:!!ready,3:!!conclusionOK};
 }
 /* 提示文字由「这次为什么切换」推出来，不写在事件处理里：
  * 选完猜想会连着重绘一次三步栏，事件里直接改文字会被 innerHTML 重建抹掉。 */
@@ -447,16 +463,38 @@ function renderSteps(){
   const tabs=[{n:1,label:'① 先猜'},{n:2,label:'② 记录'},{n:3,label:'③ 写结论'}].map(t=>
     `<button type="button" class="step-tab" role="tab" id="stepTab${t.n}" data-step-tab="${t.n}" aria-controls="stepPanel${t.n}" aria-selected="false">`
     +`<span>${t.label}</span><span data-step-state="${t.n}">待做</span></button>`).join('');
+  /* 第一百二十三节审核修正：卡片里的按钮是真实 DOM 节点，host.innerHTML= 会把它们
+   * 连同步卡一起销毁，重画后就再也找不到 #labRec / #labReport。重画前先把两个
+   * 节点停回骨架容器外的 #inquiryActionPark，重画后由 mountStepActions 挂回去，
+   * 宿主与 InquiryCore 绑的 onclick 仍不丢。没声明钩子的课件这一段是空操作。 */
+  if(C.mountStepActions){
+    /* 第一百二十六节：停靠名单由宿主配置给（actionIds），默认仍是力学系那两个 id。
+     * 声学／光学／电路课本实验页用的按钮 id 不同，统一交互时不必为了骨架改名。 */
+    const park=document.getElementById('inquiryActionPark');
+    if(park)(C.actionIds||['labRec','labReport']).forEach(id=>{
+      const n=document.getElementById(id);
+      if(n&&n.parentNode!==park)park.appendChild(n);
+    });
+  }
   host.innerHTML=`<div class="step-tabs" role="tablist" aria-label="做中学三步" data-step-tabs>${tabs}</div>`
     +`<div class="tip-small" data-step-auto-note aria-live="polite" style="margin:0 0 5px">做完自动切下一步；点标签可回看，填过的都在。</div>`
     +card(1,'① 先猜一下',guessHTML)
     /* 分行，别把「自动记什么／已记几组／什么时候能记／留痕」五句话
      * 挤成一段小字墙：收成 tab 后这块是唯一展开的面板，更得一眼读得下去。 */
-    +card(2,'② 记录数据',`<div class="tip-small">${twoNote||'点左边「记录这组读数」'}</div>`
+    /* 第一百二十三节：宿主声明 mountStepActions 时，把「记录这组读数」真实按钮
+     * 挂进第 ② 步卡；没声明的课件仍是原来那句提示，DOM 与旧版一致。 */
+    +card(2,'② 记录数据',(C.mountStepActions?'<div data-step-action="2"></div>':'')
+      /* 说明文字与按钮并存：宿主给的「跑完自动记／不合格写明原因」是课标要求的
+       * 数据判断提示，不能因为按钮搬进卡片就把这行说明删掉。 */
+      +(twoNote?`<div class="tip-small">${twoNote}</div>`
+        :`<div class="tip-small">${C.mountStepActions?'点上面这个按钮记一组':'点左边「记录这组读数」'}</div>`)
       +`<div class="tip-small">已记 <b data-step-count>0</b> 组。${hint}</div>`
       +autoSlots)
     +card(3,'③ 自己写结论',`<div class="tip-small" style="margin-bottom:3px">${prompt}</div>`
-      +`<textarea id="stepConclusion" placeholder="别抄课件上的数字，写一条能解释你记下的几组数据的规律。" style="width:100%;box-sizing:border-box;min-height:52px;padding:6px;font:12px/1.5 inherit;color:#17233d;background:#fff;border:1px solid #dfe7f3;border-radius:6px;resize:vertical"></textarea>`);
+      +`<textarea id="stepConclusion" placeholder="别抄课件上的数字，写一条能解释你记下的几组数据的规律。" style="width:100%;box-sizing:border-box;min-height:52px;padding:6px;font:12px/1.5 inherit;color:#17233d;background:#fff;border:1px solid #dfe7f3;border-radius:6px;resize:vertical"></textarea>`
+      +(C.mountStepActions?'<div data-step-action="3" style="margin-top:5px"></div>':''));
+  /* 每重画一次三步栏都把真实按钮节点搬回对应步骤卡，事件绑定不丢。 */
+  if(C.mountStepActions)C.mountStepActions(host);
   host.querySelectorAll('[data-step-tab]').forEach(btn=>btn.onclick=()=>{
     setActiveStep(Number(btn.dataset.stepTab),'manual');syncSteps();
   });

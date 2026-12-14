@@ -11,9 +11,6 @@ body{margin:0;font:14px/1.6 "Microsoft YaHei",system-ui,sans-serif;color:var(--i
 .top{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:12px 18px;border-bottom:1px solid var(--line);background:#fff;position:sticky;top:0;z-index:50}
 .brand{font-weight:800;font-size:17px}
 .brand small{display:block;font-size:11px;color:var(--muted);font-weight:400}
-.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto}
-.tab{border:1px solid var(--line);background:#fff;color:var(--muted);border-radius:999px;padding:7px 16px;font-size:14px;cursor:pointer}
-.tab.on{background:var(--primary);border-color:var(--primary);color:#fff;font-weight:700}
 /* 常驻「回课本目录」：不带 ?exp= 单独打开课件时也看得见；带 ?exp= 时这颗链接
  * 会被移进深链横条，全页始终只有一颗，不重复、不消失。 */
 .toc-home-link{display:inline-flex;align-items:center;white-space:nowrap;flex:0 0 auto;
@@ -28,6 +25,22 @@ body{margin:0;font:14px/1.6 "Microsoft YaHei",system-ui,sans-serif;color:var(--i
 .col h3::before{content:"";width:4px;height:15px;background:var(--primary);border-radius:3px}
 .lab{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px;align-items:start}
 .board-bar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+/* 第一百二十六节：做中学三步栏与力学／声学同一份样式，按钮归位后不折行。 */
+#inquirySteps{margin-bottom:8px}
+#inquirySteps .step-tabs{display:flex;gap:4px;margin-bottom:5px}
+#inquirySteps .step-tab{flex:1 1 0;min-width:0;display:flex;justify-content:center;align-items:center;gap:4px;
+  border:1px solid var(--line);background:#fff;color:#475569;border-radius:7px;
+  padding:4px 3px;font-family:inherit;font-size:11px;line-height:1.3;white-space:nowrap;cursor:pointer}
+#inquirySteps .step-tab:hover{border-color:var(--primary);background:#f7faff}
+#inquirySteps .step-tab.on{border-color:var(--primary);background:#e0edff;color:#1d4ed8;font-weight:700}
+#inquirySteps .step-tab [data-step-state]{font-size:10px;font-weight:600;color:#94a3b8}
+#inquirySteps .step-tab.on [data-step-state]{color:#1d4ed8}
+#inquirySteps [hidden]{display:none!important}
+/* 电路旧规则 .step-tab span{display:block} 会把「① 先猜」「待做」折成两行。 */
+#inquirySteps .step-tab span{display:inline}
+.panel-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.panel-head h3{margin:0}
+.panel-head .btn{margin-left:auto;font-size:11px;padding:3px 9px;white-space:nowrap}
 .btn{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:8px;padding:6px 11px;font-size:13px;cursor:pointer}
 .btn:hover{border-color:var(--primary);background:var(--primary-soft,#eff4ff)}
 .btn.on{background:var(--primary);color:#fff;border-color:var(--primary)}
@@ -94,19 +107,14 @@ body{margin:0;font:14px/1.6 "Microsoft YaHei",system-ui,sans-serif;color:var(--i
 .ray-flow{stroke-dasharray:8 14;animation:rayFlow .9s linear infinite}
 @keyframes rayFlow{to{stroke-dashoffset:-22}}
 @media(max-width:1080px){.lab{grid-template-columns:1fr}}
-@media(max-width:700px){.wrap{padding:9px}.col{padding:11px}.brand small{display:none}.tab{padding:6px 11px;font-size:13px}.readout{grid-template-columns:1fr 1fr}.top{padding:9px 11px}}
+@media(max-width:700px){.wrap{padding:9px}.col{padding:11px}.brand small{display:none}.readout{grid-template-columns:1fr 1fr}.top{padding:9px 11px}}
 </style>
 </head>
 <body>
 <header class="top">
   <div class="brand">初中光学实验台<small>做中学 · 猜想—测量—结论 · 九年级物理</small></div>
   <a class="toc-home-link" id="tocHomeLink" href="初中物理实验室.html" target="_self">← 初中物理实验室</a>
-  <nav class="tabs">
-    <button class="tab" data-view="build">自由搭建</button>
-    <button class="tab on" data-view="lab">光学实验台</button>
-    <button class="tab" data-view="learn">光路与规律</button>
-    <button class="tab" data-view="quest">动手闯关</button>
-  </nav>
+  <!-- 第一百二十四节：顶部页签统一去掉 -->
 </header>
 
 <div class="wrap">
@@ -151,13 +159,11 @@ body{margin:0;font:14px/1.6 "Microsoft YaHei",system-ui,sans-serif;color:var(--i
   <div class="exp-tabs" id="expTabs"></div>
   <div class="lab">
     <div class="panel col">
+      <!-- 第一百二十六节：与力学／声学一致，重置实验在面板右上角。 -->
+      <div class="panel-head"><h3>实验操作</h3><button class="btn" id="btnReset">重置实验</button></div>
       <div class="board-bar">
         <span class="badge" id="badgeCircuit">待开始</span>
         <span class="badge gray" id="badgeType">—</span>
-        <button class="btn" id="recBtn">记录这组读数</button>
-        <button class="btn" id="recClear">清空记录</button>
-        <button class="btn" id="reportBtn">生成实验报告</button>
-        <button class="btn" id="btnReset">重置实验</button>
       </div>
       <div class="board-box"><svg id="board" viewBox="0 0 960 520" aria-label="光学实验画布"></svg></div>
       <div class="status" id="status">选一个实验，调参数，记录读数。</div>
@@ -165,6 +171,15 @@ body{margin:0;font:14px/1.6 "Microsoft YaHei",system-ui,sans-serif;color:var(--i
       <div id="controls"></div>
     </div>
     <aside class="panel col">
+      <!-- 第一百二十六节：光学以前没给 InquiryCore 传 steps，右栏一整块没有做中学三步；
+           补上挂载位，记录／清空／报告三个真按钮按 data-i126-step 挂进 ②／③ 步卡。 -->
+      <h3>做中学 · 三步</h3>
+      <div id="inquiryActionPark" style="display:none">
+        <button class="btn" id="recBtn" data-i126-step="2">记录这组读数</button>
+        <button class="btn" id="recClear" data-i126-step="2">清空记录</button>
+        <button class="btn" id="reportBtn" data-i126-step="3">生成实验报告</button>
+      </div>
+      <div id="inquirySteps"></div>
       <h3>数据记录</h3>
       <div id="dataPanel" class="tip-small"></div>
       <h3 style="margin-top:20px">实时判断</h3>
@@ -178,13 +193,13 @@ body{margin:0;font:14px/1.6 "Microsoft YaHei",system-ui,sans-serif;color:var(--i
     <article class="panel card">
       <h2>13 个实验，一条主线</h2>
       <p>光学实验的核心是<b>光路</b>：光沿直线传播，遇到界面会反射或折射。教材里的演示、想想做做和探究实验都按同一条线索：先看清光路，再记几组数据，最后自己写结论。</p>
-      <div class="keybox"><b>反射定律</b>：在反射现象中，反射光线、入射光线和法线在同一平面内；反射角等于入射角。<br><b>平面镜成像</b>：像与物关于镜面对称——像距等于物距、像与物等大、是虚像。<br><b>凸透镜成像</b>：1/f = 1/u + 1/v，放大率 m = v/u；物距大于 2f 成缩小实像，小于 f 成放大虚像。</div>
+      <div class="keybox"><b>这一章怎么学</b>：13 个实验走同一条路径——先猜，再实际看光路、记几组自己的读数，最后按记录写结论。<br><b>读数边界</b>：画面算出来的角度、弯曲量、散射强度、像高和放大倍数是模型计算量或课堂示意量，不是教材给的实测数据；以 cm／° 为单位读的才是本画面读数。<br><b>写结论</b>：每个任务第③步会提醒该用记录里的哪几组，结论由你自己写，讲解页不代写。</div>
     </article>
     <article class="panel card">
-      <h2>两个观察页（不套探究闭环）</h2>
+      <h2>两个观察页（同样接入做中学）</h2>
       <ul>
-        <li><b>光的折射</b>：光从空气斜射入水，折射角小于入射角；从水射入空气则相反。</li>
-        <li><b>光的色散</b>：白光通过三棱镜分解成七色光，说明白光是复色光。</li>
+        <li><b>光的折射</b>：先猜两个角谁大，再实际改变入射角、换介质，记录后自己写结论。</li>
+        <li><b>光的色散</b>：先猜屏上会看到什么，再改变三棱镜顶角，记录现象后自己写结论。</li>
       </ul>
       <p class="teacher">课标依据：2022 版《义务教育物理课程标准》必做实验 4.2.6 / 4.2.7 / 4.2.8。教材 4.1 想想做做「小孔成像」已按实验页接进做中学闭环，不再放在观察页里。</p>
     </article>
@@ -194,20 +209,2806 @@ body{margin:0;font:14px/1.6 "Microsoft YaHei",system-ui,sans-serif;color:var(--i
 <section class="view" id="view-quest">
   <div class="doc">
     <article class="panel card">
-      <h2>33 个任务，边猜边验证</h2>
-      <p>每个任务先选一个猜想，再在实验台上用数据检验。13 个实验各有三个任务。</p>
+      <h2>35 个任务，边猜边验证</h2>
+      <p>每个任务先选一个猜想，再在实验台上用数据检验。11 个实验各有三个任务；光的折射、光的色散两个观察页各有一个任务，也要先猜、记录、自己写结论。</p>
       <div id="quests"></div>
     </article>
   </div>
 </section>
 </div>
 
-<script src="inquiry-core.js"></script>
-<script src="optics-engine.js"></script>
-<script src="optics-elements.js"></script>
+<script data-inline="inquiry-core.js">
+/* =========================================================
+ * InquiryCore — 初中物理"做中学"通用骨架
+ * ---------------------------------------------------------
+ * 负责：猜想选择 → 记录数据 → 画图 → 写结论 → 生成报告 → 闯关判定
+ * 不负责：具体实验的物理模型、取数、器材描述（这些由宿主 config 提供）
+ *
+ * 用法：
+ *   InquiryCore.init({
+ *     state,                    // 宿主的 state 对象（必须有 records/conclusion/guesses/done）
+ *     container: {              // DOM 节点选择器
+ *       dataPanel:'#dataPanel', reportHost:'#reportHost',
+ *       quests:'#quests', status:'#status',
+ *       recBtn:'#recBtn', recClear:'#recClear', reportBtn:'#reportBtn',
+ *       steps:'#inquirySteps'  // 可选：实验台右侧「先猜→记录→写结论」三步栏
+ *     },
+ *     guess: GUESSES,           // {qid:{q, options:[], answer}}
+ *     quests: QUESTS,           // [{id,title,desc,preset,test(a)}]
+ *     kinds: EXP_KINDS,         // {kind:{name, cols:[{t,v}], summary(rec)}}
+ *     detectKind: ()=>kind,     // 当前实验类型
+ *     readSample: ()=>({U,I,R,P,kind,...}),  // 取一组读数
+ *     gearList: ()=>['...'],    // 器材清单文本行
+ *     chart: {x:'I', y:'U', xLabel:'I / A', yLabel:'U / V', xUnit:'A', yUnit:'V'},
+ *     prompt: (kind,rec)=>'...',// 结论引导问题
+ *     onRecord: ()=>{},         // 记录后的额外动作（如 recalc）
+ *     onGuessLoad: (qid)=>{},   // 选完猜想载入电路（宿主实现）
+ *     toast: (msg)=>{},         // 状态提示
+ *     loadPreset: (name)=>{},   // 载入预设（宿主实现）
+ *     switchView: (v)=>{},      // 切页签（宿主实现，可选）
+ *     verify: {},               // {key:{preset,tip,view}} 讲解页验证按钮
+ *     questForKind: kind=>qid,  // 可选：实验类型 → 猜想题 id（三步栏用）
+ *     stepHint: kind=>'...',    // 可选：第 2 步「什么时候能记」的实验专属提示
+ *     stepPrompt: kind=>'...',  // 可选：第 3 步卡片里的短提示（报告里仍用完整 prompt）
+ *     stepRecordReady: (kind,rec)=>bool, // 可选：「第 2 步算做完了」的实验专属尺
+ *     autoStep: false,          // 可选：关掉「做完一步自动切下一步」（默认开）
+ *     neutralGuessNote: true 或 qid=>bool, // 可选：猜完不立刻判对错；传函数可只给指定课开
+ *   // InquiryCore.focusStep(n,'reject')：宿主把某一步亮出来讲原因，不写数据
+ *     format: {                 // 可选：数值格式
+ *       x: v=>v.toFixed(2), y: v=>v.toFixed(2)
+ *     }
+ *   });
+ * ========================================================= */
+(function(global){
+'use strict';
+
+const DEFAULT={
+  chart:{x:'I',y:'U',xLabel:'I / A',yLabel:'U / V'},
+  format:{}
+};
+
+let C=null; // 当前配置
+const $=s=>document.querySelector(s);
+
+function fmtX(v){return C.format.x?C.format.x(v):Number(v).toFixed(2)}
+function fmtY(v){return C.format.y?C.format.y(v):Number(v).toFixed(2)}
+
+/* ---------- 图像：通用二维折线图 ---------- */
+function drawCurve(rec){
+  if(!rec||!rec.length)return '';
+  const ch=C.chart,W=264,H=150,x0=42,y0=124,pw=W-x0-14,ph=y0-24;
+  const xs=rec.map(r=>Math.abs(Number(r[ch.x])||0));
+  const ys=rec.map(r=>Math.abs(Number(r[ch.y])||0));
+  const maxX=Math.max(...xs,0.01)*1.15, maxY=Math.max(...ys,0.01)*1.15;
+  const X=v=>x0+Math.abs(v)/maxX*pw, Y=v=>y0-Math.abs(v)/maxY*ph;
+  const pts=rec.map((r,i)=>({x:X(xs[i]),y:Y(ys[i]),i:i+1}));
+  const line=pts.length>1?`<polyline id="curveLine" points="${pts.map(p=>p.x.toFixed(1)+','+p.y.toFixed(1)).join(' ')}" fill="none" stroke="#2563eb" stroke-width="2"/>`:'';
+  /* data-curve-i 给宿主「点图上的点＝回看那一组记录」用；只是定位下标，
+   * 不改 DOM 结构、不算物理、不印结论。没配 hoverTime 的课件读不到这个钩子。 */
+  const dots=pts.map(p=>`<circle class="curve-pt" data-curve-i="${p.i-1}" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4" fill="#fff" stroke="#c62828" stroke-width="2"/><text x="${(p.x+6).toFixed(1)}" y="${(p.y-6).toFixed(1)}" font-size="9" fill="#61708f">${p.i}</text>`).join('');
+  const grid=[0.25,0.5,0.75,1].map(t=>`<line x1="${x0}" y1="${(y0-t*ph).toFixed(1)}" x2="${(x0+pw).toFixed(1)}" y2="${(y0-t*ph).toFixed(1)}" stroke="#e8edf5" stroke-width="1"/><line x1="${(x0+t*pw).toFixed(1)}" y1="${y0-ph}" x2="${(x0+t*pw).toFixed(1)}" y2="${y0}" stroke="#e8edf5" stroke-width="1"/>`).join('');
+  return `<div style="margin-top:10px"><div class="tip-small">${ch.title||('关系图（横轴 '+ch.xLabel+'，纵轴 '+ch.yLabel+'，数字对应上表次数）')}</div>
+    <svg id="curveSvg" viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;background:#fff;border:1px solid var(--line);border-radius:6px">
+      ${grid}
+      <line x1="${x0}" y1="${y0}" x2="${x0+pw}" y2="${y0}" stroke="#17233d" stroke-width="1.4"/>
+      <line x1="${x0}" y1="${y0}" x2="${x0}" y2="${y0-ph}" stroke="#17233d" stroke-width="1.4"/>
+      <text x="${x0-9}" y="${y0-ph/2}" font-size="10" fill="#61708f" text-anchor="middle" transform="rotate(-90 ${x0-9} ${y0-ph/2})">${ch.yLabel}</text>
+      <text x="${x0+pw/2}" y="${y0+17}" font-size="10" fill="#61708f" text-anchor="middle">${ch.xLabel}</text>
+      <text x="${x0-5}" y="${y0+11}" font-size="9" fill="#61708f" text-anchor="end">0</text>
+      <text x="${x0+pw}" y="${y0+11}" font-size="9" fill="#61708f" text-anchor="end">${fmtX(maxX)}</text>
+      <text x="${x0-5}" y="${y0-ph+8}" font-size="9" fill="#61708f" text-anchor="end">${fmtY(maxY)}</text>
+      ${line}${dots}
+    </svg></div>`;
+}
+
+/* ---------- 记录表 ---------- */
+function recordKind(rec){return (rec[0]&&rec[0].kind)||'generic'}
+/* 一条记录都还没有时也要能打开报告（只写结论、先看提示）。
+ * 有些宿主只登记了本课件用到的实验类型，没有 generic 这一项；
+ * 以前这里直接读 def.name 会抛错，报告弹窗整块打不开。 */
+const GENERIC_KIND={name:'本实验',cols:[]};
+function kindDef(kind){return C.kinds[kind]||C.kinds.generic||GENERIC_KIND}
+/* 结论提示要跟着「现在做的是哪个实验」，不是「记录表最后一行是哪个实验」。
+ * 一条记录都还没有、或换了实验但旧记录还在时，用 recordKind 会串到别的实验。 */
+function promptKind(rec){
+  if(C.detectKind){const k=C.detectKind();if(k)return k}
+  return recordKind(rec);
+}
+function recordsHTML(){
+  const rec=C.state.records||[];
+  if(!rec.length){
+    /* 宿主可给空表一句自己的提示（如动能实验「跑完会自动记」）。
+     * 没声明、或声明了却返回空的课件，仍是原来那句，DOM 不变。 */
+    const note=C.emptyRecordsNote&&C.emptyRecordsNote();
+    const defNote=C.mountStepActions
+      ?'还没有记录。调好条件后，在做中学第 ② 步里点「记录这组读数」，测几组取平均值。'
+      :'还没有记录。调好条件后点「记录这组读数」，测几组取平均值。';
+    return `<p class="tip-small">${note||defNote}</p>`;
+  }
+  const kind=recordKind(rec),def=kindDef(kind);
+  const cols=def.cols;
+  /* 宽表（8 列以上或宿主标 wide:true）在 270px 右栏里要横向滑动看全，
+   * 单元格必须不折行：否则浏览器把短表头列压到 33px，「教材步骤」「25.94 cm」
+   * 会被挤成两行竖排字，横滑也读不成一行一组。只给宽表加，旧窄表 DOM 一字不变。 */
+  const wide=cols.length>=8||def.wide===true;
+  const td='padding:2px 4px;border-bottom:1px solid var(--line);text-align:center'
+    +(wide?';white-space:nowrap':'');
+  const rows=rec.map((r,i)=>`<tr><td style="${td}">${i+1}</td>${cols.map(c=>`<td style="${td}">${c.v(r)}</td>`).join('')}</tr>`).join('');
+  const summary=def.summary?def.summary(rec):'';
+  const showChart=def.chart!==false;
+  /* 300px 右栏里列数一多，「接触面」「W有/J」这些表头会被挤成一列竖排字，
+   * 最右几列还直接看不见。只给 8 列以上的宽表包一层可横向滑动的容器；
+   * 列数少的旧课件 HTML 一个字符都不变（未声明宽表的课件行为不变）。 */
+  /* 8 列以上是老规矩；宿主也可以在 EXP_KINDS 里显式标 wide:true，
+   * 避免为了给某一课加一列就去改全局阈值、把别的课件一起带变形。 */
+  const thStyle=wide?' style="white-space:nowrap;padding:2px 4px"':'';
+  const table=`<table style="width:100%;${wide?`min-width:${(cols.length+1)*54}px;`:''}border-collapse:collapse;font-size:12px;margin-top:6px"><tr style="color:#61708f"><th${thStyle}>次</th>${cols.map(c=>`<th${thStyle}>${c.t}</th>`).join('')}</tr>${rows}</table>`;
+  const tablePart=wide
+    ?`<div class="tip-small" data-rec-scroll-tip="1" style="margin:6px 0 0">这组的量较多，表格可左右滑动看全 ${cols.length} 列</div>
+      <div data-rec-scroll="1" data-rec-cols="${cols.length}" style="overflow-x:auto;max-width:100%;-webkit-overflow-scrolling:touch">${table}</div>`
+    :table;
+  return `<div class="tip-small" style="margin:0 0 2px">实验：${def.name}</div>
+    ${tablePart}
+    ${summary?`<div class="kv"${wide?' style="display:block"':''}><span>结果</span><b>${summary}</b></div>`:''}${showChart?drawCurve(rec):''}`;
+}
+
+/* ---------- 报告拼装 ---------- */
+function buildReport(){
+  const rec=C.state.records||[],L=[],kind=recordKind(rec),def=kindDef(kind);
+  L.push(C.reportTitle||('实验报告'));
+  L.push('生成时间：'+new Date().toLocaleString('zh-CN'));
+  L.push('');
+  L.push('一、实验与器材');
+  (C.gearList?C.gearList():[]).forEach(x=>L.push('· '+x));
+  L.push('');
+  const allPicked=Object.keys(C.state.guesses||{}).filter(k=>C.state.guesses[k]!=null&&C.guess[k]);
+  const kindQuest=(C.kindQuest||{})[kind];
+  const picked=kindQuest?(allPicked.includes(kindQuest)?[kindQuest]:[]):allPicked.slice(-1);
+  if(picked.length){
+    L.push('实验前的猜想：');
+    picked.forEach(k=>{
+      const g=C.guess[k],q=(C.quests||[]).find(x=>x.id===k);
+      L.push('· ['+(q?q.title:k)+'] 我猜：'+g.options[C.state.guesses[k]]);
+    });
+    L.push('');
+  }
+  L.push('二、测量数据（'+(rec.length?def.name:kindDef(promptKind(rec)).name)+'）');
+  if(!rec.length)L.push(C.mountStepActions
+    ?'（还没有记录。在做中学第 ② 步里点「记录这组读数」记录。）'
+    :'（还没有记录。用画布上方的「记录这组读数」记录。）');
+  else{
+    const cols=def.cols;
+    /* 宿主可给窄栏实验一份「一行一组」的报告格式：300px 右栏里按 9 字符
+     * padEnd 拼的表格会被中文挤成逐字竖排。没声明的课件仍是原来的表格。 */
+    const custom=C.reportRows?C.reportRows(kind,rec):null;
+    if(custom&&custom.length)custom.forEach(x=>L.push(x));
+    else{
+      L.push('次数    '+cols.map(c=>c.t.padEnd(9)).join(''));
+      rec.forEach((r,i)=>L.push(String(i+1).padEnd(6)+' '+cols.map(c=>String(c.v(r)).padEnd(9)).join('')));
+    }
+    if(def.summary)L.push(def.summary(rec));
+  }
+  L.push('');
+  L.push('三、结论（学生填写）');
+  L.push('【提示】'+(C.prompt?C.prompt(promptKind(rec),rec):'请根据数据写出你的结论。'));
+  L.push('我的结论：'+(C.state.conclusion&&C.state.conclusion.trim()?C.state.conclusion.trim():'（请在这里写下你的结论）'));
+  /* 宿主可选：给老师讲评用的证据组清单，不改学生原文、不打分。
+   * 未声明的课件报告一字不变。 */
+  const ev=C.reportEvidence?C.reportEvidence(promptKind(rec),rec,C.state.conclusion):null;
+  if(ev&&ev.length)ev.forEach(x=>L.push(x));
+  return L.join('\n');
+}
+
+/* ---------- 数据面板 ---------- */
+function renderDataPanel(){
+  const host=$(C.container.dataPanel);if(!host)return;
+  const reportId=(C.container.reportHost||'#reportHost').replace('#','');
+  host.innerHTML=`<div class="tip-small" style="margin-bottom:6px">${C.mountStepActions
+    ?'记录、清空、生成报告都在做中学第 ②／③ 步里':'记录、清空、生成报告都在工具栏里'}，不用选中任何东西就能用。</div>
+    ${recordsHTML()}
+    <div id="${reportId}"></div>`;
+  syncSteps();
+}
+// 多工作区切换：把数据面板/报告宿主指向另一组容器
+function setDataHost(dataSel,reportSel){
+  C.container.dataPanel=dataSel;C.container.reportHost=reportSel;
+  renderDataPanel();
+}
+
+/* ---------- 报告弹窗 ---------- */
+function openReport(){
+  const box=$(C.container.reportHost);if(!box)return;
+  box.innerHTML='';
+  const rec=C.state.records||[];
+  const kind=recordKind(rec),pk=promptKind(rec);
+  const def=kindDef(kind);
+  const hint=document.createElement('div');hint.className='tip-small';hint.style.cssText='margin:8px 0 4px';
+  hint.innerHTML='<b>先写你的结论</b>（'+(rec.length?def.name:kindDef(pk).name)+'）：'
+    +(C.prompt?C.prompt(pk,rec):'');
+  const ct=document.createElement('textarea');
+  ct.id='conclusionText';ct.value=C.state.conclusion||'';
+  ct.placeholder=C.conclusionPlaceholder||'请根据记录的数据写下你的结论。';
+  ct.style.cssText='width:100%;box-sizing:border-box;min-height:88px;padding:8px;font:13px/1.6 inherit;color:#17233d;background:#fff;border:1px solid var(--line);border-radius:6px;resize:vertical';
+  const ta=document.createElement('textarea');
+  ta.id='reportText';ta.readOnly=true;ta.value=buildReport();
+  ta.style.cssText='width:100%;box-sizing:border-box;margin-top:8px;padding:8px;font:12px/1.6 monospace;color:#17233d;background:#fff;border:1px solid var(--line);border-radius:6px';
+  const fit=()=>{const lines=ta.value.split('\n').reduce((n,s)=>n+Math.max(1,Math.ceil(s.length/24)),0);ta.style.height=Math.min(760,Math.max(260,lines*19+24))+'px'};
+  fit();
+  ct.oninput=()=>{
+    C.state.conclusion=ct.value;
+    ta.value=buildReport();fit();
+    syncSteps();checkQuests();
+  };
+  const bar=document.createElement('div');bar.style.cssText='display:flex;gap:6px;flex-wrap:wrap;margin-top:6px';
+  const cb=document.createElement('button');cb.className='btn';cb.id='reportCopy';cb.textContent='复制报告';
+  cb.onclick=async()=>{
+    let done=false;
+    try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(ta.value);done=true}}catch(e){}
+    if(!done){ta.focus();ta.select();done=document.execCommand('copy')}
+    C.toast(done?'实验报告已复制到剪贴板。':'复制失败，请手动选中文本复制。');
+  };
+  const db=document.createElement('button');db.className='btn';db.id='reportDl';db.textContent='下载 .txt';
+  db.onclick=()=>{
+    const blob=new Blob([ta.value],{type:'text/plain;charset=utf-8'}),url=URL.createObjectURL(blob);
+    const a=document.createElement('a');a.href=url;a.download=(C.reportFile||'实验报告')+'.txt';document.body.appendChild(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),2000);
+    C.toast('实验报告已下载为文本文件。');
+  };
+  bar.append(cb,db);box.append(hint,ct,ta,bar);
+}
+
+/* ---------- 记录一组读数 ---------- */
+function recordReading(opts){
+  /* 宿主可声明 canRecord()：教材要求「杠杆水平平衡后才能记录数据」这类闸门。
+   * 没声明的课件行为不变（电路/光学/声学照旧随时可记）。 */
+  const gate=C.canRecord&&C.canRecord();
+  if(gate&&!gate.ok){C.toast(gate.msg||'现在还不能记录这组数据。');return}
+  const sample=C.readSample();
+  if(!sample){C.toast('暂时没有读数，先让实验有反应再记录。');return}
+  C.state.records=C.state.records||[];
+  C.state.records.push(sample);
+  /* skipOnRecord：跑完自动记这一组时跳过宿主的 onRecord（本项目是重算整页）。
+   * 重算会 resetLabMotion()，把刚跑完的 done 抹掉，等于「跑完又变回没跑」。
+   * 不传这个标记的手动记录路径照旧。 */
+  if(!(opts&&opts.skipOnRecord))C.onRecord&&C.onRecord();
+  renderDataPanel();
+}
+
+/* ---------- 闯关 ---------- */
+function checkQuests(){
+  if(C.shouldCheck&&!C.shouldCheck())return;
+  C.state.done=C.state.done||{};
+  (C.quests||[]).forEach(q=>{if(!C.state.done[q.id]&&q.test(C.questContext?C.questContext():C.lastStatus&&C.lastStatus()))C.state.done[q.id]=true});
+  renderQuests();
+}
+function renderQuests(){
+  const host=$(C.container.quests);if(!host)return;
+  host.innerHTML=(C.quests||[]).map((q,i)=>{
+    const g=C.guess&&C.guess[q.id],picked=C.state.guesses&&C.state.guesses[q.id];
+    const neutral=typeof C.neutralGuessNote==='function'?C.neutralGuessNote(q.id):C.neutralGuessNote;
+    const guessHTML=g?`<div class="guess-box" data-guess-for="${q.id}">
+      <div class="guess-q"><b>先猜一下：</b>${g.q}</div>
+      ${g.options.map((o,j)=>`<label class="guess-opt ${picked===j?'on':''}"><input type="radio" name="g-${q.id}" value="${j}" ${picked===j?'checked':''}>${o}</label>`).join('')}
+      <div class="guess-note">${neutral
+        ?(picked==null?'先选一个，再载入实验；别急着看对错。':'你选了「'+g.options[picked]+'」。先别改，跑完实验用记录的数据检验它。')
+        :(picked==null?'选一个再载入实验；猜错没关系，实验后看对不对。':(picked===g.answer?'✓ 你猜的符合规律，等实验验证。':'你选了一个猜想，等实验用数据检验它。'))}</div>
+    </div>`:'';
+    return `<div class="quest ${C.state.done&&C.state.done[q.id]?'done':''}" id="q-${q.id}">
+      <div class="qnum">${i+1}</div><div style="flex:1"><h4>${q.title}</h4><p>${q.desc}</p>
+      ${guessHTML}
+      <div class="qtools"><button class="btn" data-load="${q.preset}" data-quest="${q.id}">载入起始实验</button></div></div>
+      <div class="state">${C.state.done&&C.state.done[q.id]?'✓ 已完成':'未完成'}</div></div>`;
+  }).join('');
+  host.querySelectorAll('[name^="g-"]').forEach(r=>r.onchange=()=>{
+    C.state.guesses[r.name.slice(2)]=Number(r.value);
+    // 闯关页和右侧三步栏是同一份 state.guesses：在任一处选了猜想，
+    // 另一处的选中态也要跟着变，否则学生会以为自己没选过。
+    renderQuests();renderSteps();
+  });
+  host.querySelectorAll('[data-load]').forEach(b=>b.onclick=()=>{
+    const qid=b.dataset.quest;
+    if(C.guess&&C.guess[qid]&&C.state.guesses[qid]==null){
+      const box=b.closest('.quest').querySelector('.guess-box');
+      if(box){box.classList.remove('shake');void box.offsetWidth;box.classList.add('shake')}
+      C.toast('先选一个猜想，再载入实验。');
+      return;
+    }
+    const load=()=>{
+      C.loadPreset(b.dataset.load);
+      const g=C.guess&&C.guess[qid];
+      if(g)setTimeout(()=>C.toast('先猜了「'+g.options[C.state.guesses[qid]]+'」，现在用实验数据检验它。'),60);
+    };
+    if(C.switchView)C.switchView('lab');
+    load();
+  });
+  syncSteps();
+}
+
+/* ---------- 实验台右侧「做中学三步」 ----------
+ * 以前猜想要切到「动手闯关」页、记录按钮在左栏、写结论要点「生成实验报告」
+ * 才出现，学生常常记完数据就走，漏掉最后一步。这里把三步收进同一栏。
+ * 三张卡一次全展开时右栏最高 831px，记录表与推导都被顶到首屏外；改成 tab 后
+ * 一次只展开一步，但**三块面板都留在 DOM 里**：选过的猜想、写过的结论、记过的数据
+ * 切换时都不清空；记录表本来就在 #dataPanel 常显，不进 tab。
+ * 只说「该做什么、做到哪一步」，**不显示答案、不判猜想对错、不替学生做决定**。
+ * 未声明 container.steps 的课件行为不变（电路/光学/声学旧单文件不受影响）。 */
+function stepsHost(){return C&&C.container.steps?$(C.container.steps):null}
+function currentQuestId(){
+  const kind=C.detectKind?C.detectKind():null;
+  if(C.questForKind&&kind){const q=C.questForKind(kind);if(q)return q}
+  const q=(C.quests||[]).find(x=>x.preset==='p'+kind);
+  return q?q.id:((C.quests||[])[0]||{}).id||null;
+}
+/* 界面状态只放这一处。activeStep＝当前展开哪一步；prevDone 认「刚完成」这一步
+ * （只在 false→true 时自动切）；lastQuestKey 认「换了实验」（换实验回到第 1 步）。 */
+let activeStep=1,prevDone=null,lastQuestKey=null,stepSwitchWhy='';
+function stepDoneFlags(){
+  const rec=C.state.records||[],qid=currentQuestId();
+  const picked=C.state.guesses&&qid?C.state.guesses[qid]:null;
+  const conclusion=(C.state.conclusion||'').trim();
+  const kind=C.detectKind?C.detectKind():recordKind(rec);
+  /* 宿主可给「第 2 步算不算做完」一条自己的尺（动能要两组对照齐、杠杆要 3 组）。
+   * 没声明的课件退回「记满 2 组」，不擅自把「跑了一组」当成做完。 */
+  const ready=C.stepRecordReady?C.stepRecordReady(kind,rec):rec.length>=2;
+  /* 宿主可按课给第 3 步一条自己的尺（结论要用上记录里的哪几组）；
+   * 没声明的课件仍是「写了字就算」，行为与原来完全一样。 */
+  const conclusionOK=C.stepConclusionReady
+    ?C.stepConclusionReady(kind,rec,conclusion)
+    :conclusion.length>0;
+  return {1:picked!=null,2:!!ready,3:!!conclusionOK};
+}
+/* 提示文字由「这次为什么切换」推出来，不写在事件处理里：
+ * 选完猜想会连着重绘一次三步栏，事件里直接改文字会被 innerHTML 重建抹掉。 */
+/* 四种提示都压在 300px 右栏的一行里：放大截图实测原来的长句会折行，
+ * 第二行只剩「都还在。」这种孤尾巴（快捷行上踩过同一个坑）。 */
+function stepAutoNote(){
+  if(stepSwitchWhy==='reject')return '这组没进表，留在第 ② 步看原因；点标签可回看。';
+  if(stepSwitchWhy==='auto'&&activeStep>1)
+    return '第 '+(activeStep-1)+' 步做完，自动切到第 '+activeStep+' 步；点标签可回看。';
+  if(stepSwitchWhy==='manual')return '点标签可回看，填过的都在。';
+  return '做完自动切下一步；点标签可回看，填过的都在。';
+}
+function applyStep(){
+  const host=stepsHost();if(!host)return;
+  host.setAttribute('data-active-step',String(activeStep));
+  host.setAttribute('data-step-switch',stepSwitchWhy);
+  host.querySelectorAll('[data-step-tab]').forEach(btn=>{
+    const on=Number(btn.dataset.stepTab)===activeStep;
+    btn.classList.toggle('on',on);
+    btn.setAttribute('aria-selected',on?'true':'false');
+    // ARIA tabs 的 roving tabindex：键盘 Tab 只落在当前那一步，
+    // 其余两步用左右方向键切，别让键盘用户连 Tab 三次才走完一栏。
+    btn.setAttribute('tabindex',on?'0':'-1');
+  });
+  host.querySelectorAll('[data-step]').forEach(panel=>{
+    const on=Number(panel.dataset.step)===activeStep;
+    panel.hidden=!on;
+    panel.style.display=on?'':'none';
+    if(on)panel.removeAttribute('aria-hidden');else panel.setAttribute('aria-hidden','true');
+  });
+  const note=host.querySelector('[data-step-auto-note]');
+  if(note)note.textContent=stepAutoNote();
+  /* 选完猜想会连着重绘一次三步栏，刚聚焦的标签按钮随 innerHTML 一起被删掉；
+   * 这时把焦点接回新展开的标签，别让它掉回 body（键盘／读屏用户会迷路）。
+   * 学生正在别的输入框打字时焦点没丢，就不抢。 */
+  if(stepSwitchWhy==='auto'||stepSwitchWhy==='reject'){
+    const a=document.activeElement;
+    const lost=!a||a===document.body||!document.contains(a);
+    if(lost){const btn=host.querySelector('[data-step-tab="'+activeStep+'"]');if(btn)btn.focus()}
+  }
+}
+/* 宿主可用 focusStep(n) 把某一步亮出来（如「这组数据不合格」要讲原因）；
+ * 学生手动点标签也走这里，标 manual，便于专项区分「自己选的」和「自动切的」。 */
+function setActiveStep(n,why,moveFocus){
+  if(!stepsHost())return;
+  activeStep=Math.max(1,Math.min(3,Number(n)||1));
+  stepSwitchWhy=why||'';
+  applyStep();
+  /* W3C WCAG 3.2.2（A 级）：改变设置自动引起上下文变化，须在使用控件前告知；
+   * 官方理解文档还写明「展开选项卡不算上下文变化，除非也改变了焦点」。
+   * 我们自动收起旧面板时，焦点还留在那个被隐藏的单选框上，键盘／读屏用户会丢位置。
+   * 所以自动切换要把焦点交给新展开的标签（事先告知由栏顶那句 note 承担），
+   * 手动点标签时焦点本来就在按钮上，不重复抢。 */
+  if(moveFocus!==false&&(why==='auto'||why==='reject')){
+    const btn=stepsHost().querySelector('[data-step-tab="'+activeStep+'"]');
+    if(btn)btn.focus();
+  }
+}
+function syncSteps(){
+  const host=stepsHost();if(!host)return;
+  const rec=C.state.records||[],qid=currentQuestId();
+  const picked=C.state.guesses&&qid?C.state.guesses[qid]:null;
+  const conclusion=(C.state.conclusion||'').trim();
+  /* 标签上的徽章只写短状态，具体「已记 N 组」留在第 ② 步卡片里，
+   * 免得 300px 的右栏把三个标签挤折行。 */
+  const put=(i,txt)=>{const el=host.querySelector('[data-step-state="'+i+'"]');if(el)el.textContent=txt};
+  put(1,picked==null?'待做':'已选');
+  put(2,rec.length?'已记':'待做');
+  put(3,conclusion?'已写':'待做');
+  const cnt=host.querySelector('[data-step-count]');if(cnt)cnt.textContent=String(rec.length);
+  // 结论可能在报告弹窗那边改过，反向同步回来。但不能抢焦点：
+  // 学生每敲一个字都重设 value，光标会跳回开头。
+  const sct=host.querySelector('#stepConclusion');
+  if(sct&&document.activeElement!==sct)sct.value=C.state.conclusion||'';
+  const rct=document.querySelector('#conclusionText');
+  if(rct&&document.activeElement!==rct)rct.value=C.state.conclusion||'';
+  const rpt=document.querySelector('#reportText');
+  if(rpt)rpt.value=buildReport();
+  /* 宿主可以在每次同步时刷新第 ② 步里的说明（如自动记录的开关状态、被拦下的那组及原因）。
+   * 没声明的课件什么都不多做。 */
+  if(C.onStepsSync)C.onStepsSync(host);
+  /* 自动切换只在「刚完成这一步、而且学生还停在这一步」时发生。
+   * 学生在第 ③ 步打字、手动回看第 ① 步、不合格数据没进表，都不切；
+   * 切换只改展开哪块，不写数据、不判对错、不自动记录。 */
+  const done=stepDoneFlags();
+  if(prevDone&&C.autoStep!==false){
+    for(let n=1;n<=2;n++){
+      if(done[n]&&!prevDone[n]&&activeStep===n){
+        setActiveStep(n+1,'auto');
+        break;
+      }
+    }
+  }
+  prevDone=done;
+  applyStep();
+}
+function renderSteps(){
+  const host=stepsHost();if(!host)return;
+  const kind=C.detectKind?C.detectKind():recordKind(C.state.records||[]);
+  const qid=currentQuestId(),g=C.guess&&qid?C.guess[qid]:null;
+  const picked=C.state.guesses&&qid?C.state.guesses[qid]:null;
+  /* 换实验（猜想题换了）回到第 1 步，并清掉上一实验的「刚完成」记忆；
+   * 选猜想、切页、切图表这些重画保留当前展开的那一步。 */
+  const key=qid||kind;
+  if(lastQuestKey!==key){activeStep=1;prevDone=null;stepSwitchWhy='';lastQuestKey=key}
+  const hint=C.stepHint?C.stepHint(kind):'';
+  /* 卡片里用短提示，报告里仍用完整 prompt：长的引导问题放在报告弹窗里读，
+   * 不把右栏撑到屏幕外。 */
+  const prompt=C.stepPrompt?C.stepPrompt(kind,C.state.records||[])
+    :(C.prompt?C.prompt(kind,C.state.records||[]):'请根据记录的数据写下你的结论。');
+  const card=(n,title,body)=>`<div class="step-card" data-step="${n}" role="tabpanel" id="stepPanel${n}" aria-labelledby="stepTab${n}" style="border:1px solid #dfe7f3;background:#fff;border-radius:8px;padding:5px 8px;margin-bottom:4px">`
+    +`<div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:700;color:#334155">`
+    +`<span>${title}</span></div>`
+    +`<div style="margin-top:3px">${body}</div></div>`;
+  const guessHTML=g?`<div class="step-guess"><div style="font-size:12px;color:#334155;margin-bottom:4px">${g.q}</div>`
+      +`<div style="display:flex;gap:6px;flex-wrap:wrap">${g.options.map((o,j)=>`<label style="font-size:12px;display:inline-flex;gap:3px;align-items:center;padding:2px 7px;border:1px solid ${picked===j?'#2563eb':'#dfe7f3'};border-radius:12px;background:${picked===j?'#e0edff':'#fff'};color:${picked===j?'#1d4ed8':'#475569'}"><input type="radio" name="step-g-${qid}" value="${j}" ${picked===j?'checked':''}>${o}</label>`).join('')}</div>`
+      +`<div class="tip-small" style="margin-top:2px">选完先别看对错，跑完用记录表的数据检验它。</div></div>`
+    :'<div class="tip-small">这一关没有猜想题，直接从第 2 步开始。</div>';
+  /* 宿主可给第 ② 步一段自己的说明（如「跑完自动记下能用的一组」）。
+   * 没声明的课件保持原来的那句，连下面的说明位都不渲染，DOM 与旧版一致。 */
+  const twoNote=C.recordStepNote?C.recordStepNote(kind,C.state.records||[]):null;
+  const autoSlots=twoNote
+    ?'<div data-auto-hint class="tip-small" style="margin-top:3px"></div>'
+      +'<div data-auto-reject class="tip-small" style="margin-top:3px;color:#b45309"></div>':'';
+  const tabs=[{n:1,label:'① 先猜'},{n:2,label:'② 记录'},{n:3,label:'③ 写结论'}].map(t=>
+    `<button type="button" class="step-tab" role="tab" id="stepTab${t.n}" data-step-tab="${t.n}" aria-controls="stepPanel${t.n}" aria-selected="false">`
+    +`<span>${t.label}</span><span data-step-state="${t.n}">待做</span></button>`).join('');
+  /* 第一百二十三节审核修正：卡片里的按钮是真实 DOM 节点，host.innerHTML= 会把它们
+   * 连同步卡一起销毁，重画后就再也找不到 #labRec / #labReport。重画前先把两个
+   * 节点停回骨架容器外的 #inquiryActionPark，重画后由 mountStepActions 挂回去，
+   * 宿主与 InquiryCore 绑的 onclick 仍不丢。没声明钩子的课件这一段是空操作。 */
+  if(C.mountStepActions){
+    /* 第一百二十六节：停靠名单由宿主配置给（actionIds），默认仍是力学系那两个 id。
+     * 声学／光学／电路课本实验页用的按钮 id 不同，统一交互时不必为了骨架改名。 */
+    const park=document.getElementById('inquiryActionPark');
+    if(park)(C.actionIds||['labRec','labReport']).forEach(id=>{
+      const n=document.getElementById(id);
+      if(n&&n.parentNode!==park)park.appendChild(n);
+    });
+  }
+  host.innerHTML=`<div class="step-tabs" role="tablist" aria-label="做中学三步" data-step-tabs>${tabs}</div>`
+    +`<div class="tip-small" data-step-auto-note aria-live="polite" style="margin:0 0 5px">做完自动切下一步；点标签可回看，填过的都在。</div>`
+    +card(1,'① 先猜一下',guessHTML)
+    /* 分行，别把「自动记什么／已记几组／什么时候能记／留痕」五句话
+     * 挤成一段小字墙：收成 tab 后这块是唯一展开的面板，更得一眼读得下去。 */
+    /* 第一百二十三节：宿主声明 mountStepActions 时，把「记录这组读数」真实按钮
+     * 挂进第 ② 步卡；没声明的课件仍是原来那句提示，DOM 与旧版一致。 */
+    +card(2,'② 记录数据',(C.mountStepActions?'<div data-step-action="2"></div>':'')
+      /* 说明文字与按钮并存：宿主给的「跑完自动记／不合格写明原因」是课标要求的
+       * 数据判断提示，不能因为按钮搬进卡片就把这行说明删掉。 */
+      +(twoNote?`<div class="tip-small">${twoNote}</div>`
+        :`<div class="tip-small">${C.mountStepActions?'点上面这个按钮记一组':'点左边「记录这组读数」'}</div>`)
+      +`<div class="tip-small">已记 <b data-step-count>0</b> 组。${hint}</div>`
+      +autoSlots)
+    +card(3,'③ 自己写结论',`<div class="tip-small" style="margin-bottom:3px">${prompt}</div>`
+      +`<textarea id="stepConclusion" placeholder="别抄课件上的数字，写一条能解释你记下的几组数据的规律。" style="width:100%;box-sizing:border-box;min-height:52px;padding:6px;font:12px/1.5 inherit;color:#17233d;background:#fff;border:1px solid #dfe7f3;border-radius:6px;resize:vertical"></textarea>`
+      +(C.mountStepActions?'<div data-step-action="3" style="margin-top:5px"></div>':''));
+  /* 每重画一次三步栏都把真实按钮节点搬回对应步骤卡，事件绑定不丢。 */
+  if(C.mountStepActions)C.mountStepActions(host);
+  host.querySelectorAll('[data-step-tab]').forEach(btn=>btn.onclick=()=>{
+    setActiveStep(Number(btn.dataset.stepTab),'manual');syncSteps();
+  });
+  /* tab 的标准键盘操作：← → 换上一步下一步，Home / End 到首尾。
+   * 只收拢显示，焦点跟着走，不改任何数据。 */
+  const tablist=host.querySelector('[data-step-tabs]');
+  if(tablist)tablist.onkeydown=e=>{
+    let next=null;
+    if(e.key==='Home')next=1;
+    else if(e.key==='End')next=3;
+    else if(e.key==='ArrowRight')next=activeStep%3+1;
+    else if(e.key==='ArrowLeft')next=(activeStep+1)%3+1;
+    if(next==null)return;
+    e.preventDefault();
+    setActiveStep(next,'manual');
+    const btn=host.querySelector('[data-step-tab="'+next+'"]');
+    if(btn)btn.focus();
+    syncSteps();
+  };
+  host.querySelectorAll('[name^="step-g-"]').forEach(r=>r.onchange=()=>{
+    C.state.guesses[r.name.slice(7)]=Number(r.value);
+    renderQuests();renderSteps();
+  });
+  const sct=host.querySelector('#stepConclusion');
+  if(sct)sct.oninput=()=>{C.state.conclusion=sct.value;syncSteps();checkQuests()};
+  syncSteps();
+}
+
+/* ---------- 讲解页验证按钮 ---------- */
+function bindVerify(){
+  document.querySelectorAll('[data-verify]').forEach(b=>b.onclick=()=>{
+    const v=C.verify&&C.verify[b.dataset.verify];if(!v)return;
+    if(C.switchView)C.switchView(v.view||'lab');
+    C.loadPreset(v.preset);
+    setTimeout(()=>C.toast(v.tip),80);
+  });
+}
+
+/* ---------- 初始化 ---------- */
+function init(config){
+  C=Object.assign({},DEFAULT,config);
+  C.container=Object.assign({dataPanel:'#dataPanel',reportHost:'#reportHost',quests:'#quests',status:'#status',recBtn:'#recBtn',recClear:'#recClear',reportBtn:'#reportBtn'},config.container||{});
+  activeStep=1;prevDone=null;lastQuestKey=null;stepSwitchWhy='';
+  const rb=$(C.container.recBtn);if(rb)rb.onclick=recordReading;
+  const cl=$(C.container.recClear);if(cl)cl.onclick=()=>{C.state.records=[];C.state.conclusion='';C.onRecord&&C.onRecord();renderDataPanel()};
+  const rp=$(C.container.reportBtn);if(rp)rp.onclick=openReport;
+  bindVerify();
+  renderQuests();
+  renderDataPanel();
+  renderSteps();
+}
+
+// 换实验一定会换图表配置：此刻重建三步栏，猜想题和结论提示才跟着换。
+function setChart(chart){if(C&&chart){Object.assign(C.chart,chart);renderSteps()}}
+global.InquiryCore={init,drawCurve,recordsHTML,renderDataPanel,buildReport,openReport,recordReading,checkQuests,renderQuests,renderSteps,syncSteps,recordKind,bindVerify,setChart,setDataHost,
+  focusStep:setActiveStep,stepDoneFlags};
+})(window);
+</script>
+<script id="i126-ui-block">
+/* =========================================================================
+ * 第一百二十六节 · 统一交互：做中学 ②③ 步卡里挂的是「真按钮」
+ * ken哥 截图：「这个还有实验没清理完」——第 123 节的按钮归位只做了力学系，
+ * 声学／光学／电路课本实验页还把「重置实验／记录这组读数／清空记录／生成实验报告」
+ * 排在实验面板里；「这节课按 4 步做」步骤条也散在面板底部。
+ * 本块只做一件事：把 #inquiryActionPark 里的真实按钮节点搬进对应步卡。
+ * 移动 DOM 节点而不是 clone / 新建，宿主与 InquiryCore 绑的 onclick 都还在；
+ * 重画三步栏前由 inquiry-core.js 按 actionIds 把节点停回 park，再挂回来。
+ * 〔本项目工程判断·弱〕挂载位与按钮分档；〔本项目实测〕_diag_126_ui.cjs / _diag_126_deep.cjs。
+ * ========================================================================= */
+(function(){
+'use strict';
+function mountStepActions(host){
+  if(!host)return;
+  const park=document.getElementById('inquiryActionPark');if(!park)return;
+  const a=host.querySelector('[data-step-action="2"]'),
+        b=host.querySelector('[data-step-action="3"]');
+  park.querySelectorAll('button[data-i126-step]').forEach(n=>{
+    const to=n.dataset.i126Step==='3'?b:a;
+    if(to&&n.parentNode!==to)to.appendChild(n);
+  });
+}
+/* 重画三步栏后兜底：少数课件在块执行之后才第一次 renderSteps，
+ * 这里只在「挂位空着且 park 里还有按钮」时补挂一次，不改骨架调度。 */
+function ensure(){
+  const host=document.getElementById('inquirySteps');
+  if(host&&host.querySelector('[data-step-action]'))mountStepActions(host);
+}
+window.__I126__={mountStepActions,ensure,
+  /* 判据读的是「真按钮现在挂在哪一步卡里」，不是 park 里还剩几个节点。 */
+  buttons:()=>[...document.querySelectorAll('button[data-i126-step]')]
+    .map(n=>({id:n.id,step:n.dataset.i126Step,
+      inStep:n.closest('[data-step-action]')?.dataset.stepAction||'',
+      hidden:getComputedStyle(n).display==='none'})),
+  state:()=>({
+    park:!!document.getElementById('inquiryActionPark'),
+    inStep:window.__I126__.buttons().map(b=>b.id+':'+b.inStep),
+    resetInHead:!!document.querySelector('.panel-head button'),
+    stepsTop:!!document.querySelector('.panel-head ~ #lessonChain, .panel-head ~ #tbSteps')
+  })};
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',ensure);else ensure();
+})();
+</script>
+<script data-inline="optics-engine.js">
+/* =========================================================
+ * OpticsEngine — 二维几何光路追踪
+ * ---------------------------------------------------------
+ * 元件：laser(光源) / candle(蜡烛物体) / mirror(平面镜) / glass(玻璃板)
+ *       lens(凸透镜) / lensConcave(凹透镜) / screen(光屏)
+ * 光线与元件求交 → 按反射定律 / 薄透镜变换算新方向 → 递归传播
+ * 所有角度用「度」，内部算的时候转弧度；镜面/透镜面沿 angle 方向，主轴垂直于这条线。
+ * ========================================================= */
+(function(global){
+'use strict';
+
+const EPS=0.5;           // 求交最小距离，避免自交
+const MAX_DEPTH=12;      // 最多反射/折射次数，防死循环
+const FAR=2000;          // 光线射出后画多远
+const D2R=Math.PI/180;
+
+/* ---------- 向量工具 ---------- */
+function add(a,b){return{x:a.x+b.x,y:a.y+b.y}}
+function sub(a,b){return{x:a.x-b.x,y:a.y-b.y}}
+function mul(a,k){return{x:a.x*k,y:a.y*k}}
+function dot(a,b){return a.x*b.x+a.y*b.y}
+function len(a){return Math.hypot(a.x,a.y)}
+function norm(a){const l=len(a)||1;return{x:a.x/l,y:a.y/l}}
+function perp(a){return{x:-a.y,y:a.x}}
+function fromAngle(deg){return{x:Math.cos(deg*D2R),y:Math.sin(deg*D2R)}}
+function angleOf(v){return Math.atan2(v.y,v.x)/D2R}
+
+/* ---------- 元件几何 ---------- */
+// 镜/屏/透镜都是一条以 (x,y) 为中心、方向 angle、长度 len 的线段
+function segmentOf(c){
+  const d=fromAngle(c.angle),h=mul(d,(c.len||120)/2);
+  return{a:sub({x:c.x,y:c.y},h),b:add({x:c.x,y:c.y},h),d};
+}
+// 光线 origin+t*dir 与线段 a-b 求交，返回 t 或 null
+function raySegment(origin,dir,a,b){
+  const e=sub(b,a);
+  const denom=dir.x*e.y-dir.y*e.x;
+  if(Math.abs(denom)<1e-9)return null;      // 平行
+  const ax=a.x-origin.x,ay=a.y-origin.y;
+  const t=(ax*e.y-ay*e.x)/denom;             // 沿光线的距离
+  const s=(ax*dir.y-ay*dir.x)/denom;         // 沿线段的比例
+  if(t<=EPS||s<0||s>1)return null;
+  return t;
+}
+
+/* ---------- 单个元件的出射方向 ---------- */
+// 返回 [{dir,kind}] —— 玻璃板会产生反射+透射两条
+function interact(c,dir,hit){
+  const seg=segmentOf(c),normal=norm(perp(seg.d));
+  if(c.type==='mirror'||c.type==='glass'){
+    // 反射：r = d - 2(d·n)n
+    const dn=dot(dir,normal);
+    const reflected=norm(sub(dir,mul(normal,2*dn)));
+    if(c.type==='glass'){
+      // 玻璃板：主要透射（平行板两次折射后方向不变），同时有弱反射
+      return[{dir,kind:'transmit'},{dir:reflected,kind:'reflect'}];
+    }
+    return[{dir:reflected,kind:'reflect'}];
+  }
+  if(c.type==='lens'||c.type==='lensConcave'){
+    // 薄透镜：元件 angle 是透镜「面」方向，主轴垂直于镜面。
+    // 让主轴朝光线前进的一侧，确保出射继续向前。
+    let axis=perp(seg.d);
+    if(dot(axis,dir)<0)axis=mul(axis,-1);
+    const pv=perp(axis);                      // 高度方向
+    const rel=sub(hit,{x:c.x,y:c.y});
+    const h=dot(rel,pv);                      // 光线在透镜上的高度
+    const f=(c.type==='lensConcave'?-(Math.abs(c.f)||15):(Math.abs(c.f)||15));
+    const dAxis=dot(dir,axis)||1e-9;
+    const slopeIn=dot(dir,pv)/dAxis;
+    const slopeOut=slopeIn-h/f;               // 薄透镜变换：平行光向主轴偏
+    const out=norm(add(axis,mul(pv,slopeOut)));
+    return[{dir:out,kind:'lens'}];
+  }
+  return[{dir,kind:'pass'}];                  // screen 等吸收，由调用方处理
+}
+
+/* ---------- 光线追踪 ---------- */
+function traceOne(components,origin,dir,depth,collect,via){
+  if(depth>MAX_DEPTH)return;
+  // 找最近交点
+  let bestT=Infinity,bestC=null,bestHit=null;
+  for(const c of components){
+    if(c.type==='laser'||c.type==='candle')continue;
+    const seg=segmentOf(c);
+    const t=raySegment(origin,dir,seg.a,seg.b);
+    if(t!=null&&t<bestT){bestT=t;bestC=c;bestHit=add(origin,mul(dir,t))}
+  }
+  const end=bestC?bestHit:add(origin,mul(dir,FAR));
+  collect.push({from:{...origin},to:{...end},hit:bestC?bestC.id:null,kind:depth===0?'primary':'secondary',via:via||null});
+  if(!bestC||bestC.type==='screen'||bestC.type==='candle')return; // 到光屏或物体停止
+  const outs=interact(bestC,norm(dir),bestHit);
+  for(const o of outs){
+    if(o.kind==='transmit'&&depth>0)continue;  // 透射只追一层，避免光线爆炸
+    traceOne(components,add(bestHit,mul(o.dir,EPS*2)),o.dir,depth+1,collect,o.kind);
+  }
+}
+
+// 主入口：返回所有光线段
+function trace(components){
+  const rays=[];
+  for(const c of components){
+    const o={x:c.x,y:c.y};
+    if(c.type==='laser'){
+      // 每支光源发 3 条平行光（上中下），看清会聚/发散
+      const d=fromAngle(c.angle),off=perp(d);
+      const spread=c.spread??14;
+      const offsets=spread>0?[-1,0,1]:[0];
+      for(const k of offsets){
+        const start=add(o,mul(off,k*spread));
+        traceOne(components,start,d,0,rays,null);
+      }
+    }
+    else if(c.type==='candle'){
+      // 蜡烛火焰是发散物体点：向透镜方向发一小束扇形光，用来看清成像
+      const base=c.emit??c.angle??0;
+      const fan=c.fan??6;
+      for(const deg of [-fan,-fan/2,0,fan/2,fan]){
+        traceOne(components,o,fromAngle(base+deg),0,rays,null);
+      }
+    }
+  }
+  return rays;
+}
+
+// 光屏上的光点（用于读数/判断成像）
+function screenHits(components){
+  const rays=trace(components);
+  const screens=components.filter(c=>c.type==='screen');
+  const hits=[];
+  for(const r of rays){
+    if(!r.hit)continue;
+    const s=screens.find(c=>c.id===r.hit);
+    if(s)hits.push({screen:s.id,point:r.to});
+  }
+  return hits;
+}
+
+/* ---------- 蜡烛成像 ---------- */
+// 透镜主轴：和画布画法一致，取镜面线段转 90° 后朝右的一侧
+function axisOf(c){
+  const seg=segmentOf(c);
+  let axis=perp(seg.d);
+  if(axis.x< -1e-6||(Math.abs(axis.x)<=1e-6&&axis.y<0))axis=mul(axis,-1);
+  return axis;
+}
+// 物点关于镜面线段的对称点，就是平面镜虚像位置
+function mirrorImagePoint(p,c){
+  const seg=segmentOf(c),n=norm(perp(seg.d));
+  const d=dot(sub(p,{x:c.x,y:c.y}),n);
+  return sub(p,mul(n,2*d));
+}
+// 返回蜡烛火焰的像：平面镜/玻璃板给正立虚像，凸透镜给倒立实像或正立虚像
+function imageInfo(components){
+  const candle=components.find(c=>c.type==='candle');
+  if(!candle)return null;
+  const obj={x:candle.x,y:candle.y};
+
+  for(const m of components.filter(c=>c.type==='mirror'||c.type==='glass')){
+    const seg=segmentOf(m),n=norm(perp(seg.d));
+    const side=dot(sub(obj,{x:m.x,y:m.y}),n);
+    if(Math.abs(side)>1){
+      return {type:'virtual',point:mirrorImagePoint(obj,m),mirror:m.id,upright:true,m:1};
+    }
+  }
+
+  for(const l of components.filter(c=>c.type==='lens')){
+    const axis=axisOf(l),ay=perp(axis);
+    const rel=sub({x:l.x,y:l.y},obj);
+    const u=dot(rel,axis);
+    if(u<=1)continue;
+    const h=dot(sub(obj,{x:l.x,y:l.y}),ay);
+    const f=Math.abs(l.f)||100;
+    const v=1/(1/f-1/u);
+    const m=-v/u;
+    const point=add(add({x:l.x,y:l.y},mul(axis,v)),mul(ay,m*h));
+    if(v>0){
+      const screen=components.find(s=>s.type==='screen'&&Math.abs(dot(sub({x:s.x,y:s.y},{x:l.x,y:l.y}),axis)-v)<25);
+      return {type:'real',point,lens:l.id,u,v,m,h,screen:screen?screen.id:null,upright:false};
+    }
+    return {type:'virtual',point,lens:l.id,u,v,m,h,upright:true};
+  }
+  return null;
+}
+
+/* =========================================================
+ * 眼睛与眼镜（人教版 2024 八上 5.4《眼睛和眼镜》）
+ * ---------------------------------------------------------
+ * 物理规则全部在这一层算，画面、读数区、记录表、判据只读同一帧。
+ * 教材给的量：晶状体和角膜的共同作用相当于凸透镜、视网膜相当于光屏，
+ *   睫状体放松晶状体变薄看远／收缩变厚看近；
+ *   近视眼像成在视网膜前、用凹透镜（发散）矫正；
+ *   远视眼像成在视网膜后、用凸透镜（会聚）矫正；
+ *   Φ=1/f（f 用 m）、度数=Φ×100、凸透镜正度数／凹透镜负度数；
+ *   正常眼远点无限远、近点约 10 cm、明视距离约 25 cm。
+ * 课件示意量（不是教材数据、不是实测，画面必须标注）：
+ *   P_STD=60 D 正常眼放松时的等效焦度、A_YOUNG=5 D 调节力、
+ *   CLEAR=0.25 D 清晰阈值、N_EYE=1.336、PUPIL_MM=4 瞳孔直径。
+ * 简化眼把角膜与晶状体合成一个薄凸透镜，并忽略镜眼距离；
+ * 聚散度 V=-1/u，眼镜与眼的焦度直接相加，只有 V+Pg+P0+A=R 时像落在视网膜上。
+ * ========================================================= */
+const EYE_RULE='人教版 2024 八上 5.4《眼睛和眼镜》：眼球好像一架照相机，晶状体和角膜的共同作用相当于凸透镜，'
+  +'把来自物体的光会聚在视网膜上，形成倒立、缩小的实像；睫状体放松时晶状体比较薄，远处物体射来的光刚好会聚在视网膜上，'
+  +'睫状体收缩时晶状体变厚，近处物体射来的光会聚在视网膜上。'
+  +'近视眼只能看清近处、看不清远处：晶状体太厚折光能力太强，或者眼球在前后方向上太长，'
+  +'来自远处某点的光会聚在视网膜前，到达视网膜时是一个模糊的光斑；用凹透镜能使光线发散来矫正。'
+  +'远视眼只能看清远处、看不清近处：晶状体太薄折光能力太弱，或者眼球在前后方向上太短，'
+  +'来自近处一点的光还没有会聚成一点就到达视网膜，形成模糊光斑；用凸透镜能使光会聚来矫正。';
+const EYE_TEXTBOOK={
+  model:'晶状体和角膜的共同作用相当于凸透镜，视网膜相当于光屏',
+  image:'倒立、缩小的实像',
+  accommodation:'睫状体放松→晶状体变薄→看远；睫状体收缩→晶状体变厚→看近',
+  myopiaCause:'晶状体太厚、折光能力太强，或眼球在前后方向上太长',
+  myopiaWhere:'像成在视网膜前，到达视网膜时是一个模糊的光斑',
+  myopiaFix:'戴凹透镜，利用它使光线发散的特点',
+  hyperopiaCause:'晶状体太薄、折光能力太弱，或眼球在前后方向上太短',
+  hyperopiaWhere:'光还没有会聚成一点就到达视网膜，形成模糊光斑',
+  hyperopiaFix:'戴凸透镜（远视眼镜／老花镜），利用它使光会聚的特点',
+  diopter:'Φ = 1/f（f 用 m 作单位）；度数 = Φ × 100；凸透镜正度数、凹透镜负度数；焦距越短折光本领越大',
+  points:'正常眼远点在无限远处，近点约 10 cm，明视距离约 25 cm',
+  presbyopia:'人们上了年纪以后，睫状体对晶状体的调节能力减弱，近处、远处的物体都看不清楚'
+};
+const EYE_VIEW={
+  P_STD:60, A_YOUNG:5, CLEAR:0.25, N_EYE:1.336, PUPIL_MM:4,
+  nearPointCm:10, comfortCm:25,
+  degMin:0, degMax:600, degStep:25,
+  glass:{none:'不戴眼镜',concave:'凹透镜（近视镜）',convex:'凸透镜（远视镜／老花镜）'},
+  eye:{normal:'正常眼',myopia:'近视眼',hyperopia:'远视眼'},
+  cause:{axial:'眼球前后方向太长／太短',lens:'晶状体太厚／太薄'},
+  demo:'课堂示意：简化眼把角膜与晶状体合成一个薄凸透镜，忽略镜眼距离；60 D、5 D、0.25 D 都是示意值，不是教材数据、不是实测'
+};
+function eyeRound(v,n){const k=Math.pow(10,n==null?3:n);return Math.round(v*k)/k}
+function eyeParams(p){
+  const q=p||{};
+  const type=Object.prototype.hasOwnProperty.call(EYE_VIEW.eye,q.type)?q.type:'normal';
+  const cause=q.cause==='lens'?'lens':'axial';
+  const deg=Math.max(EYE_VIEW.degMin,Math.min(EYE_VIEW.degMax,Number(q.deg)||0));
+  const glass=Object.prototype.hasOwnProperty.call(EYE_VIEW.glass,q.glass)?q.glass:'none';
+  const gdeg=Math.max(EYE_VIEW.degMin,Math.min(EYE_VIEW.degMax,Number(q.gdeg)||0));
+  const u=(q.u==='inf'||q.u===Infinity||q.u==null)?Infinity:Math.max(0.1,Math.min(10,Number(q.u)||0.1));
+  const autoAcc=q.autoAcc!==false;
+  const A=Math.max(0,Math.min(EYE_VIEW.A_YOUNG,Number(q.A)||0));
+  return {type,cause,deg,glass,gdeg,u,autoAcc,A};
+}
+function eyeOf(q){
+  const d=(q.type==='myopia'||q.type==='hyperopia')?q.deg/100:0;
+  const s=q.type==='myopia'?1:-1;
+  let R=EYE_VIEW.P_STD,P0=EYE_VIEW.P_STD;
+  if(q.cause==='lens')P0+=s*d;else R-=s*d;
+  return {type:q.type,cause:q.cause,deg:d*100,name:EYE_VIEW.eye[q.type],R,P0,Amax:EYE_VIEW.A_YOUNG};
+}
+function eyeVergence(u){return isFinite(u)?-1/u:0}
+function eyeNeedA(e,u,Pg){return e.R-e.P0-Pg-eyeVergence(u)}
+function eyeTargetA(e,u,Pg){return Math.max(0,Math.min(e.Amax,eyeNeedA(e,u,Pg)))}
+function eyeGlassPower(q){return q.glass==='none'?0:(q.glass==='concave'?-1:1)*q.gdeg/100}
+// dV>0 折光太强→像在视网膜前；dV<0 折光太弱→像在视网膜后
+function eyeSolve(e,u,Pg,A){
+  const V=eyeVergence(u),V2=V+Pg,Pe=e.P0+A,Vi=V2+Pe,dV=Vi-e.R;
+  const clear=Math.abs(dV)<EYE_VIEW.CLEAR;
+  return {V,V2,Pe,Vi,dV,clear,
+    where:clear?'on':dV>0?'front':'behind',
+    dmm:EYE_VIEW.N_EYE*1000*(1/Vi-1/e.R),
+    blur:EYE_VIEW.PUPIL_MM*Math.abs(dV)};
+}
+// 戴镜后能看清的范围：教材说的「只能看清近处／只能看清远处」由这一组量给出
+function eyeRange(e,Pg){
+  const E0=e.P0+Pg-e.R,Et=E0+e.Amax;
+  if(Et<-EYE_VIEW.CLEAR/2)return {none:true};
+  return {none:false,
+    far:E0>1e-6?1/E0:Infinity,
+    near:Et>1e-6?1/Et:Infinity,
+    farNeedsAcc:E0<-1e-6};
+}
+// 只作「验算」用：算出这只眼看清当前物体需要的镜片度数，不替学生下结论
+function eyePrescribe(e,u){
+  let p=0;
+  if(e.type==='myopia'||e.type==='hyperopia')p=e.R-e.P0;
+  else p=Math.max(0,eyeNeedA(e,u,0)-e.Amax);
+  return Math.round(p*100/25)*25/100;
+}
+function eyeFrame(p){
+  const q=eyeParams(p),e=eyeOf(q),Pg=eyeGlassPower(q);
+  const A=q.autoAcc?eyeTargetA(e,q.u,Pg):q.A;
+  const sol=eyeSolve(e,q.u,Pg,A);
+  const rng=eyeRange(e,Pg);
+  const curve=[];
+  for(let d=-600;d<=600;d+=50){
+    const pg=d/100,a=q.autoAcc?eyeTargetA(e,q.u,pg):q.A;
+    curve.push({x:d,y:eyeRound(eyeSolve(e,q.u,pg,a).dV)});
+  }
+  return Object.assign({},q,{
+    eye:e,glassPower:Pg,glassDeg:q.glass==='none'?0:(q.glass==='concave'?-1:1)*q.gdeg,
+    A:eyeRound(A,2),targetA:eyeRound(eyeTargetA(e,q.u,Pg),2),
+    V:eyeRound(sol.V),V2:eyeRound(sol.V2),Pe:eyeRound(sol.Pe),Vi:eyeRound(sol.Vi),
+    dV:eyeRound(sol.dV),dmm:eyeRound(sol.dmm,2),blur:eyeRound(sol.blur,2),
+    clear:sol.clear,where:sol.where,
+    range:rng,prescribe:eyePrescribe(e,q.u),curve,
+    lensThick:eyeRound(A/Math.max(1,e.Amax),3),
+    rule:EYE_RULE,demo:EYE_VIEW.demo
+  });
+}
+// 结论闸门：不戴镜的模糊组 + 戴对镜的清晰组都要自己记过，且两种眼型都做过
+function eyeConclusionReady(rec){
+  const rs=Array.isArray(rec)?rec:[];
+  const types=new Set(rs.map(r=>r.type));
+  return types.size>=2
+    && rs.some(r=>r.glass==='none'&&r.clear===false)
+    && rs.some(r=>r.glass!=='none'&&r.clear===true);
+}
+
+/* =========================================================
+ * 5.1《透镜》演示「两种透镜对光的作用」＋想想做做「用阳光测焦距」
+ * 5.2《生活中的透镜》演示「观察投影仪」
+ * ---------------------------------------------------------
+ * 教材只给定性结论与操作步骤，不给具体数值；本层给的 f/u/v 是画面像素，
+ * 一律标「课堂示意，不是实测、不是教材数据」。光线端点由这一层算好，
+ * 画法层只负责把 rays 数组画出来，不另算第二套光路。
+ * ========================================================= */
+const LENS_ACTION_RULE='人教版 2024 八上 5.1《透镜》演示「两种透镜对光的作用」：'
+  +'1. 让平行于透镜主光轴的几束光射向凸透镜，观察光通过透镜后的偏折方向；'
+  +'2. 让平行于透镜主光轴的几束光射向凹透镜，观察光通过透镜后的偏折方向。'
+  +'实验表明，凸透镜对光有会聚作用，凹透镜对光有发散作用；'
+  +'因此凸透镜又叫会聚透镜，凹透镜又叫发散透镜。'
+  +'凸透镜能使跟主光轴平行的光会聚在主光轴上的一点，这个点叫作焦点；'
+  +'焦点到光心的距离叫作焦距；凸透镜两侧各有一个焦点，两侧的两个焦距相等；'
+  +'凸透镜的焦距越小，对光的会聚作用越强。'
+  +'想想做做：太阳离我们非常远，射到地面的阳光可以看做平行光；'
+  +'让凸透镜正对着太阳光，把一张纸放在另一侧，调整距离，纸上出现一个很小、很亮的光斑，'
+  +'用刻度尺测量纸到凸透镜的距离即为焦距。';
+const LENS_ACTION_TEXTBOOK={
+  demo:'演示 两种透镜对光的作用（平行主光轴的几束光，先凸透镜再凹透镜）',
+  convex:'凸透镜对光有会聚作用，又叫会聚透镜',
+  concave:'凹透镜对光有发散作用，又叫发散透镜',
+  focus:'平行于主光轴的光会聚在主光轴上的一点叫焦点，焦点到光心的距离叫焦距',
+  twoSides:'凸透镜两侧各有一个焦点，两侧的两个焦距相等',
+  stronger:'凸透镜的焦距越小，对光的会聚作用越强',
+  virtual:'平行于主光轴的光通过凹透镜后发散，发散光的反向延长线相交于主光轴上的虚焦点',
+  rays:'三条特殊光线：平行主光轴的光（凸过焦点／凹反向延长过虚焦点）；过光心的光传播方向不变；过焦点的光折射后平行主光轴',
+  caveat:'会聚不等于「一定交于一点」，指的是比原来更靠拢；发散指的是比原来更张开',
+  sun:'想想做做：正对太阳光，另一侧用白纸找很小、很亮的光斑，量出纸到透镜的距离就是焦距',
+  extension:'反向延长线必须画虚线'
+};
+/* 画面像素常量是课堂示意量，不是教材给的 cm 数值 */
+const LENS_ACTION_VIEW={
+  cy:270,srcX:110,lensX:430,rightX:890,leftX:70,h:62,
+  thickF:150,thinF:235,concaveF:170,
+  screen:{none:0,near:620,focus:0,far:820},
+  demo:'课堂示意：这里的焦距、光线高度和光斑大小都是画面像素，用来把教材说的「更靠拢／更张开」画出来，不是教材数据、不是实测'
+};
+function lensActionParams(p){
+  const q=p||{};
+  return {
+    lens:q.lens==='concave'?'concave':'convex',
+    spec:q.spec==='thin'?'thin':'thick',
+    ray:['parallel','center','focus'].indexOf(q.ray)>=0?q.ray:'parallel',
+    screen:['none','near','focus','far'].indexOf(q.screen)>=0?q.screen:'none',
+    sun:q.sun===true
+  };
+}
+function lensActionFrame(p){
+  const q=lensActionParams(p),V=LENS_ACTION_VIEW,cy=V.cy,lx=V.lensX,h=V.h;
+  const convex=q.lens==='convex';
+  const f=convex?(q.spec==='thin'?V.thinF:V.thickF):V.concaveF;
+  const focusX=convex?lx+f:lx-f;
+  const rays=[],hs=[-h,0,h];
+  const push=(a,b,kind,flow)=>rays.push({from:[eyeRound(a[0],1),eyeRound(a[1],1)],
+    to:[eyeRound(b[0],1),eyeRound(b[1],1)],kind,flow:!!flow});
+  if(q.ray==='parallel'){
+    hs.forEach(y=>{
+      push([V.srcX,cy+y],[lx,cy+y],'primary',true);
+      if(convex){
+        push([lx,cy+y],[focusX,cy],'primary',true);
+        // 焦点之后继续发散，提醒「会聚不等于一定交于一点」
+        if(Math.abs(y)>1)push([focusX,cy],[V.rightX,cy-(y*(V.rightX-focusX)/f)],'primary',true);
+      }else{
+        const y2=cy+y*(1+(V.rightX-lx)/f);
+        push([lx,cy+y],[V.rightX,y2],'primary',true);
+        if(Math.abs(y)>1)push([lx,cy+y],[focusX,cy],'extension',false);
+      }
+    });
+  }else if(q.ray==='center'){
+    // 过光心的光传播方向不变
+    const y0=cy-h;
+    push([V.srcX,y0],[lx,cy],'primary',true);
+    push([lx,cy],[V.rightX,cy+(cy-y0)*(V.rightX-lx)/(lx-V.srcX)],'primary',true);
+    push([V.srcX,cy],[V.rightX,cy],'primary',true);
+  }else{
+    // 过焦点（凸）／射向虚焦点（凹）的入射光，折射后平行主光轴
+    const aim=convex?lx-f:lx+f;
+    hs.forEach(y=>{
+      const yIn=cy+y*(lx-V.srcX)/(lx-aim);
+      push([V.srcX,yIn],[lx,cy+y],'primary',true);
+      /* 凸透镜：入射光真的从物侧焦点射来，这一段本就是实光线，不再叠一条虚线；
+       * 凹透镜：光只是「射向」像侧虚焦点，透镜之后的那一段才是反向延长虚线。 */
+      if(!convex)push([lx,cy+y],[aim,cy],'extension',false);
+      push([lx,cy+y],[V.rightX,cy+y],'primary',true);
+    });
+  }
+  // 光屏：凸透镜像侧才有「最小最亮的光斑」；凹透镜永远接不到
+  const sx=q.screen==='focus'?(convex?focusX:V.rightX-70):V.screen[q.screen];
+  const dist=q.screen==='none'?0:Math.abs(sx-focusX);
+  const spotR=q.screen==='none'?0:Math.max(3,Math.min(46,3+dist*0.18));
+  const minBright=convex&&q.screen==='focus';
+  const sunF=convex?f:0;
+  const curve=[];
+  for(let i=0;i<=24;i++){
+    const ff=110+i*7;
+    curve.push({x:ff,y:eyeRound(V.h/ff,4)});
+  }
+  return Object.assign({},q,{
+    f,focusX,otherFocusX:convex?lx-f:0,needOtherFocus:convex&&q.ray==='focus',
+    screenX:sx,spotR:eyeRound(spotR,1),minBright,
+    rays,curve,sunF,
+    bend:convex?'向主光轴靠拢（会聚）':'远离主光轴张开（发散）',
+    alias:convex?'会聚透镜':'发散透镜',
+    focusKind:convex?'real':'virtual',
+    focusName:convex?'焦点 F（实际光线会聚）':'虚焦点 F（反向延长线相交）',
+    specName:q.spec==='thin'?'扁一些（焦距大）':'鼓一些（焦距小）',
+    hasExtension:!convex,
+    rule:LENS_ACTION_RULE,demo:LENS_ACTION_VIEW.demo
+  });
+}
+function lensActionConclusionReady(rec){
+  const rs=Array.isArray(rec)?rec:[];
+  return rs.some(r=>r.lens==='convex')&&rs.some(r=>r.lens==='concave')
+    && rs.some(r=>r.ray==='parallel')&&rs.some(r=>r.minBright===true);
+}
+
+const PROJECTOR_RULE='人教版 2024 八上 5.2《生活中的透镜》演示「观察投影仪」：'
+  +'把投影仪上的平面镜（反光镜）取下，将投影片放到载物台上，调节镜头，'
+  +'在天花板上就能得到投影片上图案清晰的像，观察像的大小、正倒。'
+  +'投影仪的镜头相当于一个凸透镜，屏幕相当于光屏；'
+  +'投影片上的图案通过凸透镜成倒立、放大的实像，再通过平面镜改变光的传播方向，'
+  +'使得向上射的光能在屏幕上成像；倒立放置投影片，可以在屏幕上看到正立的像。'
+  +'投影片离镜头越近，像到镜头的距离越远，屏幕上所成的像越大。';
+const PROJECTOR_TEXTBOOK={
+  device:'投影仪构造：凹面镜（增强照在投影片上的光）、螺纹透镜（聚光）、平面镜（改变光路）、凸透镜（成像）、屏幕（相当于光屏）',
+  demo:'取下平面镜，投影片放载物台上，调节镜头，在天花板上得到清晰的像，观察大小、正倒',
+  image:'投影片在屏幕上的像是倒立、放大的实像，投影片和像分别位于镜头两侧',
+  distance:'投影片到镜头的距离小于屏幕到镜头的距离；物距大于一倍焦距小于二倍焦距',
+  mirror:'平面镜的作用是改变光的传播方向，不是成像',
+  inverted:'倒立放置投影片，可以在屏幕上看到正立的像',
+  bigger:'投影片离镜头越近，像到镜头的距离越远，屏幕上所成的像越大；屏幕相应远离镜头',
+  real:'实像由实际光线会聚而成，能用光屏承接',
+  same:'幻灯机、电影放映机与投影仪的原理相同'
+};
+/* 教材剖面：投影片在下、镜头在上、光竖直向上，45° 平面镜把光折向屏幕。
+ * f/u/v 是画面像素示意量，满足 f<u<2f 且 v>2f，用来把教材定性结论画出来。 */
+const PROJECTOR_VIEW={
+  axisX:330,filmY:430,mirrorY:150,ceilingY:88,f:60,objW:52,screenBase:200,
+  u:{near:75,mid:90,far:105},
+  demo:'课堂示意：物距、像距、放大倍数与屏幕位置都用画面像素按 1/f=1/u+1/v 折算，'
+    +'只为把教材说的「f＜u＜2f 成倒立放大实像」「投影片越近像越大、屏幕要远离」画出来；'
+    +'光路是装置剖面示意，不是精确成像作图，不是教材数据、不是实测'
+};
+function projectorParams(p){
+  const q=p||{};
+  return {
+    film:q.film==='inverted'?'inverted':'upright',
+    lensDist:['near','mid','far'].indexOf(q.lensDist)>=0?q.lensDist:'mid',
+    mirror:q.mirror==='off'?'off':'on'
+  };
+}
+function projectorFrame(p){
+  const q=projectorParams(p),V=PROJECTOR_VIEW;
+  const u=V.u[q.lensDist],f=V.f;
+  const v=1/(1/f-1/u),m=v/u;
+  // 教材：上下伸缩镜头改物距，所以镜头 y 随 u 真的移动
+  const lensY=V.filmY-u;
+  /* 45° 平面镜过 (axisX,mirrorY)、斜率 −1，即 x+y=C。
+   * 关于它做镜像：(x,y)→(C−y,C−x)，竖直向上的光轴折成水平向右。
+   * 「没有平面镜时」像面在镜头上方 vPixTrue 处，折过去就是右侧屏幕：
+   * screenX = axisX + mirrorY − (lensY − vPixTrue)，与原来的示意折算数值相同。 */
+  const C=V.axisX+V.mirrorY,aperture=30;
+  const vPixTrue=v*1.6+V.screenBase;
+  const screenX=eyeRound(Math.max(560,Math.min(880,C-lensY+vPixTrue)),1);
+  const imageH=eyeRound(Math.min(190,V.objW*m),1);
+  const k=imageH/(2*V.objW);          // 屏幕上像点半高 = k·物点偏移
+  const imageY=V.mirrorY;             // 像中心与反射后的水平光轴同一高度
+  const rays=[],imagePoints=[];
+  const push=(a,b,stage,band)=>rays.push({from:[eyeRound(a[0],1),eyeRound(a[1],1)],
+    to:[eyeRound(b[0],1),eyeRound(b[1],1)],kind:'primary',flow:true,stage,band});
+  // 光源→凹面镜／螺纹透镜→投影片
+  push([V.axisX,486],[V.axisX,V.filmY],'source',0);
+  /* 教材「实像由实际光线会聚而成」：投影片上取三个物点，每点各走两条孔径光线，
+   * 经凸透镜折射后本该会聚到像点；45° 镜只是把这段会聚光路折向屏幕（镜像法求反射点）。
+   * 不再把三点压成一条重叠的水平线。 */
+  [-V.objW,0,V.objW].forEach((off,bi)=>{
+    const band=bi-1;                       // −1／0／1，给画法层分色
+    const offEff=q.film==='inverted'?-off:off;   // 投影片倒放，像点上下互换
+    const O=[V.axisX+off,V.filmY];
+    const P=q.mirror==='on'
+      ? [screenX,imageY+k*offEff]                // 屏幕上的像点
+      : [V.axisX-k*offEff,V.ceilingY];           // 天花板上的像点
+    imagePoints.push({x:eyeRound(P[0],1),y:eyeRound(P[1],1),band});
+    const Q=q.mirror==='on'
+      ? [C-P[1],C-P[0]]                         // 屏幕像点关于镜面反射回去的「虚目标」
+      : P;
+    [-aperture,aperture].forEach(ap=>{
+      const L=[V.axisX+ap,lensY];
+      push(O,L,'in',band);
+      if(q.mirror==='on'){
+        // L→Q 与镜面 x+y=C 的交点就是反射点，R→P 是反射之后的那一段
+        const s1=L[0]+L[1]-C,s2=Q[0]+Q[1]-C;
+        const t=eyeRound(s1/(s1-s2),4);
+        const R=[L[0]+t*(Q[0]-L[0]),L[1]+t*(Q[1]-L[1])];
+        push(L,R,'mirror',band);
+        push(R,P,'out',band);
+      }else push(L,P,'ceiling',band);
+    });
+  });
+  const showUpright=q.film==='inverted';
+  const curve=[];
+  for(let i=0;i<=24;i++){
+    const uu=62+i*2,vv=1/(1/f-1/uu);
+    curve.push({x:uu,y:eyeRound(vv/uu,3)});
+  }
+  return Object.assign({},q,{
+    u,v:eyeRound(v,1),m:eyeRound(m,2),lensY:eyeRound(lensY,1),screenX,imageH,imageY,
+    imagePoints,reflectionC:C,aperture,
+    mirrorRays:rays.filter(r=>r.stage==='out').length,
+    ceilingRays:rays.filter(r=>r.stage==='ceiling').length,
+    rays,curve,
+    betweenFU:u>f&&u<2*f,
+    imageKind:'倒立、放大的实像',
+    screenMount:q.mirror==='on'?'屏幕（墙壁）':'天花板',
+    mirrorRole:'改变光的传播方向',
+    screenUpright:showUpright,
+    filmName:showUpright?'投影片倒放':'投影片正放',
+    lensName:{near:'镜头离投影片较近',mid:'镜头离投影片适中',far:'镜头离投影片较远'}[q.lensDist],
+    rule:PROJECTOR_RULE,demo:PROJECTOR_VIEW.demo
+  });
+}
+function projectorConclusionReady(rec){
+  const rs=Array.isArray(rec)?rec:[];
+  return new Set(rs.map(r=>r.lensDist)).size>=2
+    && rs.some(r=>r.mirror==='off')&&rs.some(r=>r.mirror==='on')
+    && rs.some(r=>r.film==='inverted');
+}
+
+/* =========================================================
+ * 第八十三节：人教版 2024 八上 4.1 / 4.2 / 4.4 三处教材实验
+ * ---------------------------------------------------------
+ * 三套规则都是纯函数「一帧」：画面、读数区、记录表、图表、结论闸门、
+ * 专项判据全读同一帧，宿主不另算第二套。
+ * 直线传播：均匀介质按 Snell 求入射方向，再用梯度折射的射线方程
+ *   dt/ds = (∇n − (t·∇n)t)/n 逐段推进；不搅匀的浓糖水 n 随深度增大，
+ *   水平光束明显向下弯，搅匀后 ∇n=0 重新变直（不是画一条假曲线）。
+ * 漫反射：每个微面法线逐条算 d′ = d − 2(d·n)n，每条都满足反射定律。
+ * 硬币重现：n水 sin i = n空气 sin r 反解水面出射点 + 碗沿遮挡判定 +
+ *   反向延长求变浅的虚像，超过临界角会全反射。
+ * 像素坐标、浓度梯度、微面斜率与观察者位置是课堂示意，不是教材实测数值。
+ * ========================================================= */
+const STRAIGHT_TEXTBOOK={
+  demo:'人教版 2024 八上 4.1《光的直线传播》想想做做「探究光的直线传播」：向盛水的玻璃水槽内滴几滴牛奶，搅拌均匀后，用激光笔将一束光射到水中，观察光在水中的传播径迹；再用激光笔将一束光射到玻璃砖中，观察光在玻璃中的传播径迹。',
+  uneven:'配套演示「光在不均匀介质中的传播」：在玻璃缸中盛入清水，沿缸壁轻轻注入浓糖水，不搅拌，从侧壁水平照射激光，缸内光的路径是弯的；用玻璃棒搅拌均匀后，路径重新变直。',
+  law:'光在同种均匀介质中沿直线传播。空气、水、玻璃等透明物质可以作为光传播的介质。',
+  model:'物理学中常用一条带箭头的直线表示光的传播径迹和方向，这样的直线叫光线；光线是人们建立的理想模型，不是客观存在的。',
+  evidence:'〔规范性·教材原文，强〕想想做做两步与「同种均匀介质」结论；〔配套教案／课件·中〕水中滴牛奶、玻璃砖磨砂面、喷雾水雾、浓糖水不搅匀；〔本项目工程判断·弱〕三束平行光、浓度梯度与像素折算均为课堂示意，不是实测。'
+};
+const STRAIGHT_RULE='光在同种均匀介质中沿直线传播。均匀介质里折射率不随位置变，∇n=0，射线方程 dt/ds=0 给出恒定方向；'
+  +'浓糖水没搅匀时下层浓度大、折射率随深度增大，∇n≠0 使水平光束逐段向下弯，径迹不再是直线；搅匀后折射率处处相同，径迹重新变直。'
+  +'在空气与介质交界处本来就会发生偏折，偏折与「介质内部是否均匀」是两件事。';
+const STRAIGHT_VIEW=Object.freeze({
+  W:960,H:520,surfaceY:170,bottomY:400,tankX:170,tankW:560,
+  centerX:450,beamOffsets:[-90,0,90],sideY:[230,285,340],laserY:88,
+  ds:6,glassBottomY:340,
+  airN:1,waterN:1.33,glassN:1.50,sugarTopN:1.333,sugarBottomN:1.55,
+  steps:{
+    milk:{name:'① 水中滴几滴牛奶，搅匀',medium:'milkWater',short:'滴牛奶·搅匀'},
+    laser:{name:'② 激光射入水中，看径迹',medium:'milkWater',short:'射入水中'},
+    glass:{name:'③ 换玻璃砖，看径迹',medium:'glass',short:'射入玻璃砖'},
+    sugar:{name:'④ 沿缸壁注浓糖水，不搅拌',medium:'sugarUneven',short:'浓糖水·不搅拌'},
+    stir:{name:'⑤ 用玻璃棒搅匀，再看径迹',medium:'sugarStirred',short:'搅匀后再看'}
+  },
+  media:{
+    milkWater:{name:'滴了牛奶并搅匀的水（均匀）',uniform:true,top:1.33,bottom:1.33},
+    glass:{name:'玻璃砖（均匀）',uniform:true,top:1.50,bottom:1.50},
+    sugarUneven:{name:'没搅匀的浓糖水（不均匀）',uniform:false,top:1.333,bottom:1.55},
+    sugarStirred:{name:'搅匀后的糖水（均匀）',uniform:true,top:1.4415,bottom:1.4415}
+  },
+  demo:'课堂示意：三束平行光、糖水浓度梯度与像素折算不是教材给的实测数据；折射率取水 1.33、玻璃 1.50，糖水梯度为示意量；从侧壁水平照射时忽略薄玻璃壁的折射。'
+});
+function straightLineParams(p){
+  const q=p||{},V=STRAIGHT_VIEW;
+  const step=V.steps[q.step]?q.step:'milk';
+  const angle=Math.max(0,Math.min(35,Number(q.angle==null?20:q.angle)));
+  return {step,angle,medium:V.steps[step].medium};
+}
+function straightLineFrame(p){
+  const q=straightLineParams(p),V=STRAIGHT_VIEW,M=V.media[q.medium];
+  const i=q.angle*Math.PI/180,sinI=Math.sin(i);
+  const nTop=M.top,nBottom=M.bottom;
+  const refractTop=Math.asin(Math.min(1,sinI/nTop));
+  const sideEntry=q.medium==='sugarUneven'||q.medium==='sugarStirred';
+  const bottomY=q.medium==='glass'?V.glassBottomY:V.bottomY;
+  const grad=(nBottom-nTop)/(bottomY-V.surfaceY);
+  const airRays=[],mediumRays=[],exitRays=[],referenceRays=[];
+  V.beamOffsets.forEach((off,band)=>{
+    let x,y,tx,ty,pts;
+    if(sideEntry){
+      /* 教材演示：从侧壁水平照射，介质内部按梯度折射的射线方程逐段推进 */
+      x=V.tankX;y=V.sideY[band];tx=1;ty=0;pts=[[x,y]];
+      const steps=Math.round((V.tankW*0.5)/V.ds);
+      for(let k=0;k<steps;k++){
+        const n=nTop+grad*(y-V.surfaceY);
+        const ax=(grad/n)*(-tx*ty),ay=(grad/n)*(tx*tx);
+        tx+=V.ds*ax;ty+=V.ds*ay;
+        const L=Math.hypot(tx,ty);tx/=L;ty/=L;
+        x+=V.ds*tx;y+=V.ds*ty;
+        pts.push([eyeRound(x,1),eyeRound(y,1)]);
+      }
+      referenceRays.push({from:[V.tankX,V.sideY[band]],to:[x,V.sideY[band]],band,stage:'straight-ref'});
+    }else{
+      const xEntry=V.centerX+off;
+      const xStart=xEntry-Math.tan(i)*(V.surfaceY-V.laserY);
+      airRays.push({from:[eyeRound(xStart,1),V.laserY],to:[xEntry,V.surfaceY],band,stage:'air'});
+      /* 交界处按 Snell 折射；介质均匀，之后方向恒定 */
+      tx=Math.sin(refractTop);ty=Math.cos(refractTop);
+      x=xEntry;y=V.surfaceY;pts=[[x,y]];
+      const steps=Math.round((bottomY-V.surfaceY)/V.ds);
+      for(let k=0;k<steps;k++){
+        x+=V.ds*tx;y+=V.ds*ty;
+        pts.push([eyeRound(x,1),eyeRound(y,1)]);
+      }
+      if(q.medium==='glass'){
+        exitRays.push({from:[x,bottomY],to:[eyeRound(x+Math.tan(i)*90,1),bottomY+90],band,stage:'exit'});
+      }
+    }
+    const bend=sideEntry?eyeRound(y-V.sideY[band],1):0;
+    mediumRays.push({points:pts,band,stage:'medium',bend,straight:M.uniform});
+  });
+  const bend=eyeRound(Math.max(...mediumRays.map(r=>Math.abs(r.bend))),1);
+  const curve=[];
+  for(let k=0;k<25;k++){
+    const a=k*60/24;
+    curve.push({x:a,y:eyeRound(Math.asin(Math.min(1,Math.sin(a*Math.PI/180)/nTop))*180/Math.PI,2)});
+  }
+  let statusText;
+  if(!M.uniform){
+    statusText='沿缸壁注入浓糖水没有搅拌，下层浓度大、折射率随深度增大，三束水平光的径迹逐段向下弯'
+      +'（末端比直线低 '+bend+' 像素，示意）；用玻璃棒搅匀后重新变直。说明光在同种均匀介质中沿直线传播。';
+  }else if(q.medium==='glass'){
+    statusText='光在玻璃砖里也是直的，出射光与入射光平行；空气、水、玻璃都是能传播光的介质。'
+      +'激光从空气斜射入玻璃，入射 '+q.angle+'°，折射 '+eyeRound(refractTop*180/Math.PI,1)+'°。';
+  }else if(sideEntry){
+    statusText='糖水搅匀后折射率处处相同，三束水平光的径迹重新变成直线，末端偏低 '+bend+' 像素（应为 0，示意）；'
+      +'与第④步对照，说明「同种均匀介质」这个条件不能少。';
+  }else{
+    statusText='在'+M.name+'里，三束平行光的径迹都是直的；光在空气中和介质中都沿直线传播，'
+      +'在交界处发生偏折（入射 '+q.angle+'°，折射 '+eyeRound(refractTop*180/Math.PI,1)+'°）。';
+  }
+  return {kind:'straightLine',step:q.step,stepName:V.steps[q.step].name,stepShort:V.steps[q.step].short,
+    angle:q.angle,medium:q.medium,mediumName:M.name,uniform:M.uniform,
+    nTop,nBottom,incidentAngle:q.angle,refractAngle:eyeRound(refractTop*180/Math.PI,2),
+    airRays,mediumRays,exitRays,referenceRays,bend,curve,sideEntry,bottomY,
+    straight:M.uniform,statusText,
+    rule:STRAIGHT_RULE,textbook:STRAIGHT_TEXTBOOK,demo:V.demo};
+}
+function straightLineConclusionReady(rec){
+  const rs=Array.isArray(rec)?rec:[];
+  return new Set(rs.map(r=>r.medium)).size>=3
+    && rs.some(r=>!r.uniform)
+    && new Set(rs.map(r=>r.angle)).size>=2;
+}
+
+const DIFFUSE_TEXTBOOK={
+  demo:'人教版 2024 八上 4.2《光的反射》「镜面反射和漫反射」（图 4.2-6／4.2-7）：阳光射到镜子上，迎着反射光的方向可以看到刺眼的光，而在其他方向却看不到反射的阳光；如果阳光射到白纸上，则无论在哪个方向看，都能看到纸被照亮了，但不会感到刺眼。',
+  law:'镜面很平整、光滑，一束平行光照射到镜面上后会被平行地反射，这种反射叫镜面反射；看上去很平的白纸在显微镜下凹凸不平，会把一束平行光向着四面八方反射，这种反射叫漫反射。正是由于桌椅、书本等物体会对照射到其上的光产生漫反射，我们才可以从不同方向看到它们。',
+  pollution:'现在城市里越来越多的高楼大厦采用玻璃幕墙、磨光的大理石作为装饰，强烈的太阳光照射到这些光滑表面时会发生镜面反射，炫目的光干扰人们的正常生活，造成「光污染」。',
+  discuss:'想想议议：有时黑板反射的光会「晃」着一些同学的眼睛；请画出这种现象的光路，并提出保护眼睛的建议。',
+  think:'〔配套教师用书／旧版想想做做·中〕晚上在桌上铺一张白纸，把一小块平面镜平放在纸上，让手电筒的光正对着平面镜照射，从侧面看去，白纸被照亮而平面镜比较暗。',
+  evidence:'〔规范性·教材原文，强〕镜面反射／漫反射定义、微观凹凸不平、各方向看到物体、光污染、黑板反光想想议议；〔配套教案／教师用书·中〕「漫反射的每一条光线仍遵守反射定律」、白纸与小平面镜小实验；〔本项目工程判断·弱〕微面斜率、观察者位置与像素亮度为示意量。'
+};
+const DIFFUSE_RULE='反射定律对每一条光线都成立：d′ = d − 2(d·n)n，n 是入射点的局部法线。'
+  +'镜面各点法线平行，所以平行入射光被平行反射，只在反射方向看得见刺眼的光；'
+  +'白纸、毛玻璃表面微观凹凸不平，各点法线方向不同，平行光被反射向四面八方，'
+  +'所以从各个方向都能看到它被照亮却不刺眼。漫反射不违反反射定律，只是法线各不相同。';
+const DIFFUSE_VIEW=Object.freeze({
+  W:960,H:520,surfaceY:320,left:150,right:810,startY:120,facetCount:16,
+  rayLen:240,eyeR:38,hitCount:5,
+  roughSlopes:[-14,9,-20,16,-8,22,-11,7,-18,13,-6,19,-15,10,-22,5],
+  surfaces:{
+    mirror:{name:'平整光滑的镜面（教材：镜子／玻璃幕墙）',rough:false,short:'镜面'},
+    paper:{name:'白纸（显微镜下凹凸不平）',rough:true,short:'白纸'},
+    glass:{name:'毛玻璃片（粗糙面）',rough:true,short:'毛玻璃'},
+    blackboard:{name:'涂漆黑板（想想议议：反光晃眼）',rough:false,short:'黑板'}
+  },
+  views:{
+    toward:{name:'迎着反射光的方向',short:'迎着反射光'},
+    side:{name:'从侧面看',short:'从侧面看'},
+    around:{name:'从各个方向看',short:'各方向'}
+  },
+  demo:'课堂示意：微面斜率、5 束平行光、观察者位置与亮暗判定都是画面示意量，不是教材给的实测数据或真实亮度值。'
+});
+function diffuseParams(p){
+  const q=p||{},V=DIFFUSE_VIEW;
+  return {surface:V.surfaces[q.surface]?q.surface:'mirror',
+    view:V.views[q.view]?q.view:'toward',
+    angle:Math.max(0,Math.min(40,Number(q.angle==null?30:q.angle)))};
+}
+function diffuseFacets(rough){
+  const V=DIFFUSE_VIEW,n=V.facetCount;
+  const L=V.left-40,R=V.right+40,w=(R-L)/n;
+  const out=[];
+  for(let k=0;k<n;k++){
+    const slope=rough?V.roughSlopes[k%V.roughSlopes.length]:0;
+    const a=L+k*w,b=a+w,rad=slope*Math.PI/180;
+    const ay=V.surfaceY-Math.tan(rad)*w/2,by=V.surfaceY+Math.tan(rad)*w/2;
+    out.push({a:[eyeRound(a,1),eyeRound(ay,1)],b:[eyeRound(b,1),eyeRound(by,1)],
+      slope,n:[Math.sin(rad),-Math.cos(rad)]});
+  }
+  return out;
+}
+function diffuseHit(P,d,facets){
+  let best=null;
+  facets.forEach((fc,idx)=>{
+    const A=fc.a,B=fc.b,e=[B[0]-A[0],B[1]-A[1]];
+    const den=d[0]*e[1]-d[1]*e[0];
+    if(Math.abs(den)<1e-9)return;
+    const ax=A[0]-P[0],ay=A[1]-P[1];
+    const t=(ax*e[1]-ay*e[0])/den,u=(ax*d[1]-ay*d[0])/den;
+    if(t>0&&u>=-1e-6&&u<=1+1e-6&&(!best||t<best.t)){
+      best={t,u,idx,point:[P[0]+t*d[0],P[1]+t*d[1]],facets:fc};
+    }
+  });
+  return best;
+}
+function diffuseFrame(p){
+  const q=diffuseParams(p),V=DIFFUSE_VIEW,S=V.surfaces[q.surface];
+  const facets=diffuseFacets(S.rough);
+  const i=q.angle*Math.PI/180,d=[Math.sin(i),Math.cos(i)];
+  const incidentRays=[],reflectedRays=[];
+  let maxLawError=0;
+  for(let band=0;band<V.hitCount;band++){
+    const hitX=V.left+(V.right-V.left)*(band+0.5)/V.hitCount;
+    const P=[hitX-Math.tan(i)*(V.surfaceY-V.startY),V.startY];
+    const hit=diffuseHit(P,d,facets);
+    if(!hit)continue;
+    const n=hit.facets.n,dn=d[0]*n[0]+d[1]*n[1];
+    const r=[d[0]-2*dn*n[0],d[1]-2*dn*n[1]];
+    const angIn=Math.acos(Math.max(-1,Math.min(1,-dn)))*180/Math.PI;
+    const angOut=Math.acos(Math.max(-1,Math.min(1,r[0]*n[0]+r[1]*n[1])))*180/Math.PI;
+    maxLawError=Math.max(maxLawError,Math.abs(angIn-angOut));
+    const H=[eyeRound(hit.point[0],1),eyeRound(hit.point[1],1)];
+    incidentRays.push({from:[eyeRound(P[0],1),eyeRound(P[1],1)],to:H,band,stage:'in',
+      angleIn:eyeRound(angIn,2),facet:hit.idx,slope:hit.facets.slope});
+    reflectedRays.push({from:H,to:[eyeRound(H[0]+r[0]*V.rayLen,1),eyeRound(H[1]+r[1]*V.rayLen,1)],
+      band,stage:'out',angleOut:eyeRound(angOut,2),facet:hit.idx,slope:hit.facets.slope,
+      dir:[eyeRound(r[0],4),eyeRound(r[1],4)]});
+  }
+  const spec=[Math.sin(i),-Math.cos(i)];
+  const observers={
+    toward:[V.left+(V.right-V.left)/2+spec[0]*V.rayLen*0.82,
+      V.surfaceY+spec[1]*V.rayLen*0.82],
+    side:[V.left+34,V.surfaceY-190]
+  };
+  const aroundPts=[];
+  for(let k=0;k<5;k++){
+    const a=(20+k*35)*Math.PI/180;
+    aroundPts.push([V.left+(V.right-V.left)/2+Math.cos(a)*210,
+      V.surfaceY-Math.sin(a)*210]);
+  }
+  function distToSeg(P,A,B){
+    const dx=B[0]-A[0],dy=B[1]-A[1],L2=dx*dx+dy*dy;
+    if(L2<1e-9)return Math.hypot(P[0]-A[0],P[1]-A[1]);
+    let t=((P[0]-A[0])*dx+(P[1]-A[1])*dy)/L2;
+    t=Math.max(0,Math.min(1,t));
+    return Math.hypot(P[0]-(A[0]+t*dx),P[1]-(A[1]+t*dy));
+  }
+  const hitsEye=P=>reflectedRays.some(r=>distToSeg(P,r.from,r.to)<=V.eyeR);
+  const towardSeen=hitsEye(observers.toward),sideSeen=hitsEye(observers.side);
+  const seenCount=aroundPts.filter(hitsEye).length;
+  /* 「各个方向都能看到」用反射方向的角分布来判，不靠 5 条离散光线碰巧穿过 5 个观察点 */
+  const outAngles=reflectedRays.map(r=>Math.atan2(r.dir[0],-r.dir[1])*180/Math.PI);
+  const spread=outAngles.length?eyeRound(Math.max(...outAngles)-Math.min(...outAngles),1):0;
+  const seenFromAll=S.rough&&spread>=45;
+  const seen=q.view==='around'?(S.rough?seenFromAll:towardSeen)
+    :(q.view==='toward'?towardSeen:sideSeen);
+  const glare=seen&&!S.rough&&q.view==='toward';
+  const dark=!seen&&!S.rough&&q.view==='side';
+  const curve=[];
+  for(let k=0;k<25;k++){
+    const a=k*60/24;
+    curve.push({x:a,y:eyeRound(a,2)});
+  }
+  let statusText;
+  if(!S.rough&&q.view==='toward'){
+    statusText='镜面平整光滑，'+incidentRays.length+' 束平行光被平行地反射；迎着反射光的方向有很强的光进眼睛，感到刺眼，这是镜面反射。'
+      +(q.surface==='blackboard'?' 黑板「反光」晃眼、粉笔字反而看不清，就是这个道理。':'');
+  }else if(!S.rough&&q.view==='side'){
+    statusText='镜面反射把光集中射向一个方向，从侧面几乎没有反射光进入眼睛，所以镜子／黑板这一块看起来比较暗。';
+  }else if(S.rough){
+    statusText=S.name+'表面微观凹凸不平，各入射点法线方向不同，'+incidentRays.length+' 束平行光被反射向四面八方；'
+      +'反射方向分布在 '+spread+'° 的角度范围里（课堂示意），所以从各个方向都能看到它被照亮却不刺眼。漫反射的每一条光线仍遵守反射定律。';
+  }else{
+    statusText='换一个方向看：'+V.views[q.view].name+'，'+(seen?'有':'没有')+'反射光进入眼睛。';
+  }
+  return {kind:'diffuse',surface:q.surface,surfaceName:S.name,rough:S.rough,
+    view:q.view,viewName:V.views[q.view].name,viewShort:V.views[q.view].short,
+    angle:q.angle,facets,incidentRays,reflectedRays,observers,aroundPts,
+    towardSeen,sideSeen,seenCount,seen,glare,dark,parallelOut:!S.rough,
+    spread,seenFromAll,outAngles,
+    maxLawError:eyeRound(maxLawError,4),lawOK:maxLawError<0.01,curve,
+    statusText,rule:DIFFUSE_RULE,textbook:DIFFUSE_TEXTBOOK,demo:V.demo};
+}
+function diffuseConclusionReady(rec){
+  const rs=Array.isArray(rec)?rec:[];
+  return rs.some(r=>r.surface==='mirror'&&r.view==='toward')
+    && rs.some(r=>r.surface==='mirror'&&r.view==='side')
+    && rs.filter(r=>r.rough).length>=2
+    && rs.some(r=>r.view==='around');
+}
+
+const COIN_TEXTBOOK={
+  demo:'人教版 2024 八上 4.4《光的折射》节前「问题」栏目（图 4.4-1 让硬币出现）：在一个空碗中放一枚硬币，慢慢蹲下，当低至某一个观察位置时，就无法看到硬币了；但慢慢往碗中倒水，在同一个观察位置就又能看到碗中的硬币了。',
+  think:'〔旧版教材想想议议·中〕起初茶碗看起来是空的，但慢慢往茶碗中倒水，就会发现碗中原来还藏着一枚硬币；尝试在家里表演这个小魔术，并向其他人解释。',
+  law:'光从空气斜射入水中或玻璃中时，折射光线向法线方向偏折，折射角小于入射角；如果让光逆着折射光的方向从水射入空气中，进入空气中的折射光逆着原来入射光的方向射出，即在折射现象中光路可逆。',
+  explain:'池底某点反射的光从水中斜射向空气时会发生偏折，逆着折射光看去，就会感觉这点的位置升高了，即池水看起来比实际的浅。硬币重新出现与「池水变浅」是同一个道理；看到的硬币是变浅的虚像。',
+  evidence:'〔规范性·教材原文，强〕节前问题「让硬币出现」、折射规律与光路可逆、池水变浅的解释；〔旧版想想议议／教师用书·中〕茶碗藏硬币、保持眼睛与杯子位置不变、虚像变浅；〔本项目工程判断·弱〕碗形、眼位、水位与像素折算为示意量，折射率取水 1.33。'
+};
+const COIN_RULE='光从水斜射入空气时 n水 sin i = n空气 sin r，因 n水>n空气，r>i，折射光偏离法线、更贴近水面；'
+  +'空碗时硬币被碗沿挡住，光沿直线传播到不了眼睛；倒水后，硬币的光先在水中走较陡的一段，'
+  +'到水面折射成较平的一段越过碗沿进入眼睛，眼睛逆着折射光反向延长看到升高了的虚像。'
+  +'当 sin i > n空气/n水 时发生全反射，光出不了水面。';
+const COIN_VIEW=Object.freeze({
+  W:960,H:520,left:300,right:660,rimY:255,bottomY:400,
+  bottomLeft:350,bottomRight:610,
+  coin:{x:430,y:392,r:15},
+  eye:{x:820,standing:60,crouch:180,lower:235},
+  waterTopY:270,nWater:1.33,nAir:1,
+  eyes:{standing:'站着（还能看见硬币）',crouch:'慢慢蹲下，刚好看不见',lower:'再蹲低一点'},
+  demo:'课堂示意：碗形、眼位、水位与像素折算不是教材给的实测尺寸；折射率取水 1.33、空气 1，按 Snell 定律反解水面出射点。'
+});
+function coinParams(p){
+  const q=p||{},V=COIN_VIEW;
+  return {water:Math.max(0,Math.min(100,Number(q.water==null?0:q.water))),
+    eye:V.eyes[q.eye]?q.eye:'crouch',showVirtual:q.showVirtual!==false};
+}
+function coinSolve(waterY,eyeY){
+  const V=COIN_VIEW,c=V.coin,e=V.eye,dy=c.y-waterY;
+  if(dy<=0)return null;
+  function yAtEye(xs){
+    const i=Math.atan2(xs-c.x,dy),s=V.nWater*Math.sin(i)/V.nAir;
+    if(s>=0.999999)return null;
+    return waterY-(e.x-xs)/Math.tan(Math.asin(s));
+  }
+  const valid=[],hi=V.right-1;
+  for(let k=0;k<240;k++){
+    const xs=c.x+0.5+(hi-c.x-0.5)*k/239,v=yAtEye(xs);
+    if(v!=null)valid.push([xs,v]);
+  }
+  if(valid.length<2)return null;
+  const a=valid[0],b=valid[valid.length-1];
+  if(!(a[1]<=eyeY&&eyeY<=b[1]))return null;
+  let lo=a[0],hh=b[0];
+  for(let k=0;k<70;k++){
+    const mid=(lo+hh)/2,v=yAtEye(mid);
+    if(v==null||v<eyeY)lo=mid;else hh=mid;
+  }
+  const xs=(lo+hh)/2,i=Math.atan2(xs-c.x,dy),s=V.nWater*Math.sin(i)/V.nAir;
+  if(s>=0.999999)return null;
+  const r=Math.asin(s);
+  const yRim=waterY-(V.right-xs)/Math.tan(r);
+  const virtualY=waterY+(xs-c.x)/Math.tan(r);
+  return {xs:eyeRound(xs,1),iDeg:eyeRound(i*180/Math.PI,2),rDeg:eyeRound(r*180/Math.PI,2),
+    yRim:eyeRound(yRim,1),clear:yRim<=V.rimY,
+    virtualY:eyeRound(virtualY,1),rise:eyeRound(c.y-virtualY,1),
+    waterY:eyeRound(waterY,1),totalReflection:false};
+}
+function coinFrame(p){
+  const q=coinParams(p),V=COIN_VIEW,c=V.coin,e=V.eye;
+  const eyeY=V.eye[q.eye];
+  const waterY=V.bottomY-(q.water/100)*(V.bottomY-V.waterTopY);
+  const t=(V.right-c.x)/(e.x-c.x);
+  const directAtRim=c.y+(eyeY-c.y)*t;
+  const directVisible=directAtRim<=V.rimY;
+  const sol=q.water>0?coinSolve(waterY,eyeY):null;
+  const visible=directVisible||!!(sol&&sol.clear&&sol.xs<=V.bottomRight);
+  const critical=eyeRound(Math.asin(V.nAir/V.nWater)*180/Math.PI,2);
+  const waterSegment=sol?{from:[c.x,c.y],to:[sol.xs,waterY],stage:'water'}:null;
+  const airSegment=sol?{from:[sol.xs,waterY],to:[e.x,eyeY],stage:'air'}:null;
+  const dashedBack=sol&&q.showVirtual?{from:[sol.xs,waterY],to:[c.x,sol.virtualY],stage:'virtual'}:null;
+  const directLine={from:[c.x,c.y],to:[e.x,eyeY],stage:'direct'};
+  const curve=[];
+  for(let k=0;k<25;k++){
+    const w=k*100/24,wy=V.bottomY-(w/100)*(V.bottomY-V.waterTopY);
+    const s=w>0?coinSolve(wy,eyeY):null;
+    const ok=s&&s.clear&&s.xs<=V.bottomRight;
+    curve.push({x:eyeRound(w,1),y:ok?Math.max(0,s.rise):0});
+  }
+  let statusText;
+  if(q.water===0){
+    statusText=directVisible?'站着时，硬币反射的光沿直线越过碗沿进入眼睛，能直接看见硬币；慢慢蹲下试试。'
+      :'蹲到这个位置，硬币反射的光沿直线传播被碗沿挡住（到碗沿处还差 '
+        +eyeRound(directAtRim-V.rimY,1)+' 像素，示意），所以看不见硬币。保持眼睛位置不变，慢慢倒水。';
+  }else if(visible&&sol){
+    statusText='水位 '+q.water+'%：光在水中以入射 '+sol.iDeg+'° 射到水面，折射成 '+sol.rDeg+'°（大于入射角，偏离法线），'
+      +'越过碗沿进入眼睛，硬币又出现了。逆着折射光反向延长，看到升高 '+sol.rise+' 像素的虚像（示意），这就是池水看起来变浅的同一个道理。';
+  }else if(sol){
+    statusText='水位 '+q.water+'%：折射光在碗沿处仍被挡住（差 '+eyeRound(sol.yRim-V.rimY,1)+' 像素，示意），硬币还没出现，继续倒水。';
+  }else{
+    statusText='水位 '+q.water+'%：这个位置的光还不能同时满足折射定律与进入眼睛，硬币仍看不见；临界角约 '+critical+'°，超过它会发生全反射。';
+  }
+  return {kind:'coinReappear',water:q.water,eye:q.eye,eyeName:V.eyes[q.eye],eyeY,
+    showVirtual:q.showVirtual,waterY:eyeRound(waterY,1),
+    visible,blockedByRim:!visible,directVisible,directAtRim:eyeRound(directAtRim,1),
+    sol,directLine,waterSegment,airSegment,dashedBack,curve,
+    virtualY:sol?sol.virtualY:null,rise:sol?sol.rise:0,
+    iDeg:sol?sol.iDeg:null,rDeg:sol?sol.rDeg:null,critical,
+    statusText,rule:COIN_RULE,textbook:COIN_TEXTBOOK,demo:V.demo};
+}
+function coinConclusionReady(rec){
+  const rs=Array.isArray(rec)?rec:[];
+  const vis=rs.filter(r=>r.visible);
+  return rs.some(r=>!r.visible)&&vis.length>=2&&new Set(vis.map(r=>r.water)).size>=2;
+}
+
+/* ================= 第八十四节：四套教材验收实验的规则帧 =================
+ * 人教版 2024 八上 4.1 演示「光在水中的传播」（光的散射）、4.1 想想做做「小孔成像」、
+ * 4.2 实验「探究光的反射定律」、4.3 实验「探究平面镜成像的特点」。
+ * 每套只算一帧：画面、读数区、记录表、图表、结论闸门、专项判据都读这一份。
+ * 像素、微粒数、颜色深浅、多色笔迹都是课堂示意量，不是教材给的实测数据。
+ */
+const F84_DEMO='课堂示意，不是教材给的实测数据';
+function f84(n,d){const k=Math.pow(10,d||1);return Math.round(n*k)/k}
+function f84clamp(n,a,b){return Math.max(a,Math.min(b,n))}
+function f84curve(fn,from,to){
+  const out=[];for(let k=0;k<25;k++){const x=from+(to-from)*k/24;out.push({x:f84(x,2),y:f84(fn(x),2)})}return out;
+}
+
+/* ---------- 4.1 光的散射：滴牛奶让看不见的光路「显形」 ---------- */
+const SCATTER_TEXTBOOK={
+  demo:'演示 光在水中的传播（人教版 2024 八上 4.1）：在盛水的玻璃水槽内滴几滴牛奶，用激光笔将一束光射到水中，观察光在水中的传播径迹。',
+  why:'为什么要往水里滴牛奶：清水里看不见光路；滴牛奶搅匀后成了胶体，微粒把光向四面八方散射，一部分散射光进入眼睛才看见光的通路（转换法）。',
+  law:'光穿过胶体碰到其中的微粒时，会以微粒为中心向四面八方发出一些光，这就是光的散射；光的散射导致了丁达尔效应，有了它我们才看得见光在水中、在烟雾中的通路。',
+  wave:'波长较短的蓝、紫光比波长较长的红光更容易被散射，所以从侧面看掺了牛奶的水偏蓝，迎着光看透过来的光偏红；晴朗的天空呈蓝色也是同一个道理。',
+  model:'散射强度与波长四次方成反比只作定性示意（瑞利散射）；微粒数量、颜色与亮度是课堂示意量，不是实测，也不是教材数据。',
+  note:'教材只给演示操作与现象，不给散射系数、微粒密度和颜色数值，画面底部与控件区如实标明「示意」。'
+};
+const SCATTER_RULE='清水里没有足够多的微粒，光沿直线穿过，侧面几乎没有光进入眼睛 ⇒ 看不见光路；'
+  +'滴几滴牛奶搅匀（或制造烟雾、贴白纸衬底）后，光碰到微粒以微粒为中心向四面八方散射，'
+  +'其中一部分进入眼睛 ⇒ 看见一条直的光路。散射强度对短波更强（定性 ∝ 1/λ⁴），'
+  +'所以侧面看到偏蓝、透过来的光偏红；这是「转换法」，不是光自己发光。';
+const SCATTER_VIEW={
+  w:960,h:520,demo:F84_DEMO,
+  tank:{x:190,y:160,w:540,h:260},
+  laser:{x:96,y:250},beamY:250,
+  steps:{
+    pure:{name:'① 清水（看不见光路）',short:'清水',medium:'清水',density:0,where:'水槽'},
+    milk:{name:'② 滴几滴牛奶，搅匀',short:'牛奶水',medium:'滴了牛奶并搅匀的水（胶体）',density:0.62,where:'水槽'},
+    smoke:{name:'③ 换成烟雾／喷雾',short:'烟雾',medium:'有微粒的空气',density:0.5,where:'空气'},
+    paper:{name:'④ 贴白纸衬底看径迹',short:'白纸衬底',medium:'白纸表面',density:0.38,where:'白纸'}
+  },
+  views:{side:'从侧面看光柱',through:'迎着光看透过来的光'},
+  blueNm:425,redNm:650
+};
+function scatterParams(q){
+  const q0=q||{},V=SCATTER_VIEW;
+  return {step:V.steps[q0.step]?q0.step:'pure',view:V.views[q0.view]?q0.view:'side',
+    milk:f84clamp(Number(q0.milk==null?3:q0.milk),0,8)};
+}
+function scatterFrame(q){
+  const V=SCATTER_VIEW,p=scatterParams(q),s=V.steps[p.step];
+  const density=f84(s.density*(p.step==='milk'?(0.35+p.milk*0.09):1),3);
+  const blueRel=Math.pow(V.redNm/V.blueNm,4);      // 短波相对散射强度（瑞利定性示意）
+  const blue=f84(f84clamp(density*blueRel/(1+blueRel),0,1),3);
+  const red=f84(f84clamp(density/(1+blueRel),0,1),3);
+  const hasParticles=density>0;
+  const side=p.view==='side';
+  const visible=hasParticles&&side;
+  const sideColor=hasParticles?(blue>red?'偏蓝（短波散射更强）':'偏红'):'看不出光路';
+  const throughColor=hasParticles?'偏红（短波先被散射掉）':'仍是白光';
+  /* 固定种子微粒，不用 Math.random：同一帧永远给同一幅画面，便于判据与截图复现。 */
+  const dots=[];
+  const count=Math.round(density*46);
+  for(let k=0;k<count;k++){
+    const x=V.tank.x+22+((k*73+19)%(V.tank.w-44));
+    const y=V.tank.y+18+((k*127+41)%(V.tank.h-36));
+    dots.push({x:f84(x,1),y:f84(y,1),r:f84(2+(k%3)*0.7,1),band:(k%4)});
+  }
+  /* 每个微粒向四个方向发出短示意线，表示「以微粒为中心向四面八方散射」。 */
+  const rays=[];
+  for(let k=0;k<dots.length;k+=2){
+    const d=dots[k],L=14+(k%3)*5;
+    [[1,0],[-1,0],[0,1],[0,-1]].forEach(v=>rays.push(
+      {x1:d.x,y1:d.y,x2:f84(d.x+v[0]*L,1),y2:f84(d.y+v[1]*L,1),band:d.band}));
+  }
+  const beam={x1:V.laser.x+26,y1:V.beamY,x2:V.tank.x+V.tank.w-14,y2:V.beamY};
+  const curve=f84curve(d=>f84clamp(d*blueRel/(1+blueRel),0,1),0,1);
+  const statusText=(hasParticles
+    ? s.name+'：'+s.medium+'里有微粒，光碰到微粒向四面八方散射；'+(side?'从侧面有散射光进眼睛，看见一条直的光路（'+sideColor+'）。':'迎着光看，透过来的光'+throughColor+'。')
+    : '① 清水：光沿直线穿过，几乎没有光从侧面进眼睛，看不见水中的光路。')
+    +'（微粒数、颜色深浅为'+F84_DEMO+'）';
+  return {kind:'scatter',step:p.step,stepName:s.name,stepShort:s.short,medium:s.medium,where:s.where,
+    view:p.view,viewName:V.views[p.view],milk:p.milk,density,blue,red,blueRel:f84(blueRel,2),
+    hasParticles,visible,side,sideColor,throughColor,dots,rays,beam,curve,
+    statusText,rule:SCATTER_RULE,textbook:SCATTER_TEXTBOOK,demo:V.demo};
+}
+function scatterConclusionReady(rec){
+  const rs=Array.isArray(rec)?rec:[];
+  return rs.some(r=>!r.hasParticles)&&new Set(rs.filter(r=>r.hasParticles).map(r=>r.step)).size>=2
+    &&rs.some(r=>r.side&&r.visible)&&rs.some(r=>!r.side&&r.hasParticles);
+}
+
+/* ---------- 4.2 实验 探究光的反射定律：纸板 ENF、量角器、折纸板、光路可逆 ---------- */
+const REFLECTION_TEXTBOOK={
+  demo:'实验 探究光的反射定律（人教版 2024 八上 4.2 图 4.2-3／4.2-4）：把一个平面镜放在水平桌面上，使一束光贴着纸板沿某一个角度射到 O 点，经平面镜反射沿另一个方向射出；再把一张纸板 ENF 竖直地立在平面镜上，纸板上的直线 ON 垂直于镜面。',
+  steps:'在纸板上用笔描出入射光 EO 和反射光 OF；改变光束入射的角度，多做几次，换用不同颜色的笔记录每次光的径迹；取下纸板，用量角器测量 ON 两侧的 ∠i 和 ∠r，将数据记录在下表中；把纸板 NOF 向前折或向后折，看纸板上还能不能看到反射光。',
+  law:'在反射现象中，反射光线、入射光线和法线在同一平面内；反射光线和入射光线分别位于法线两侧；反射角等于入射角。这就是光的反射定律。',
+  reversible:'让光逆着反射光的方向射到镜面，它被反射后就会逆着原来入射光的方向射出，这表明在反射现象中光路可逆。',
+  caution:'要说「反射角等于入射角」，不能说成「入射角等于反射角」；入射角、反射角都是光线与法线的夹角，不是与镜面的夹角。纸板的作用是显示光路和探究三线是否共面。',
+  model:'多色笔迹是教材明确要求的记录方法；角度数值由滑条给出，画面角度与量角器读数同源，像素长度只是示意。'
+};
+const REFLECTION_RULE='反射定律对每一条光线都成立：r = i，法线 ON 过 O 且垂直于镜面；'
+  +'反射光线与入射光线分居法线两侧，三者在同一平面内。把纸板 NOF 向前／向后折，'
+  +'它与 EON 不在同一平面，纸板上就看不到反射光了 —— 这正好说明反射光线、入射光线和法线在同一平面内，不是反射光消失了。'
+  +'让光逆着 OF 方向射到 O，反射光就沿 OE 方向射出（光路可逆）。';
+const REFLECTION_VIEW={
+  w:960,h:520,demo:F84_DEMO,
+  O:{x:480,y:350},mirror:{x1:160,x2:800,y:350},
+  normalLen:270,rayLen:250,
+  boards:{flat:'纸板 ENF 铺平（同一平面）',foldFront:'把纸板 NOF 向前折',foldBack:'把纸板 NOF 向后折'},
+  pens:['#dc2626','#2563eb','#16a34a','#7c3aed','#ea580c'],
+  angles:[20,30,40,50,60,70]
+};
+function reflectionParams(q){
+  const q0=q||{},V=REFLECTION_VIEW;
+  return {i:f84clamp(Math.round(Number(q0.i==null?35:q0.i)),0,85),
+    board:V.boards[q0.board]?q0.board:'flat',reverse:!!q0.reverse,
+    history:Array.isArray(q0.history)?q0.history.slice(-5):[]};
+}
+function reflectionLawFrame(q){
+  const V=REFLECTION_VIEW,p=reflectionParams(q),i=p.i,r=i;
+  const rad=i*D2R,L=V.rayLen,O=V.O;
+  const E={x:f84(O.x-Math.sin(rad)*L,1),y:f84(O.y-Math.cos(rad)*L,1)};
+  const Fp={x:f84(O.x+Math.sin(rad)*L,1),y:f84(O.y-Math.cos(rad)*L,1)};
+  const folded=p.board!=='flat',seeReflected=!folded;
+  const normal={x1:O.x,y1:O.y-V.normalLen,x2:O.x,y2:O.y+18};
+  /* 教材要求「换用不同颜色的笔记录每次光的径迹」：history 里每个角度一支颜色。 */
+  const all=f84uniq(p.history.concat([i]));
+  const traces=all.slice(-V.pens.length).map((ang,k)=>{
+    const a=ang*D2R;
+    return {i:ang,color:V.pens[k],
+      e:{x:f84(O.x-Math.sin(a)*L,1),y:f84(O.y-Math.cos(a)*L,1)},
+      f:{x:f84(O.x+Math.sin(a)*L,1),y:f84(O.y-Math.cos(a)*L,1)}};
+  });
+  const curve=f84curve(x=>x,0,85);
+  const statusText=(folded
+    ? p.board+'：纸板 NOF 与 EON 不在同一平面，纸板上看不到反射光了 —— 说明反射光线、入射光线和法线在同一平面内，不是反射光消失了。'
+    : (p.reverse
+      ? '光路可逆：让光逆着反射光 OF 的方向射到 O，反射后沿原来入射光 OE 的方向射出。'
+      : '光贴着纸板沿 '+i+'° 射到 O，描下 EO 与 OF；用量角器量 ON 两侧的 ∠i='+i+'° 与 ∠r='+r+'°，反射角等于入射角，两线分居法线两侧。'))
+    +(folded?'':'（多色笔迹按教材要求记录每次角度，长度为课堂示意）');
+  return {kind:'reflect',i,r,angleIn:i,angleOut:r,board:p.board,boardName:V.boards[p.board],
+    folded,seeReflected,coplanar:!folded,oppositeSides:true,reverse:p.reverse,
+    E,F:Fp,O,normal,mirror:V.mirror,traces,history:all,curve,
+    statusText,rule:REFLECTION_RULE,textbook:REFLECTION_TEXTBOOK,demo:V.demo};
+}
+function f84uniq(a){const o=[];a.forEach(v=>{const n=Number(v);if(isFinite(n)&&o.indexOf(n)<0)o.push(n)});return o}
+function reflectionLawConclusionReady(rec){
+  const rs=Array.isArray(rec)?rec:[];
+  return new Set(rs.filter(r=>r.coplanar).map(r=>r.i)).size>=3
+    &&rs.some(r=>r.folded&&!r.seeReflected)&&rs.some(r=>r.reverse);
+}
+
+/* ---------- 4.3 实验 探究平面镜成像的特点：薄玻璃板、双蜡烛、光屏 ---------- */
+const MIRROR_TEXTBOOK={
+  demo:'实验 探究平面镜成像的特点（人教版 2024 八上 4.3）：将玻璃板垂直置于桌面（或白纸对折线）上，在玻璃板的一侧立一支点燃的蜡烛，透过玻璃板观察它的像。',
+  steps:'调节玻璃板后面那支外形相同、未点燃的蜡烛，直到看上去与前面蜡烛的像完全重合，这个位置就是像的位置；用笔标记像点和物点，用刻度尺分别量像点和物点到镜面的距离；移动点燃的蜡烛多做几次；换用长度不同的蜡烛多做几次；把玻璃板后面的蜡烛取走，将光屏放在同一位置，观察光屏上能不能看到蜡烛的像。',
+  law:'平面镜所成像的大小与物体的大小相等；像和物体到平面镜的距离相等；像与物体的连线与镜面垂直；平面镜所成的像是虚像。',
+  why:'用透明玻璃板代替平面镜，是为了既能看到点燃蜡烛的像、又能透过玻璃看到后面未点燃的蜡烛，好确定像的位置并比较像与物的大小（等效替代法）；用两支完全相同的蜡烛也是为了比较大小。实验宜在较暗处做，玻璃板要竖直、要薄。',
+  caution:'玻璃板没竖直，后面的蜡烛怎么移都不能与像完全重合；玻璃板太厚，前后两个表面各自成像，会看到两个像，干扰测量。',
+  model:'蜡烛高度、像高、物距像距的像素折算与两个像的间距是课堂示意量，不是教材给的实测数据。'
+};
+const MIRROR_RULE='平面镜成像来自光的反射：物体上一点发出的光经镜面反射后进入眼睛，'
+  +'眼睛逆着反射光的反向延长线看到交点，那就是像点；反向延长线不是真实光线会聚，'
+  +'所以光屏接不到像（虚像）。由反射定律与几何对称得 v = u、像与物等大、连线与镜面垂直；'
+  +'玻璃板倾斜时对称位置不再落在桌面上，蜡烛 B 与像不能完全重合；'
+  +'厚玻璃前后两个表面各成一个像，间距是玻璃厚度的 2 倍（示意）。';
+const MIRROR_VIEW={
+  w:960,h:520,demo:F84_DEMO,
+  glassX:480,baseY:390,eye:{x:190,y:180},
+  steps:{
+    place:{name:'① 竖好薄玻璃板、点燃蜡烛 A',short:'竖玻璃板',bad:false},
+    match:{name:'② 移动未点燃的蜡烛 B 与像重合',short:'B 与像重合',bad:false},
+    mark:{name:'③ 标记物点像点，量距离',short:'标记量距',bad:false},
+    screen:{name:'④ 取走 B，在原处放光屏',short:'放光屏',bad:false},
+    candle:{name:'⑤ 换一支长短不同的蜡烛',short:'换蜡烛',bad:false},
+    tilt:{name:'✗ 玻璃板没竖直（错误对照）',short:'玻璃板倾斜',bad:true},
+    thick:{name:'✗ 用了厚玻璃板（错误对照）',short:'厚玻璃重影',bad:true}
+  },
+  candles:{short:{name:'短蜡烛',h:70},long:{name:'长蜡烛',h:100}},
+  pxPerCm:5
+};
+function mirrorImageParams(q){
+  const q0=q||{},V=MIRROR_VIEW;
+  return {u:f84clamp(Math.round(Number(q0.u==null?30:q0.u)),5,50),
+    step:V.steps[q0.step]?q0.step:'match',
+    candle:V.candles[q0.candle]?q0.candle:'short'};
+}
+function mirrorImageFrame(q){
+  const V=MIRROR_VIEW,p=mirrorImageParams(q),s=V.steps[p.step];
+  const px=V.pxPerCm,u=p.u,v=u;
+  const obj={x:V.glassX-p.u*px,y:V.baseY};
+  const img={x:V.glassX+p.u*px,y:V.baseY};
+  const h=V.candles[p.candle].h;
+  const tilted=p.step==='tilt',thick=p.step==='thick';
+  const matchOK=!tilted;
+  const screenCatch=false;                  // 虚像，光屏永远接不到
+  const twoImages=thick;
+  const glassGap=thick?14:0;               // 前后两表面各成一个像，间距为玻璃厚度的 2 倍（示意）
+  /* 镜面法：把物点 A 对称到像点 A′，眼睛（取瞳孔上下两点）与 A′ 的连线
+   * 交镜面于 P，则 A→P 为入射光、P→眼睛为反射光、P→A′ 是反向延长线。
+   * 两条反向延长线都交到同一个像点，虚像成因由同一份几何给出，不是画好的装饰。 */
+  const tip={x:obj.x,y:V.baseY-h},virtualTip={x:img.x,y:V.baseY-h};
+  const eyes=[{x:V.eye.x,y:V.eye.y-12},{x:V.eye.x,y:V.eye.y+12}];
+  const rays=eyes.map(ob=>{
+    const t=(V.glassX-ob.x)/(virtualTip.x-ob.x);
+    const P={x:V.glassX,y:f84(ob.y+t*(virtualTip.y-ob.y),1)};
+    return {in:{x1:tip.x,y1:tip.y,x2:P.x,y2:P.y},
+      out:{x1:P.x,y1:P.y,x2:ob.x,y2:ob.y},
+      back:{x1:P.x,y1:P.y,x2:virtualTip.x,y2:virtualTip.y},observer:ob,P};
+  });
+  const curve=f84curve(x=>x,5,50);
+  const statusText=(tilted
+    ? '✗ 玻璃板没竖直：像的位置不在桌面这一层，蜡烛 B 怎么移都不能与像完全重合，这组不能拿来量距离。'
+    : thick
+    ? '✗ 用了厚玻璃板：前后两个表面各自成像，画面上出现两个错开的像，测量会受干扰；应选薄玻璃板。'
+    : p.step==='screen'
+    ? '④ 取走 B、在原处放光屏：直接看光屏，上面没有蜡烛的像 ⇒ 平面镜成的是虚像。'
+    : p.step==='candle'
+    ? '⑤ 换一支'+V.candles[p.candle].name+'：像也跟着变'+V.candles[p.candle].name+'那么高，像与物始终等大。'
+    : p.step==='mark'
+    ? '③ 标记物点和像点：量得物到镜面 '+u+' cm、像到镜面 '+v+' cm，两者相等，连线与镜面垂直。'
+    : p.step==='place'
+    ? '① 把薄玻璃板竖直立在白纸对折线上，在玻璃板一侧立一支点燃的蜡烛 A，透过玻璃板看它的像。'
+    : '② 移动外形相同、未点燃的蜡烛 B，直到它与 A 的像完全重合；这个位置就是像的位置（等效替代法）。')
+    +'（高度与像素折算为'+F84_DEMO+'）';
+  return {kind:'mirror',u,v,step:p.step,stepName:s.name,stepShort:s.short,bad:s.bad,
+    candle:p.candle,candleName:V.candles[p.candle].name,h,imageH:h,
+    obj,img,tip,virtualTip,observer:V.eye,rays,matchOK,screenCatch,virtual:true,twoImages,tilted,thick,glassGap,
+    glassX:V.glassX,baseY:V.baseY,curve,
+    statusText,rule:MIRROR_RULE,textbook:MIRROR_TEXTBOOK,demo:V.demo};
+}
+function mirrorImageConclusionReady(rec){
+  const rs=Array.isArray(rec)?rec:[],good=rs.filter(r=>!r.bad);
+  return new Set(good.map(r=>r.u)).size>=3&&rs.some(r=>r.step==='screen'&&!r.screenCatch)
+    &&rs.some(r=>r.bad)&&rs.some(r=>r.step==='candle');
+}
+
+/* ---------- 4.1 想想做做 小孔成像：空罐、半透明膜、逐点光线 ---------- */
+const PINHOLE_TEXTBOOK={
+  demo:'想想做做 小孔成像（人教版 2024 八上 4.1 图 4.1-6）：在一个空罐的底部中央打一个小孔，再用一片半透明的塑料膜蒙在空罐的口上，并用橡皮筋固定。将小孔对着烛焰，观察烛焰在薄膜上所成的像。',
+  steps:'改变烛焰到小孔的距离，观察烛焰成像的情况；描述小孔成像的特点。从烛焰的不同位置发出的光穿过小孔后是怎样传播的？试着在图上画一画，也许能帮助你解释为什么能成这样的像。（教材图 4.1-7）',
+  law:'光在同种均匀介质中沿直线传播：烛焰上部发出的光穿过小孔射到薄膜下部，下部发出的光射到薄膜上部，所以成的是倒立的实像；像能呈现在薄膜（光屏）上，是实像。',
+  size:'像的大小由物距与像距决定：薄膜离小孔越远、或烛焰离小孔越近，像越大；放大率 m = 像距 / 物距（示意）。像的形状只由物体决定，与小孔的形状无关（只要孔足够小）；孔太大时不再成像，只得到一个光斑。',
+  history:'2000 多年前《墨经》就记录了小孔成像，墨子明确指出物体通过小孔所成的像是倒像。',
+  model:'烛焰高度、孔到膜的距离与像素折算、光斑大小都是课堂示意量，不是教材给的实测数据。'
+};
+const PINHOLE_RULE='把烛焰看成许多发光点，每个点发出的光只有沿直线穿过小孔的一小束能到达薄膜，'
+  +'物体上一点对应薄膜上一点；由相似三角形得像高 = 物高 × (孔到膜距离 / 烛焰到孔距离)，'
+  +'上下对调 ⇒ 倒立实像。换三角孔、方孔只改变通光多少与清晰度，像仍是烛焰的形状；'
+  +'孔大到各点光线在膜上大范围重叠时，只剩一个亮光斑，不再成像。';
+const PINHOLE_VIEW={
+  w:960,h:520,demo:F84_DEMO,
+  hole:{x:480,y:250},objX:150,screenMin:100,screenMax:450,
+  objDistMin:180,objDistMax:420,
+  shapes:{round:{name:'圆孔',small:true},triangle:{name:'三角孔',small:true},
+    square:{name:'方孔',small:true},big:{name:'大孔（不再成像）',small:false}}
+};
+function pinholeParams(q){
+  const q0=q||{},V=PINHOLE_VIEW;
+  return {hole:f84clamp(Math.round(Number(q0.hole==null?300:q0.hole)),V.screenMin,V.screenMax),
+    objH:f84clamp(Math.round(Number(q0.objH==null?140:q0.objH)),60,180),
+    objDist:f84clamp(Math.round(Number(q0.objDist==null?345:q0.objDist)),V.objDistMin,V.objDistMax),
+    shape:V.shapes[q0.shape]?q0.shape:'round',showRays:q0.showRays!==false};
+}
+function pinholeFrame(q){
+  const V=PINHOLE_VIEW,p=pinholeParams(q),s=V.shapes[p.shape];
+  const u=p.objDist,v=p.hole,m=f84(v/u,3);
+  const imageH=f84(Math.min(230,p.objH*m),1);
+  const holeSmall=s.small,formsImage=holeSmall;
+  const sx=V.hole.x+v,oy=V.hole.y;
+  /* 逐点光线：烛焰上／中／下三点，各穿过小孔到薄膜上对应的倒立点。 */
+  const N=3,spots=[];
+  for(let k=0;k<N;k++){
+    const yObj=oy-p.objH/2+k*p.objH/(N-1);
+    const yImg=oy+imageH/2-k*imageH/(N-1);
+    spots.push({obj:{x:V.objX,y:f84(yObj,1)},img:{x:sx,y:f84(yImg,1)},
+      in:{x1:V.objX,y1:f84(yObj,1),x2:V.hole.x,y2:oy},
+      out:{x1:V.hole.x,y1:oy,x2:sx,y2:f84(yImg,1)},band:k});
+  }
+  const curve=f84curve(x=>Math.min(230,p.objH*x/u),V.screenMin,V.screenMax);
+  const statusText=(!formsImage
+    ? '✗ 孔太大：各点发出的光在薄膜上大范围重叠，只剩一个亮光斑，不再成烛焰的像。'
+    : s.name+'：烛焰到孔 '+u+'（示意），孔到膜 '+v+'（示意），放大率 m = '+m
+      +'，像高 '+imageH.toFixed(0)+'（示意）；上部的光到膜下部、下部的光到膜上部 ⇒ 倒立实像。'
+      +(p.shape==='round'?'':'像的形状仍是烛焰，与'+s.name+'的形状无关。'))
+    +'（尺寸为'+F84_DEMO+'）';
+  return {kind:'pinhole',hole:v,objH:p.objH,objDist:u,m,imageH,
+    shape:p.shape,shapeName:s.name,holeSmall,formsImage,inverted:formsImage,real:formsImage,
+    showRays:p.showRays,spots,holePt:V.hole,objX:V.objX,screenX:sx,axisY:oy,curve,
+    statusText,rule:PINHOLE_RULE,textbook:PINHOLE_TEXTBOOK,demo:V.demo};
+}
+function pinholeConclusionReady(rec){
+  const rs=Array.isArray(rec)?rec:[],good=rs.filter(r=>r.formsImage);
+  return new Set(good.map(r=>r.hole)).size>=2
+    &&new Set(good.map(r=>r.shape)).size>=2&&rs.some(r=>!r.formsImage);
+}
+
+global.OpticsEngine={trace,traceOne,interact,segmentOf,screenHits,imageInfo,axisOf,mirrorImagePoint,
+  fromAngle,angleOf,sub,add,mul,norm,dot,
+  EYE_RULE,EYE_TEXTBOOK,EYE_VIEW,eyeParams,eyeOf,eyeVergence,eyeNeedA,eyeTargetA,eyeGlassPower,
+  eyeSolve,eyeRange,eyePrescribe,eyeFrame,eyeConclusionReady,
+  LENS_ACTION_RULE,LENS_ACTION_TEXTBOOK,LENS_ACTION_VIEW,lensActionParams,lensActionFrame,lensActionConclusionReady,
+  PROJECTOR_RULE,PROJECTOR_TEXTBOOK,PROJECTOR_VIEW,projectorParams,projectorFrame,projectorConclusionReady,
+  STRAIGHT_TEXTBOOK,STRAIGHT_RULE,STRAIGHT_VIEW,straightLineParams,straightLineFrame,straightLineConclusionReady,
+  DIFFUSE_TEXTBOOK,DIFFUSE_RULE,DIFFUSE_VIEW,diffuseParams,diffuseFrame,diffuseConclusionReady,
+  COIN_TEXTBOOK,COIN_RULE,COIN_VIEW,coinParams,coinFrame,coinConclusionReady,
+  SCATTER_TEXTBOOK,SCATTER_RULE,SCATTER_VIEW,scatterParams,scatterFrame,scatterConclusionReady,
+  REFLECTION_TEXTBOOK,REFLECTION_RULE,REFLECTION_VIEW,reflectionParams,reflectionLawFrame,reflectionLawConclusionReady,
+  MIRROR_TEXTBOOK,MIRROR_RULE,MIRROR_VIEW,mirrorImageParams,mirrorImageFrame,mirrorImageConclusionReady,
+  PINHOLE_TEXTBOOK,PINHOLE_RULE,PINHOLE_VIEW,pinholeParams,pinholeFrame,pinholeConclusionReady};
+})(window);
+</script>
+<script data-inline="optics-elements.js">
+/* =========================================================
+ * OpticsElements — 光学元件的画法层（MVC 的 V）
+ * ---------------------------------------------------------
+ * 物理规则全在 optics-engine.js 的 eyeFrame() 一帧里，本文件只把这一帧画出来。
+ * 实验台页与自由搭建元件库共用同一份 icon()；新增元件只要 registerElement 一行。
+ * 坐标是 960×520 画布的示意位置，不代表真实眼球尺寸，画面上必须标「示意」。
+ * ========================================================= */
+(function(global){
+'use strict';
+
+const TYPES={};
+function registerElement(key,def){TYPES[key]=Object.assign({key},def);return TYPES[key]}
+const f=n=>Number(n).toFixed(1);
+function seg(x1,y1,x2,y2,color,width,dash,flow){
+  return `<line x1="${f(x1)}" y1="${f(y1)}" x2="${f(x2)}" y2="${f(y2)}" stroke="${color}" stroke-width="${width||2}"`
+    +`${dash?' stroke-dasharray="'+dash+'"':''}${flow?' class="ray-flow"':''}/>`;
+}
+function arrow(x1,y1,x2,y2,color,t){
+  const dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy);
+  if(L<24)return '';
+  const ux=dx/L,uy=dy/L,px=-uy,py=ux,k=t==null?0.55:t;
+  const mx=x1+dx*k,my=y1+dy*k;
+  const p=[[mx+ux*9,my+uy*9],[mx-ux*7+px*5,my-uy*7+py*5],[mx-ux*7-px*5,my-uy*7-py*5]];
+  return `<polygon data-ray-arrow="1" points="${p.map(a=>f(a[0])+','+f(a[1])).join(' ')}" fill="${color}" opacity=".95"/>`;
+}
+function text(x,y,s,color,size,anchor,weight){
+  return `<text x="${f(x)}" y="${f(y)}" font-size="${size||13}" fill="${color||'#61708f'}"`
+    +` text-anchor="${anchor||'middle'}"${weight?' font-weight="'+weight+'"':''}>${s}</text>`;
+}
+/* 结构名称：从器材锚点引一条细线到文字，教材眼睛构造图的标法 */
+function tagLine(str,ax,ay,tx,ty,anchor){
+  return seg(ax,ay,tx,ty,'#94a3b8',1)+text(tx+(anchor==='end'?-4:4),ty+4,str,'#475569',12,anchor||'start');
+}
+
+/* ---------- 眼球剖面 + 光路（第 1 种光学元件） ---------- */
+/* 视网膜弧顶点与 retinaX 必须是同一个 x：否则「清晰的像」会画到眼球外面 */
+const G={cy:260,objX:110,glassX:300,lensX:430,globeX:650,globeRX:208,globeRY:150,retinaX:858,pupilH:46};
+function eyeVisionIcon(){
+  return `<g><ellipse cx="46" cy="34" rx="30" ry="24" fill="#f8fafc" stroke="#64748b" stroke-width="2"/>`
+    +`<path d="M22 34 Q30 16 30 34 Q30 52 22 34 Z" fill="#bfdbfe" stroke="#2563eb" stroke-width="2"/>`
+    +`<path d="M72 16 Q88 34 72 52" fill="none" stroke="#dc2626" stroke-width="2.4"/>`
+    +`<line x1="4" y1="34" x2="16" y2="34" stroke="#dc2626" stroke-width="2"/></g>`;
+}
+function eyeVisionPaint(F){
+  const cy=G.cy,retinaX=G.retinaX,lensX=G.lensX,glassX=G.glassX;
+  const objX=G.objX;
+  // 焦点在视网膜前／上／后，只由内核的离焦量决定（像素偏移是课堂示意，不是实测毫米数）
+  const shift=Math.max(-78,Math.min(78,F.dV*18));
+  const focusX=retinaX-shift;
+  const onRetina=F.where==='on';
+  const blurPx=Math.max(0,Math.min(4.5,F.blur*0.42));
+  let h='';
+
+  h+=`<defs>
+    <linearGradient id="ev-sclera" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e2e8f0"/></linearGradient>
+    <radialGradient id="ev-vitreous" cx="55%" cy="50%" r="65%"><stop offset="0" stop-color="#eef6ff"/><stop offset="1" stop-color="#dbeafe"/></radialGradient>
+    <linearGradient id="ev-lens" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".5" stop-color="#bfdbfe"/><stop offset="1" stop-color="#93c5fd"/></linearGradient>
+    <linearGradient id="ev-retina" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fca5a5"/><stop offset="1" stop-color="#ef4444"/></linearGradient>
+    <filter id="ev-blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="${f(blurPx)}"/></filter>
+  </defs>`;
+  h+=`<rect x="0" y="0" width="960" height="520" fill="#ffffff"/>`;
+  h+=`<g data-eye-rig="1">`;
+
+  /* 光轴与刻度 */
+  h+=seg(70,cy,930,cy,'#cbd5e1',1,'5 6');
+  h+=text(924,cy-8,'主光轴','#94a3b8',11,'end');
+
+  /* 物体：E 字视力表（教材说「来自远处某点的光」「来自近处一点的光」） */
+  h+=`<g data-eye-chart="1"><rect x="${objX-34}" y="${cy-96}" width="68" height="192" rx="5" fill="#f8fafc" stroke="#475569" stroke-width="2"/></g>`;
+  for(let i=0;i<5;i++){
+    const sz=30-i*4,y=cy-78+i*36;
+    h+=`<text x="${objX}" y="${y+sz*0.75}" font-size="${sz}" font-weight="700" fill="#1e293b" text-anchor="middle">E</text>`;
+  }
+  h+=text(objX,cy+122,'物体（E 字表）','#475569',12);
+  h+=text(objX,cy+140,isFinite(F.u)?(F.u>=1?F.u.toFixed(1)+' m':Math.round(F.u*100)+' cm'):'远处 ∞','#dc2626',13,'middle','700');
+  const objPy=cy; // 教材说「来自远处某点的光」，光从主光轴上的同一物点发出
+  h+=`<circle cx="${objX+34}" cy="${f(objPy)}" r="4" fill="#dc2626"/>`;
+
+  /* 眼球：巩膜、玻璃体、视网膜、视神经、角膜、虹膜、睫状体、晶状体 */
+  h+=`<ellipse data-eye-vitreous="1" cx="${G.globeX}" cy="${cy}" rx="${G.globeRX}" ry="${G.globeRY}" fill="url(#ev-vitreous)" stroke="url(#ev-sclera)" stroke-width="8"/>`;
+  h+=`<path data-eye-retina="1" data-eye-retina-x="${retinaX}" d="M${G.globeX-40} ${cy-G.globeRY+3} Q${retinaX} ${cy-95} ${retinaX} ${cy} Q${retinaX} ${cy+95} ${G.globeX-40} ${cy+G.globeRY-3}" fill="none" stroke="url(#ev-retina)" stroke-width="9" stroke-linecap="round"/>`;
+  h+=`<path data-eye-nerve="1" d="M${G.globeX+205} ${cy+34} Q${G.globeX+250} ${cy+42} ${G.globeX+270} ${cy+30}" fill="none" stroke="#fca5a5" stroke-width="12" stroke-linecap="round"/>`;
+  h+=`<path data-eye-cornea="1" d="M${lensX-14} ${cy-72} Q${lensX-52} ${cy} ${lensX-14} ${cy+72}" fill="#e0f2fe" fill-opacity=".72" stroke="#0284c7" stroke-width="3"/>`;
+  // 睫状体：调节时收缩画得更鼓，晶状体靠自身弹性变厚
+  const cw=10+F.A*2.4;
+  h+=`<path data-eye-ciliary="1" data-eye-ciliary-w="${f(cw)}" d="M${lensX-2} ${cy-84} q${cw} -8 ${cw} 12 l0 12 q0 20 ${-cw} 12" fill="#fbcfe8" stroke="#db2777" stroke-width="2"/>`;
+  h+=`<path d="M${lensX-2} ${cy+84} q${cw} 8 ${cw} -12 l0 -12 q0 -20 ${-cw} -12" fill="#fbcfe8" stroke="#db2777" stroke-width="2"/>`;
+  h+=`<path data-eye-iris="1" d="M${lensX+2} ${cy-78} L${lensX+2} ${cy-G.pupilH} M${lensX+2} ${cy+G.pupilH} L${lensX+2} ${cy+78}" stroke="#7c3aed" stroke-width="9" stroke-linecap="round"/>`;
+  // 晶状体双凸：厚度随调节量 A 变（教材：放松变薄、收缩变厚）
+  const lw=15+F.lensThick*17;
+  h+=`<path data-eye-lens="1" data-eye-lens-thick="${f(F.lensThick)}" d="M${lensX} ${cy-66} Q${lensX+lw} ${cy} ${lensX} ${cy+66} Q${lensX-lw} ${cy} ${lensX} ${cy-66} Z" fill="url(#ev-lens)" stroke="#2563eb" stroke-width="3"/>`;
+  h+=`<line x1="${lensX+lw*0.3}" y1="${cy-44}" x2="${lensX+lw*0.6}" y2="${cy-10}" stroke="#fff" stroke-width="3" opacity=".8" stroke-linecap="round"/>`;
+
+  /* 眼镜：凹透镜中间薄、凸透镜中间厚，都画在眼睛前面 */
+  if(F.glass!=='none'){
+    const concave=F.glass==='concave';
+    const d=concave
+      ? `M${glassX-9} ${cy-52} Q${glassX+9} ${cy} ${glassX-9} ${cy+52} L${glassX+9} ${cy+52} Q${glassX-9} ${cy} ${glassX+9} ${cy-52} Z`
+      : `M${glassX} ${cy-52} Q${glassX+17} ${cy} ${glassX} ${cy+52} Q${glassX-17} ${cy} ${glassX} ${cy-52} Z`;
+    h+=`<path data-eye-glass="1" data-eye-glass-kind="${F.glass}" d="${d}" fill="#bae6fd" fill-opacity=".8" stroke="#0284c7" stroke-width="2.6"/>`;
+    h+=`<path d="M${glassX-26} ${cy-52} L${glassX-9} ${cy-52} M${glassX-26} ${cy+52} L${glassX-9} ${cy+52}" stroke="#475569" stroke-width="3"/>`;
+    h+=text(glassX,cy+96,F.glass==='concave'?'凹透镜 −'+Math.abs(F.glassDeg)+' 度':'凸透镜 +'+F.glassDeg+' 度','#0284c7',13,'middle','700');
+  }else{
+    h+=`<g data-eye-glass="none" data-eye-glass-kind="none"></g>`;
+    h+=text(glassX,cy+96,'不戴眼镜','#94a3b8',12);
+  }
+
+  /* 光路：物点 → 眼镜 → 晶状体 → 会聚点／视网膜；光线箭头 + 流动 class */
+  const h0=G.pupilH;
+  const k=1+Math.abs(F.glassPower)*0.18;
+  const gScale=F.glassPower<0?1/k:F.glassPower>0?k:1; // 凹透镜入射高度小、凸透镜入射高度大
+  const yL=[-h0,0,h0],yG=yL.map(v=>v*gScale);
+  const ratio=(retinaX-lensX)/(focusX-lensX);
+  const yR=yL.map(v=>v*(1-ratio));
+  h+=`<g data-eye-rays="1" data-eye-focus-where="${F.where}">`;
+  for(let i=0;i<3;i++){
+    const a=[objX+34,objPy],b=[glassX,cy+yG[i]],c=[lensX,cy+yL[i]];
+    h+=seg(a[0],a[1],b[0],b[1],'#dc2626',2,null,true)+arrow(a[0],a[1],b[0],b[1],'#dc2626',0.55);
+    h+=seg(b[0],b[1],c[0],c[1],'#f59e0b',2,null,true)+arrow(b[0],b[1],c[0],c[1],'#f59e0b',0.55);
+    const endX=F.where==='behind'?retinaX:focusX;
+    const endY=F.where==='behind'?cy+yR[i]:cy;
+    h+=seg(c[0],c[1],endX,endY,'#2563eb',2,null,true)+arrow(c[0],c[1],endX,endY,'#2563eb',0.58);
+    if(F.where==='front'){
+      // 焦点后继续发散到视网膜，教材说「到达视网膜时已经不是一点而是模糊光斑」
+      h+=seg(focusX,cy,retinaX,cy+yR[i],'#2563eb',1.6);
+    }
+    if(F.where==='behind'){
+      // 光还没会聚成一点就到了视网膜，之后只画辅助延长线（教材原句的可视化）
+      h+=seg(retinaX,cy+yR[i],focusX,cy,'#2563eb',1.4,'5 5');
+    }
+  }
+  h+='</g>';
+  // 只有凹透镜（发散）才把折射后光线的反向延长线收回物侧表观点；凸透镜不画，避免物理误导
+  if(F.glass==='concave'){
+    const appX=glassX-112,yA=h0*gScale*0.34;
+    h+=`<g data-eye-extension="1">`
+      +seg(glassX,cy-h0*gScale,appX,cy-yA,'#94a3b8',1.2,'4 5')
+      +seg(glassX,cy+h0*gScale,appX,cy+yA,'#94a3b8',1.2,'4 5')
+      +`<circle cx="${appX}" cy="${cy}" r="3" fill="none" stroke="#94a3b8" stroke-width="1.2"/>`
+      +text(appX-4,cy-100,'辅助线（反向延长）· 示意','#94a3b8',10,'end')+`</g>`;
+  }
+
+  /* 会聚点与视网膜上的光斑 */
+  h+=`<circle data-eye-focus="1" data-eye-focus-x="${f(focusX)}" cx="${f(focusX)}" cy="${cy}" r="${onRetina?7:5}" fill="${onRetina?'#16a34a':'#f59e0b'}" stroke="#fff" stroke-width="2"/>`;
+  const spot=Math.min(46,Math.abs(yR[0]));
+  if(onRetina){
+    h+=`<g data-eye-blur-spot="1" data-eye-blur-dots="0"><circle cx="${retinaX}" cy="${cy}" r="6" fill="#16a34a"/></g>`;
+  }else{
+    let dots='';
+    for(let i=-2;i<=2;i++)dots+=`<circle cx="${f(retinaX+2)}" cy="${f(cy+i*spot/2)}" r="3.4" fill="#dc2626" opacity=".8"/>`;
+    h+=`<g data-eye-blur-spot="1" data-eye-blur-dots="5" data-eye-blur-h="${f(spot)}">${dots}</g>`;
+    h+=`<rect x="${retinaX-10}" y="${f(cy-spot-6)}" width="20" height="${f(spot*2+12)}" rx="8" fill="#dc2626" opacity=".13"/>`;
+  }
+  /* 现象文字统一放画布顶部空白区，不压光线、器材与标注；措辞用教材原句 */
+  h+=`<g data-eye-phenomenon="1" data-eye-phenomenon-where="${F.where}">`
+    +text(480,40,F.where==='on'?'像正好成在视网膜上 · 看得清'
+      :F.where==='front'?'像成在视网膜前 · 到达视网膜时是一个模糊的光斑'
+      :'光还没有会聚成一点就到达视网膜 · 形成模糊光斑',
+      F.clear?'#16a34a':'#dc2626',15,'middle','700')
+    +text(480,62,'会聚点在视网膜'+(F.where==='on'?'上':F.where==='front'?'前':'后')
+      +'　凹透镜使光线发散、凸透镜使光线会聚（像素位置为课堂示意）','#64748b',11)
+    +`</g>`;
+
+  /* 教材构造图的六个结构名称，从锚点引线到文字 */
+  h+=`<g data-eye-labels="1">`
+    +tagLine('角膜',lensX-46,cy-70,250,120,'end')
+    +tagLine('晶状体',lensX+lw,cy-6,500,116,'start')
+    +tagLine('睫状体',lensX+cw,cy-84,500,148,'start')
+    +tagLine('虹膜／瞳孔',lensX+2,cy-G.pupilH,500,180,'start')
+    +tagLine('视网膜',retinaX-6,cy-G.globeRY*0.72,760,62,'start')
+    +tagLine('视神经',G.globeX+250,cy+36,830,392,'start')
+    +tagLine('玻璃体',G.globeX+70,cy+96,700,404,'start')
+    +`</g>`;
+
+  /* 右下「眼中所见」：教材说到达视网膜时是模糊的光斑，这里给看得见的结果 */
+  const vx=20,vy=60;
+  h+=`<g data-eye-view="1"><rect x="${vx}" y="${vy-32}" width="170" height="62" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>`
+    +text(vx+8,vy-14,F.clear?'眼中所见 · 清晰':'眼中所见 · 模糊',F.clear?'#16a34a':'#dc2626',12,'start','700')
+    +`<g filter="url(#ev-blur)"><text x="${vx+85}" y="${vy+22}" font-size="34" font-weight="700" fill="#1e293b" text-anchor="middle">E</text></g>`
+    +`<text data-eye-view-blur="${f(blurPx)}" x="${vx+162}" y="${vy+22}" font-size="10" fill="#94a3b8" text-anchor="end">示意</text></g>`;
+
+  h+=`<text data-eye-notice="1" x="20" y="506" font-size="11" fill="#94a3b8">${F.demo}</text>`;
+  h+='</g>';
+  return h;
+}
+
+registerElement('eyeVision',{
+  name:'眼睛与眼镜（眼球剖面）',
+  icon:eyeVisionIcon,
+  paint:eyeVisionPaint,
+  hit:{w:960,h:520}
+});
+
+/* 实验台页只认这一个画法入口：按元件注册表里的 paint 分发，宿主不写画法分支 */
+function paintBoard(F,kind){
+  const t=TYPES[kind||'eyeVision'];
+  return t&&t.paint?t.paint(F):eyeVisionPaint(F);
+}
+function icon(key,ns){
+  const t=TYPES[key];if(!t||!t.icon)return '';
+  const s=t.icon();
+  return ns&&ns!=='ev'?s.replace(/id="ev-/g,'id="'+ns+'-').replace(/url\(#ev-/g,'url(#'+ns+'-'):s;
+}
+
+/* ---------- 5.1 演示：两种透镜对光的作用（第 2 种光学元件） ---------- */
+const LA={cy:270,srcX:110,lensX:430,h:62};
+function lensActionIcon(){
+  return `<g><line x1="2" y1="12" x2="28" y2="12" stroke="#dc2626" stroke-width="2"/>`
+    +`<line x1="2" y1="24" x2="28" y2="24" stroke="#dc2626" stroke-width="2"/>`
+    +`<line x1="2" y1="36" x2="28" y2="36" stroke="#dc2626" stroke-width="2"/>`
+    +`<path d="M32 6 Q44 24 32 42 Q20 24 32 6 Z" fill="#bfdbfe" stroke="#2563eb" stroke-width="2"/>`
+    +`<line x1="44" y1="24" x2="72" y2="24" stroke="#2563eb" stroke-width="2"/>`
+    +`<circle cx="68" cy="24" r="3.5" fill="#f59e0b"/></g>`;
+}
+function lensActionPaint(F){
+  const cy=LA.cy,lx=LA.lensX,h=LA.h;
+  const convex=F.lens==='convex';
+  let s='';
+  s+=`<defs><linearGradient id="la-glass" x1="0" y1="0" x2="1" y2="1">`
+    +`<stop offset="0" stop-color="#ffffff"/><stop offset=".5" stop-color="#bfdbfe"/><stop offset="1" stop-color="#93c5fd"/>`
+    +`</linearGradient><radialGradient id="la-spot"><stop offset="0" stop-color="#fff7c2"/><stop offset="1" stop-color="#fbbf24"/></radialGradient></defs>`;
+  s+=`<rect x="0" y="0" width="960" height="520" fill="#fff"/>`;
+  s+=`<g data-la-rig="1" data-la-lens="${F.lens}" data-la-focus="${F.focusKind}">`;
+  // 主光轴（虚线，不是真实光线，不带流动）
+  s+=seg(50,cy,920,cy,'#cbd5e1',1.4,'6 6')+text(912,cy-9,'主光轴','#94a3b8',11,'end');
+  // 平行光源／太阳光（想想做做）
+  s+=`<g data-la-source="1"><rect x="40" y="${cy-h-22}" width="62" height="${h*2+44}" rx="6" fill="#f1f5f9" stroke="#64748b" stroke-width="2"/></g>`;
+  if(F.ray==='parallel')[-h,0,h].forEach(y=>s+=`<circle cx="${LA.srcX}" cy="${cy+y}" r="3.5" fill="#dc2626"/>`);
+  const srcName=F.sun?'太阳光（平行光）':(F.ray==='parallel'?'平行光源':'光源');
+  const srcNote=F.sun?'想想做做：粗测焦距'
+    :F.ray==='parallel'?'几束平行于主光轴的光'
+    :F.ray==='center'?'过光心的光':(convex?'过物侧焦点的光':'射向虚焦点的光');
+  s+=text(71,cy+h+46,srcName,'#475569',12);
+  s+=text(71,cy+h+64,srcNote,'#94a3b8',10);
+  // 透镜：中间厚／中间薄
+  const lw=26;
+  const lensPath=convex
+    ? `M${lx} ${cy-h-24} Q${lx+lw} ${cy} ${lx} ${cy+h+24} Q${lx-lw} ${cy} ${lx} ${cy-h-24} Z`
+    : `M${lx-lw} ${cy-h-24} Q${lx+2} ${cy} ${lx-lw} ${cy+h+24} L${lx+lw} ${cy+h+24} Q${lx-2} ${cy} ${lx+lw} ${cy-h-24} Z`;
+  s+=`<path data-la-lens-body="1" data-la-shape="${convex?'convex':'concave'}" d="${lensPath}" fill="url(#la-glass)" stroke="#2563eb" stroke-width="3"/>`;
+  s+=`<circle cx="${lx}" cy="${cy}" r="3.5" fill="#475569"/>`;
+  s+=text(lx,cy+h+52,convex?'凸透镜（中间厚、边缘薄）':'凹透镜（中间薄、边缘厚）','#2563eb',12,'middle','700');
+  s+=text(lx-14,cy-14,'O','#475569',13,'end');
+  // 焦点与焦距（凸：实焦点在像侧；凹：虚焦点在物侧）
+  /* 焦点标记要在光屏／白纸之后画：想想做做里焦点正落在白纸上，先画会被纸盖住 */
+  const focusMark=`<g data-la-focus-mark="1" data-la-focus-x="${F.focusX}">`
+    +`<circle cx="${F.focusX}" cy="${cy}" r="${convex?6:5}" fill="${convex?'#f59e0b':'none'}" stroke="${convex?'#b45309':'#94a3b8'}" stroke-width="2"/>`
+    +text(F.screen==='focus'?F.focusX-14:F.focusX,cy-16,convex?'F（焦点）':'F（虚焦点）',
+      convex?'#b45309':'#94a3b8',12,F.screen==='focus'?'end':'middle')
+    +`</g>`;
+  if(convex&&F.screen==='none'){
+    s+=seg(lx+4,cy+h+72,F.focusX,cy+h+72,'#0284c7',1.4)
+      +seg(lx+4,cy+h+66,lx+4,cy+h+78,'#0284c7',1.4)
+      +seg(F.focusX,cy+h+66,F.focusX,cy+h+78,'#0284c7',1.4)
+      +text((lx+F.focusX)/2,cy+h+66,'焦距 f（示意）','#0284c7',11);
+  }
+  // 光线全部来自内核帧；primary 带箭头与流动，extension 只画虚线
+  s+=`<g data-la-rays="1" data-la-ray-mode="${F.ray}">`;
+  F.rays.forEach(r=>{
+    const [x1,y1]=r.from,[x2,y2]=r.to;
+    if(r.kind==='extension')s+=seg(x1,y1,x2,y2,'#94a3b8',1.4,'5 5');
+    else{
+      const col=y1<cy-1?'#dc2626':y1>cy+1?'#2563eb':'#f59e0b';
+      s+=seg(x1,y1,x2,y2,col,2,null,true)+arrow(x1,y1,x2,y2,col,0.55);
+    }
+  });
+  s+='</g>';
+  // 光屏／白纸：想做做里找最小最亮光斑
+  if(F.screen!=='none'){
+    s+=`<g data-la-screen="1" data-la-screen-x="${F.screenX}" data-la-min-bright="${F.minBright?1:0}">`
+      +`<rect x="${F.screenX-8}" y="${cy-110}" width="16" height="220" rx="2" fill="#f8fafc" stroke="#475569" stroke-width="2"/>`
+      +`<rect x="${F.screenX-4}" y="${cy-104}" width="8" height="208" fill="#cbd5e1" opacity=".7"/>`
+      +`<circle cx="${F.screenX+2}" cy="${cy}" r="${F.spotR}" fill="url(#la-spot)" opacity="${F.minBright?1:.55}"/>`
+      +text(F.screenX,cy-124,F.sun?'白纸':'光屏','#475569',12)
+      +text(F.screenX,cy+138,F.minBright?'很小、很亮的光斑（焦点）':'光斑比焦点处大、不够亮','#b45309',11)
+      +`</g>`;
+  }else s+=`<g data-la-screen="none"></g>`;
+  s+=focusMark;
+  /* 课本：凸透镜两侧各有一个焦点、两侧焦距相等；「过焦点的光」用的是物侧那个 */
+  if(F.needOtherFocus)s+=`<g data-la-focus-other="1" data-la-focus-other-x="${F.otherFocusX}">`
+    +`<circle cx="${F.otherFocusX}" cy="${cy}" r="5" fill="none" stroke="#b45309" stroke-width="2"/>`
+    +text(F.otherFocusX,cy+30,'F（物侧焦点，两侧焦距相等）','#b45309',11)
+    +`</g>`;
+  // 现象文字用教材原句
+  s+=`<g data-la-phenomenon="1">`
+    +text(480,40,convex?'凸透镜对光有会聚作用，又叫会聚透镜':'凹透镜对光有发散作用，又叫发散透镜',
+      convex?'#b45309':'#0284c7',15,'middle','700')
+    +text(480,62,convex?`焦点 F · 焦距 f · ${F.specName} · 焦距越小，会聚作用越强`
+      :'发散光的反向延长线相交于主光轴上的虚焦点 F（虚线是辅助线，不是真实光线）','#64748b',11)
+    +`</g>`;
+  s+=`<g data-la-labels="1">`
+    +tagLine('光心 O',lx,cy,lx-90,cy-118,'end')
+    +(convex?tagLine('焦点 F',F.focusX,cy-8,F.focusX+40,cy-70,'start'):'')
+    +tagLine('透镜',lx+lw,cy-40,560,100,'start')
+    +`</g>`;
+  s+=`<text data-la-notice="1" x="20" y="506" font-size="11" fill="#94a3b8">${F.demo}</text>`;
+  s+='</g>';
+  return s;
+}
+registerElement('lensAction',{name:'平行光与两种透镜演示装置',icon:lensActionIcon,paint:lensActionPaint});
+
+/* ---------- 5.2 演示：观察投影仪（第 3 种光学元件） ---------- */
+function projectorIcon(){
+  return `<g><rect x="18" y="30" width="30" height="6" fill="#fbbf24" stroke="#b45309"/>`
+    +`<path d="M24 20 Q33 12 42 20 Q33 28 24 20" fill="#bfdbfe" stroke="#2563eb" stroke-width="2"/>`
+    +`<line x1="33" y1="12" x2="33" y2="4" stroke="#0284c7" stroke-width="2"/>`
+    +`<line x1="33" y1="4" x2="52" y2="4" stroke="#0284c7" stroke-width="2" transform="rotate(45 33 4)"/>`
+    +`<rect x="58" y="6" width="8" height="28" fill="#e2e8f0" stroke="#475569"/></g>`;
+}
+function projectorPaint(F){
+  const ax=330,filmY=430,mirrorY=150;
+  let s='';
+  s+=`<defs><linearGradient id="pj-lens" x1="0" y1="0" x2="1" y2="0">`
+    +`<stop offset="0" stop-color="#ffffff"/><stop offset=".5" stop-color="#bfdbfe"/><stop offset="1" stop-color="#93c5fd"/>`
+    +`</linearGradient><linearGradient id="pj-screen" x1="0" y1="0" x2="1" y2="0">`
+    +`<stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e2e8f0"/></linearGradient></defs>`;
+  s+=`<rect x="0" y="0" width="960" height="520" fill="#fff"/>`;
+  s+=`<g data-pj-rig="1" data-pj-mirror="${F.mirror}" data-pj-film="${F.film}" data-pj-lens-dist="${F.lensDist}">`;
+  // 教材现象文字：取下平面镜的第一步不该还写着「平面镜改变光的传播方向」
+  s+=`<g data-pj-phenomenon="1" data-pj-step="${F.mirror==='on'?'mirror':'ceiling'}">`
+    +text(480,38,F.mirror==='on'
+      ?'投影片经凸透镜成倒立、放大的实像，平面镜改变光的传播方向'
+      :'取下平面镜：投影片经凸透镜在天花板上成倒立、放大的实像','#b45309',15,'middle','700')
+    +text(480,60,`${F.filmName} · ${F.lensName} · 放大 ${F.m} 倍 · 像距 ${F.v}（示意）`,'#64748b',11)
+    +`</g>`;
+  // 装置：光源 → 凹面镜 → 螺纹透镜（聚光）→ 载物台投影片 → 凸透镜镜头
+  s+=`<g data-pj-device="1">`;
+  s+=`<ellipse cx="${ax}" cy="468" rx="70" ry="10" fill="#fde68a" opacity=".8"/>`;
+  s+=`<path d="M${ax-64} 462 Q${ax} 486 ${ax+64} 462" fill="none" stroke="#f59e0b" stroke-width="3"/>`;
+  s+=text(ax+82,474,'凹面镜（增强照在投影片上的光）','#b45309',11,'start');
+  s+=`<rect x="${ax-70}" y="448" width="140" height="10" rx="3" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.6"/>`;
+  [-40,-20,0,20,40].forEach(o=>s+=`<path d="M${ax+o-5} 448 Q${ax+o} 440 ${ax+o+5} 448" fill="none" stroke="#0284c7" stroke-width="1.2"/>`);
+  s+=text(ax+82,456,'螺纹透镜（聚光）','#0284c7',11,'start');
+  s+=`<rect x="${ax-72}" y="${filmY}" width="144" height="9" rx="2" fill="#cbd5e1" stroke="#475569" stroke-width="1.6"/>`;
+  s+=text(ax-84,filmY+6,'载物台','#475569',11,'end');
+  s+=`</g>`;
+  // 投影片：正放／倒放的箭头，倒放时屏幕上的像才正立
+  const up=F.film==='inverted'?-1:1;
+  /* 倒放只是把投影片翻个面，箭头仍在载物台上方，不能画到螺纹透镜里去 */
+  const inv=up<0,tip=inv?filmY:filmY-30,shoulder=inv?filmY-16:filmY-14,tail=inv?filmY-30:filmY;
+  s+=`<g data-pj-film-mark="1" data-pj-film-dir="${up}">`
+    +`<path d="M${ax} ${tip} L${ax-13} ${shoulder} L${ax-5} ${shoulder} L${ax-5} ${tail} L${ax+5} ${tail} L${ax+5} ${shoulder} L${ax+13} ${shoulder} Z" fill="#dc2626" stroke="#991b1b" stroke-width="1.5"/>`
+    +text(ax+84,filmY-8,F.filmName,'#dc2626',12,'start','700')
+    +`</g>`;
+  // 凸透镜镜头（上下伸缩真的改物距）
+  s+=`<g data-pj-lens="1" data-pj-lens-y="${F.lensY}">`
+    +`<path d="M${ax-58} ${F.lensY} Q${ax} ${F.lensY-16} ${ax+58} ${F.lensY} Q${ax} ${F.lensY+16} ${ax-58} ${F.lensY} Z" fill="url(#pj-lens)" stroke="#2563eb" stroke-width="2.6"/>`
+    +text(ax-70,F.lensY+4,'凸透镜（镜头）','#2563eb',11,'end')
+    +`</g>`;
+  // 光路全部来自内核帧：三个物点各两条孔径光线，按 band 分色，反射前后连成一条折线
+  const tone=['#dc2626','#f59e0b','#2563eb'];
+  s+=`<g data-pj-rays="1" data-pj-out-rays="${F.mirrorRays}" data-pj-ceiling-rays="${F.ceilingRays}">`;
+  F.rays.forEach(r=>{
+    const [x1,y1]=r.from,[x2,y2]=r.to;
+    const col=r.stage==='source'?'#f59e0b':tone[r.band+1];
+    /* 多路光线若沿用 8 14 的碎虚线，19 段会糊成一片；这里把流动段拉长成「长线＋短间隔」，
+     * 方向箭头只给射向像面的那一段，避免每个折点都插一个箭头。 */
+    s+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${col}" stroke-width="${r.stage==='out'?2:1.5}"`
+      +` class="ray-flow" style="stroke-dasharray:20 9"/>`
+      +(r.stage==='out'||r.stage==='ceiling'?arrow(x1,y1,x2,y2,col,0.62):'');
+  });
+  s+='</g>';
+  // 45° 平面镜：装回时折向屏幕，取下时露出天花板
+  if(F.mirror==='on'){
+    s+=`<g data-pj-mirror="1">`
+      +`<line x1="${ax-44}" y1="${mirrorY+44}" x2="${ax+44}" y2="${mirrorY-44}" stroke="#64748b" stroke-width="7" stroke-linecap="round"/>`
+      +`<line x1="${ax-44}" y1="${mirrorY+44}" x2="${ax+44}" y2="${mirrorY-44}" stroke="#e2e8f0" stroke-width="2.5"/>`
+      +text(ax+62,mirrorY-52,'平面镜（改变光的传播方向）','#475569',11,'start')
+      +`</g>`;
+    // 屏幕（相当于光屏）随像距左右移动
+    s+=`<g data-pj-screen="1" data-pj-screen-x="${F.screenX}" data-pj-screen-rays="${F.mirrorRays}">`
+      +`<rect x="${F.screenX}" y="50" width="16" height="340" rx="2" fill="url(#pj-screen)" stroke="#475569" stroke-width="2"/>`
+      +text(F.screenX+26,96,'屏幕','#475569',11,'start')
+      +`</g>`;
+    // 屏幕上的像：中心就是反射后的水平光轴，半高与三组会聚点的分布同源
+    const iUp=F.screenUpright?1:-1;   // 屏幕竖直，箭头朝上为「正立」
+    const cyImg=F.imageY,hh=F.imageH/2;
+    s+=`<g data-pj-image="1" data-pj-image-h="${F.imageH}" data-pj-image-y="${cyImg}" data-pj-image-upright="${F.screenUpright?1:0}">`
+      +`<path d="M${F.screenX-14} ${cyImg-hh*iUp} L${F.screenX-30} ${cyImg-hh*0.55*iUp} L${F.screenX-21} ${cyImg-hh*0.55*iUp} L${F.screenX-21} ${cyImg+hh*iUp} L${F.screenX-7} ${cyImg+hh*iUp} L${F.screenX-7} ${cyImg-hh*0.55*iUp} L${F.screenX+2} ${cyImg-hh*0.55*iUp} Z" fill="#ea580c" stroke="#fff" stroke-width="2" opacity=".95"/>`
+      +text(F.screenX-14,cyImg+hh+26,F.screenUpright?'屏幕上的像：正立、放大':'屏幕上的像：倒立、放大','#b45309',11,'middle','700')
+      +`</g>`;
+  }else{
+    const ceilY=OpticsEngine.PROJECTOR_VIEW.ceilingY;
+    s+=`<g data-pj-ceiling="1" data-pj-ceiling-y="${ceilY}"><line x1="120" y1="${ceilY}" x2="620" y2="${ceilY}" stroke="#94a3b8" stroke-width="5"/>`
+      +text(370,ceilY-10,'天花板（取下平面镜后像落在这里）','#475569',12)
+      +`<rect x="${ax-F.imageH/2}" y="${ceilY+6}" width="${F.imageH}" height="${Math.max(30,F.imageH*0.6)}" rx="4" fill="#fef3c7" stroke="#f59e0b" stroke-width="2"/>`
+      +text(ax+F.imageH/2+14,ceilY+6+F.imageH*0.35,'清晰的像：观察像的大小、正倒','#b45309',11,'start')
+      +`</g>`;
+  }
+  /* 三色会聚点最后画，压在屏幕白边／橙色像箭头／天花板像框之上，
+   * 学生才看得见「每组两条光线各自会聚成一个像点」，不是贴在光路上的装饰。 */
+  s+=`<g data-pj-focus-points="1">`+F.imagePoints.map(pt=>
+    `<circle data-pj-focus-point="${pt.band}" cx="${pt.x}" cy="${pt.y}" r="4.5" fill="${tone[pt.band+1]}" stroke="#fff" stroke-width="1.5"/>`).join('')+`</g>`;
+  s+=`<g data-pj-labels="1">`
+    +tagLine('镜头相当于凸透镜',ax+58,F.lensY,520,F.lensY+46,'start')
+    +`</g>`;
+  /* 示意说明按两行写，长句不会被右边界裁掉 */
+  const nd=F.demo,n1=nd.slice(0,60),n2=nd.slice(60);
+  s+=`<g data-pj-notice="1">`+text(20,500,n1,'#94a3b8',11,'start')+text(20,514,n2,'#94a3b8',11,'start')+`</g>`;
+  s+='</g>';
+  return s;
+}
+registerElement('projector',{name:'投影仪成像原理演示装置',icon:projectorIcon,paint:projectorPaint});
+
+
+/* ---------- 第八十三节：第四章三套教材装置（MVC 的 V 层） ----------
+ * 只画 optics-engine.js 给的那一帧：光线、器材、遮挡、虚像都由帧里的数值决定。
+ * 三行 registerElement；实验台页和自由搭建元件库共用同一份 paint()/icon()。 */
+
+function stIcon(){
+  return `<g><rect x="6" y="10" width="60" height="44" rx="3" fill="#dbeafe" stroke="#64748b" stroke-width="2"/>`
+    +`<line x1="6" y1="10" x2="66" y2="10" stroke="#2563eb" stroke-width="2"/>`
+    +`<line x1="2" y1="22" x2="70" y2="22" stroke="#dc2626" stroke-width="2"/>`
+    +`<line x1="2" y1="34" x2="70" y2="34" stroke="#dc2626" stroke-width="2"/>`
+    +`<line x1="2" y1="46" x2="70" y2="46" stroke="#dc2626" stroke-width="2"/></g>`;
+}
+function stArrowOn(pts,color){
+  const k=Math.max(1,Math.floor(pts.length*0.55));
+  return arrow(pts[k-1][0],pts[k-1][1],pts[k][0],pts[k][1],color,0.5);
+}
+function straightLinePaint(F){
+  const V=OpticsEngine.STRAIGHT_VIEW;
+  const side=F.sideEntry,glass=F.medium==='glass';
+  const fill=glass?'url(#st-glass)':(F.medium==='sugarUneven'?'url(#st-sugar)':'url(#st-water)');
+  let s=`<g data-st-rig="1" data-st-uniform="${F.uniform?1:0}" data-st-step="${F.step}"`
+    +` data-st-medium="${F.medium}" data-st-bend="${F.bend}" data-st-angle="${F.angle}"`
+    +` data-st-air-rays="${F.airRays.length}" data-st-medium-rays="${F.mediumRays.length}"`
+    +` data-st-ref-rays="${F.referenceRays.length}" data-st-exit-rays="${F.exitRays.length}"`
+    +` data-st-refract="${F.refractAngle}">`;
+  s+=`<defs>`
+    +`<linearGradient id="st-water" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eff6ff"/><stop offset="1" stop-color="#bfdbfe"/></linearGradient>`
+    +`<linearGradient id="st-glass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="0.5" stop-color="#e0f2fe"/><stop offset="1" stop-color="#bae6fd"/></linearGradient>`
+    +`<linearGradient id="st-sugar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eff6ff"/><stop offset="1" stop-color="#fcd34d"/></linearGradient>`
+    +`<linearGradient id="st-metal" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#94a3b8"/><stop offset="1" stop-color="#475569"/></linearGradient>`
+    +`</defs>`;
+  s+=text(24,32,'想想做做 探究光的直线传播 · 人教版 2024 八上 4.1','#1e293b',16,'start','700');
+  s+=text(24,54,F.stepName+'；'+F.mediumName+'；激光'+(side?'从侧壁水平照射':'从上方斜射，入射 '+F.angle+'°'),'#64748b',11,'start');
+  /* 器材：玻璃水槽／玻璃砖 */
+  if(glass){
+    s+=`<rect x="280" y="170" width="380" height="170" rx="4" fill="${fill}" stroke="#64748b" stroke-width="3"/>`;
+    s+=text(690,152,'玻璃砖（磨砂面让光路看得见）','#475569',11,'start');
+    s+=seg(280,340,660,340,'#64748b',3);
+    s+=text(655,358,'下表面','#64748b',11,'end');
+  }else{
+    s+=`<rect x="${V.tankX}" y="${V.surfaceY}" width="${V.tankW}" height="${V.bottomY-V.surfaceY}" rx="3" fill="${fill}" stroke="#64748b" stroke-width="3"/>`;
+    s+=seg(V.tankX,V.surfaceY,V.tankX+V.tankW,V.surfaceY,'#2563eb',2);
+    s+=text(V.tankX+8,V.surfaceY-8,'介质表面','#2563eb',11,'start');
+    if(F.medium==='sugarUneven'){
+      for(let k=1;k<6;k++){
+        const y=V.surfaceY+(V.bottomY-V.surfaceY)*k/6;
+        s+=seg(V.tankX+3,y,V.tankX+V.tankW-3,y,'#b45309',1,'4 6');
+      }
+      s+=text(V.tankX+V.tankW-10,V.bottomY-12,'下层浓、上层淡（没搅匀）','#92400e',11,'end');
+    }
+    s+=text(V.tankX+V.tankW/2,V.bottomY+24,'玻璃水槽','#475569',12);
+  }
+  /* 空气中入射段 + 激光笔 */
+  F.airRays.forEach(r=>{
+    s+=seg(r.from[0],r.from[1],r.to[0],r.to[1],'#f59e0b',2.5,null,true)
+      +arrow(r.from[0],r.from[1],r.to[0],r.to[1],'#f59e0b',0.62);
+    s+=`<rect x="${r.from[0]-5}" y="${r.from[1]-9}" width="26" height="9" rx="2" fill="url(#st-metal)" stroke="#334155" stroke-width="1"/>`;
+  });
+  if(side){
+    V.sideY.forEach(y=>{
+      s+=`<rect x="${V.tankX-26}" y="${y-5}" width="26" height="10" rx="2" fill="url(#st-metal)" stroke="#334155" stroke-width="1"/>`;
+    });
+    s+=text(V.tankX-6,212,'激光笔（侧壁水平照射）','#475569',11,'end');
+  }
+  /* 对照：如果介质均匀，本该走这条直线 */
+  F.referenceRays.forEach(r=>{
+    s+=seg(r.from[0],r.from[1],r.to[0],r.to[1],'#94a3b8',1.5,'6 6');
+  });
+  if(F.referenceRays.length)s+=text(740,200,'灰虚线：若均匀的直线（对照）','#94a3b8',10.5,'start');
+  /* 介质内部真实径迹：按射线方程／Snell 逐段推进的折线 */
+  F.mediumRays.forEach(r=>{
+    const pts=r.points.map(p=>f(p[0])+','+f(p[1])).join(' ');
+    s+=`<polyline data-st-ray="${r.band}" data-st-ray-bend="${r.bend}" points="${pts}" fill="none"`
+      +` stroke="#dc2626" stroke-width="2.6" class="ray-flow" style="stroke-dasharray:20 9"/>`;
+    s+=stArrowOn(r.points,'#dc2626');
+    s+=`<circle cx="${f(r.points[r.points.length-1][0])}" cy="${f(r.points[r.points.length-1][1])}" r="3" fill="#dc2626"/>`;
+  });
+  F.exitRays.forEach(r=>{
+    s+=seg(r.from[0],r.from[1],r.to[0],r.to[1],'#2563eb',2.5,null,true)
+      +arrow(r.from[0],r.from[1],r.to[0],r.to[1],'#2563eb',0.6);
+  });
+  if(glass)s+=text(930,452,'出射光与入射光平行','#2563eb',11,'end');
+  /* 法线、入射角／折射角只在上方斜射时标注 */
+  if(!side){
+    const x=V.centerX;
+    s+=seg(x,V.surfaceY-58,x,V.surfaceY+58,'#64748b',1.2,'5 5');
+    s+=text(x+8,V.surfaceY-48,'法线','#64748b',11,'start');
+    s+=text(x-58,V.surfaceY-22,'i = '+F.angle+'°','#b45309',12,'end');
+    s+=text(x+58,V.surfaceY+40,'r = '+F.refractAngle+'°','#dc2626',12,'start');
+  }
+  /* 现象卡：直／弯与教材结论分开写，不印成学生要抄的答案 */
+  s+=`<rect x="700" y="410" width="238" height="100" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>`;
+  s+=text(714,430,'这一步看到什么','#334155',12,'start','700');
+  s+=text(714,452,F.uniform?'三束光的径迹都是直的':'三束水平光的径迹弯了','#dc2626',12,'start','700');
+  s+=text(714,474,'末端偏离直线 '+F.bend+' 像素（示意）','#475569',11,'start');
+  s+=text(714,496,'i '+F.angle+'° → r '+F.refractAngle+'°（Snell）','#475569',11,'start');
+  const d=F.demo,n1=d.slice(0,58),n2=d.slice(58,116),n3=d.slice(116);
+  s+=`<g data-st-notice="1">`+text(20,486,n1,'#94a3b8',11,'start')+text(20,502,n2,'#94a3b8',11,'start')
+    +text(20,516,n3,'#94a3b8',11,'start')+`</g>`;
+  return s+'</g>';
+}
+registerElement('straightLine',{name:'光的直线传播演示装置（水槽／玻璃砖／浓糖水）',icon:stIcon,paint:straightLinePaint,hit:{w:960,h:520}});
+
+function dfIcon(){
+  return `<g><line x1="6" y1="46" x2="72" y2="46" stroke="#64748b" stroke-width="3"/>`
+    +`<line x1="16" y1="8" x2="42" y2="46" stroke="#f59e0b" stroke-width="2"/>`
+    +`<line x1="34" y1="8" x2="60" y2="46" stroke="#f59e0b" stroke-width="2"/>`
+    +`<line x1="42" y1="46" x2="68" y2="8" stroke="#dc2626" stroke-width="2"/>`
+    +`<line x1="60" y1="46" x2="86" y2="8" stroke="#dc2626" stroke-width="2"/></g>`;
+}
+function dfEye(x,y,on,label,anchor){
+  return `<g${on?' data-df-eye-on="1"':''} opacity="${on?1:0.45}">`
+    +`<ellipse cx="${f(x)}" cy="${f(y)}" rx="15" ry="9" fill="#fff" stroke="#334155" stroke-width="1.8"/>`
+    +`<circle cx="${f(x)}" cy="${f(y)}" r="4" fill="${on?'#2563eb':'#94a3b8'}"/>`
+    +`<rect x="${f(x-52)}" y="${f(y-29)}" width="104" height="18" rx="3" fill="#fff"/>`
+    +text(x,y-16,label,on?'#1d4ed8':'#94a3b8',11,anchor||'middle',on?'700':'400')+`</g>`;
+}
+function diffusePaint(F){
+  const V=OpticsEngine.DIFFUSE_VIEW;
+  let s=`<g data-df-rig="1" data-df-surface="${F.surface}" data-df-rough="${F.rough?1:0}"`
+    +` data-df-view="${F.view}" data-df-angle="${F.angle}" data-df-in-rays="${F.incidentRays.length}"`
+    +` data-df-out-rays="${F.reflectedRays.length}" data-df-spread="${F.spread}"`
+    +` data-df-law="${F.lawOK?1:0}" data-df-glare="${F.glare?1:0}" data-df-dark="${F.dark?1:0}"`
+    +` data-df-seen-from-all="${F.seenFromAll?1:0}">`;
+  s+=`<defs><linearGradient id="df-body" x1="0" y1="0" x2="0" y2="1">`
+    +`<stop offset="0" stop-color="#e2e8f0"/><stop offset="1" stop-color="#94a3b8"/></linearGradient>`
+    +`<linearGradient id="df-paper" x1="0" y1="0" x2="0" y2="1">`
+    +`<stop offset="0" stop-color="#fffbeb"/><stop offset="1" stop-color="#fde68a"/></linearGradient></defs>`;
+  s+=text(24,32,'镜面反射和漫反射 · 人教版 2024 八上 4.2','#1e293b',16,'start','700');
+  s+=text(24,54,F.surfaceName+'；'+F.viewName+'；入射角 '+F.angle+'°','#64748b',11,'start');
+  /* 器材：表面本体与微观凹凸 */
+  const L=V.left-40,R=V.right+40,path=F.facets.map((fc,i)=>(i?'L':'M')+f(fc.a[0])+' '+f(fc.a[1])).join(' ')
+    +' L'+f(F.facets[F.facets.length-1].b[0])+' '+f(F.facets[F.facets.length-1].b[1]);
+  s+=`<path d="${path} L${R} 420 L${L} 420 Z" fill="${F.rough?'url(#df-paper)':'url(#df-body)'}" stroke="none"/>`;
+  s+=`<path data-df-surface-line="1" d="${path}" fill="none" stroke="${F.rough?'#b45309':'#475569'}"`
+    +` stroke-width="${F.rough?2.6:5}" stroke-linejoin="round"/>`;
+  if(!F.rough){
+    for(let x=L+8;x<R;x+=22)s+=seg(x,V.surfaceY-1,x-9,V.surfaceY-11,'#94a3b8',1);
+    s+=text(L+14,V.surfaceY+34,'平整光滑（各点法线平行）','#475569',11,'start');
+  }else{
+    s+=text(L+14,V.surfaceY+34,'显微镜下凹凸不平（各点法线方向不同）','#92400e',11,'start');
+  }
+  /* 每束入射光与反射光；短虚线是入射点的局部法线 */
+  F.incidentRays.forEach((r,i)=>{
+    s+=seg(r.from[0],r.from[1],r.to[0],r.to[1],'#f59e0b',2.3,null,true)
+      +arrow(r.from[0],r.from[1],r.to[0],r.to[1],'#f59e0b',0.62);
+    const out=F.reflectedRays[i];
+    if(!out)return;
+    const col=F.rough?'#dc2626':'#2563eb';
+    s+=`<line data-df-out-ray="${i}" data-df-angle-in="${r.angleIn}" data-df-angle-out="${out.angleOut}"`
+      +` x1="${f(out.from[0])}" y1="${f(out.from[1])}" x2="${f(out.to[0])}" y2="${f(out.to[1])}"`
+      +` stroke="${col}" stroke-width="2.3" class="ray-flow" style="stroke-dasharray:20 9"/>`;
+    s+=arrow(out.from[0],out.from[1],out.to[0],out.to[1],col,0.58);
+    const fc=F.facets[out.facet];
+    if(fc){
+      const n=fc.n;
+      s+=`<line data-df-normal="${i}" x1="${f(out.from[0])}" y1="${f(out.from[1])}"`
+        +` x2="${f(out.from[0]-n[0]*34)}" y2="${f(out.from[1]-n[1]*34)}"`
+        +` stroke="#64748b" stroke-width="1.1" stroke-dasharray="4 4"/>`;
+      if(i===2)s+=text(out.from[0]-n[0]*40,out.from[1]-n[1]*40-4,'法线 n','#64748b',10,'middle');
+    }
+  });
+  s+=`<g data-df-normals="1" data-df-normal-count="${F.incidentRays.length}"></g>`;
+  /* 观察者：迎着反射光／侧面／各方向 */
+  s+=dfEye(F.observers.toward[0],F.observers.toward[1],F.view==='toward','迎着反射光');
+  s+=dfEye(F.observers.side[0],F.observers.side[1],F.view==='side','从侧面');
+  F.aroundPts.forEach((p,i)=>{
+    s+=`<circle data-df-around="${i}" cx="${f(p[0])}" cy="${f(p[1])}" r="${F.view==='around'?5:3}"`
+      +` fill="${F.view==='around'?'#2563eb':'#cbd5e1'}" stroke="#64748b" stroke-width="1"/>`;
+  });
+  if(F.view==='around')s+=text(480,66,'从各个方向看（五个观察点）','#1d4ed8',11,'middle','700');
+  /* 现象卡：只写观察结果，不把结论句印成答案 */
+  s+=`<rect x="700" y="428" width="238" height="88" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>`;
+  s+=text(714,448,'这一步看到什么','#334155',12,'start','700');
+  const feel=F.glare?'迎着反射光很刺眼':F.dark?'从侧面看比较暗':F.rough?'各方向都被照亮，不刺眼':'只在反射方向看得见';
+  s+=text(714,470,feel,F.glare?'#dc2626':'#1d4ed8',12,'start','700');
+  s+=text(714,490,'反射方向分布 '+F.spread+'°（示意）','#475569',11,'start');
+  s+=text(714,508,'入射＝反射：误差 '+F.maxLawError+'°','#475569',11,'start');
+  const d=F.demo,n1=d.slice(0,58),n2=d.slice(58);
+  s+=`<g data-df-notice="1">`+text(20,486,n1,'#94a3b8',11,'start')+text(20,502,n2,'#94a3b8',11,'start')+`</g>`;
+  return s+'</g>';
+}
+registerElement('diffuse',{name:'镜面反射与漫反射演示装置（平行光／微面／观察方向）',icon:dfIcon,paint:diffusePaint,hit:{w:960,h:520}});
+
+function crIcon(){
+  return `<g><path d="M8 14 L64 14 L56 48 L16 48 Z" fill="#f1f5f9" stroke="#64748b" stroke-width="2"/>`
+    +`<rect x="8" y="26" width="56" height="22" fill="#bfdbfe"/>`
+    +`<ellipse cx="28" cy="44" rx="7" ry="3" fill="#f59e0b" stroke="#b45309"/>`
+    +`<line x1="28" y1="44" x2="60" y2="26" stroke="#dc2626" stroke-width="2"/>`
+    +`<line x1="60" y1="26" x2="86" y2="8" stroke="#2563eb" stroke-width="2"/></g>`;
+}
+function coinPaint(F){
+  const V=OpticsEngine.COIN_VIEW,c=V.coin,e=V.eye;
+  const bowl=`M${V.left} ${V.rimY} L${V.bottomLeft} ${V.bottomY} L${V.bottomRight} ${V.bottomY} L${V.right} ${V.rimY}`;
+  let s=`<g data-cr-rig="1" data-cr-water="${F.water}" data-cr-eye="${F.eye}"`
+    +` data-cr-visible="${F.visible?1:0}" data-cr-blocked="${F.blockedByRim?1:0}"`
+    +` data-cr-rise="${F.rise}" data-cr-i="${F.iDeg==null?'':F.iDeg}" data-cr-r="${F.rDeg==null?'':F.rDeg}"`
+    +` data-cr-water-y="${F.waterY}" data-cr-virtual="${F.dashedBack?1:0}">`;
+  s+=`<defs>`
+    +`<linearGradient id="cr-bowl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#cbd5e1"/></linearGradient>`
+    +`<linearGradient id="cr-water" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dbeafe"/><stop offset="1" stop-color="#93c5fd"/></linearGradient>`
+    +`<radialGradient id="cr-coin"><stop offset="0" stop-color="#fde68a"/><stop offset="1" stop-color="#d97706"/></radialGradient>`
+    +`<clipPath id="cr-bowl-clip"><path d="${bowl} Z"/></clipPath>`
+    +`</defs>`;
+  s+=text(24,32,'问题 让硬币出现（想想议议 茶碗藏硬币）· 人教版 2024 八上 4.4','#1e293b',16,'start','700');
+  s+=text(24,54,F.eyeName+'；水位 '+F.water+'%；（眼睛与杯子的位置保持不变）','#64748b',11,'start');
+  /* 碗：碗沿＋碗壁 */
+  s+=`<path d="${bowl} Z" fill="url(#cr-bowl)" stroke="#475569" stroke-width="3"/>`;
+  s+=seg(V.left-12,V.rimY,V.right+12,V.rimY,'#475569',4);
+  s+=text(V.left-16,V.rimY-8,'碗沿','#475569',12,'end');
+  /* 水：只画在碗内（clipPath），水位由内核一帧给出 */
+  if(F.water>0){
+    s+=`<g clip-path="url(#cr-bowl-clip)">`
+      +`<rect x="${V.left-10}" y="${f(F.waterY)}" width="${V.right-V.left+20}" height="${V.bottomY-F.waterY+4}" fill="url(#cr-water)" opacity=".78"/>`
+      +`</g>`;
+    s+=`<line data-cr-surface="1" x1="${V.bottomLeft}" y1="${f(F.waterY)}" x2="${V.bottomRight}" y2="${f(F.waterY)}"`
+      +` stroke="#2563eb" stroke-width="2"/>`;
+    s+=text(V.right+16,F.waterY-6,'水面','#2563eb',11,'start');
+  }
+  /* 硬币与它的虚像 */
+  s+=`<ellipse cx="${c.x}" cy="${c.y}" rx="${c.r}" ry="5" fill="url(#cr-coin)" stroke="#b45309" stroke-width="1.5"/>`;
+  s+=text(c.x-26,c.y+20,'硬币','#b45309',11,'end');
+  if(F.dashedBack&&F.visible){
+    s+=`<ellipse data-cr-virtual-coin="1" cx="${c.x}" cy="${f(F.virtualY)}" rx="${c.r}" ry="5"`
+      +` fill="none" stroke="#2563eb" stroke-width="2" stroke-dasharray="5 4"/>`;
+    s+=text(c.x-26,F.virtualY+4,'看起来变浅的虚像','#2563eb',11,'end');
+  }
+  /* 眼睛 */
+  s+=`<g data-cr-eye-icon="1"><ellipse cx="${e.x}" cy="${F.eyeY}" rx="19" ry="11" fill="#fff" stroke="#334155" stroke-width="2"/>`
+    +`<circle cx="${e.x-4}" cy="${F.eyeY}" r="5" fill="#2563eb"/></g>`;
+  s+=text(e.x,F.eyeY-20,'眼睛（保持位置不变）','#334155',11,'middle');
+  /* 空碗或水位不够：直线被碗沿挡住 */
+  if(!F.visible){
+    const A=F.directLine.from,B=F.directLine.to;
+    s+=`<line data-cr-direct="1" x1="${f(A[0])}" y1="${f(A[1])}" x2="${f(B[0])}" y2="${f(B[1])}"`
+      +` stroke="#94a3b8" stroke-width="2" stroke-dasharray="8 6"/>`;
+    const hitY=F.directAtRim;
+    s+=`<g data-cr-block="1"><circle cx="${V.right}" cy="${f(hitY)}" r="8" fill="none" stroke="#dc2626" stroke-width="2"/>`
+      +seg(V.right-6,hitY-6,V.right+6,hitY+6,'#dc2626',2)
+      +seg(V.right-6,hitY+6,V.right+6,hitY-6,'#dc2626',2)+`</g>`;
+    s+=text(V.right+16,hitY+20,'被碗沿挡住（光沿直线传播）','#dc2626',11,'start');
+  }
+  /* 真实折射光路：水中段 → 水面折射段 → 反向延长虚线 */
+  if(F.waterSegment){
+    const a=F.waterSegment;
+    s+=`<line data-cr-water-seg="1" x1="${f(a.from[0])}" y1="${f(a.from[1])}" x2="${f(a.to[0])}" y2="${f(a.to[1])}"`
+      +` stroke="#dc2626" stroke-width="2.8" class="ray-flow" style="stroke-dasharray:20 9"/>`;
+    s+=arrow(a.from[0],a.from[1],a.to[0],a.to[1],'#dc2626',0.6);
+  }
+  if(F.airSegment){
+    const a=F.airSegment;
+    s+=`<line data-cr-air-seg="1" x1="${f(a.from[0])}" y1="${f(a.from[1])}" x2="${f(a.to[0])}" y2="${f(a.to[1])}"`
+      +` stroke="#2563eb" stroke-width="2.8" class="ray-flow" style="stroke-dasharray:20 9"/>`;
+    s+=arrow(a.from[0],a.from[1],a.to[0],a.to[1],'#2563eb',0.6);
+  }
+  if(F.dashedBack){
+    const a=F.dashedBack;
+    s+=`<line data-cr-back="1" x1="${f(a.from[0])}" y1="${f(a.from[1])}" x2="${f(a.to[0])}" y2="${f(a.to[1])}"`
+      +` stroke="#2563eb" stroke-width="1.6" stroke-dasharray="6 5"/>`;
+  }
+  if(F.sol){
+    const xs=F.sol.xs;
+    s+=seg(xs,F.waterY-48,xs,F.waterY+48,'#64748b',1.2,'5 5');
+    s+=text(xs-10,F.waterY-56,'法线','#64748b',10,'end');
+    s+=`<g data-cr-angles="1"><rect x="${f(xs-14)}" y="${f(F.waterY-54)}" width="152" height="22" rx="4"`
+      +` fill="#fff" stroke="#e2e8f0" stroke-width="1"/>`
+      +text(xs-6,F.waterY-38,'i '+F.iDeg+'° → r '+F.rDeg+'°','#334155',11,'start')+`</g>`;
+    s+=text(xs,F.waterY+70,'水面出射点','#475569',10,'middle');
+  }
+  /* 现象卡 */
+  s+=`<rect x="700" y="330" width="238" height="106" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>`;
+  s+=text(714,352,'这一步看到什么','#334155',12,'start','700');
+  s+=text(714,376,F.visible?(F.directVisible?'站着能直接看见硬币':'又看见硬币了'):'硬币还看不见','#1d4ed8',12,'start','700');
+  s+=text(714,398,F.sol?'i = '+F.iDeg+'° → r = '+F.rDeg+'°（r > i）':'光沿直线被碗沿挡住','#475569',11,'start');
+  s+=text(714,418,F.visible?'虚像升高 '+F.rise+' 像素（示意）':'临界角约 '+F.critical+'°','#475569',11,'start');
+  const d=F.demo,n1=d.slice(0,58),n2=d.slice(58);
+  s+=`<g data-cr-notice="1">`+text(20,486,n1,'#94a3b8',11,'start')+text(20,502,n2,'#94a3b8',11,'start')+`</g>`;
+  return s+'</g>';
+}
+registerElement('coinReappear',{name:'让硬币出现演示装置（茶碗／倒水／碗沿遮挡／折射虚像）',icon:crIcon,paint:coinPaint,hit:{w:960,h:520}});
+
+/* ================= 第八十四节：四套教材装置的画法（MVC 的 V） =================
+ * 全部读 optics-engine.js 的同一帧；几何锚点 data-sc-* / data-rl-* / data-mi-* / data-ph-*
+ * 供判据量。像素与颜色深浅都是课堂示意，画面底部两行如实写明。
+ */
+function f84card(x,y,w,hh,title,lines,tone){
+  const col=tone==='warn'?'#fff7ed':tone==='blue'?'#eff6ff':'#f8fafc';
+  const bd=tone==='warn'?'#fdba74':tone==='blue'?'#93c5fd':'#cbd5e1';
+  let s=`<g data-f84-card="1"><rect x="${f(x)}" y="${f(y)}" width="${f(w)}" height="${f(hh)}" rx="8" fill="${col}" stroke="${bd}" stroke-width="1.4"/>`;
+  s+=text(x+12,y+21,title,'#1e293b',12,'start','700');
+  (lines||[]).forEach((ln,i)=>{s+=text(x+12,y+42+i*18,ln,'#475569',11,'start')});
+  return s+'</g>';
+}
+function f84notice(demo,extra){
+  const a=(extra||'')+' '+demo;
+  return `<g data-f84-notice="1">`+text(20,486,a.slice(0,72),'#94a3b8',11,'start')
+    +text(20,502,a.slice(72,150),'#94a3b8',11,'start')+`</g>`;
+}
+function f84eye(x,y,label,on,labelDy){
+  return `<g${on?' data-f84-eye-on="1"':''} opacity="${on?1:0.4}">`
+    +`<ellipse cx="${f(x)}" cy="${f(y)}" rx="15" ry="9" fill="#fff" stroke="#475569" stroke-width="1.6"/>`
+    +`<circle cx="${f(x)}" cy="${f(y)}" r="4.4" fill="#1e293b"/>`
+    +text(x,y+(labelDy==null?26:labelDy),label,'#475569',11,'middle')+`</g>`;
+}
+
+/* ---------- 4.1 光的散射：清水／滴牛奶／烟雾／白纸衬底 ---------- */
+function scIcon(){
+  return `<g><rect x="8" y="12" width="62" height="44" rx="3" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.6"/>`
+    +`<line x1="2" y1="34" x2="22" y2="34" stroke="#dc2626" stroke-width="2.4"/>`
+    +`<circle cx="34" cy="27" r="2.4" fill="#64748b"/><circle cx="48" cy="41" r="2.4" fill="#64748b"/>`
+    +`<circle cx="57" cy="22" r="2.4" fill="#64748b"/></g>`;
+}
+function scatterPaint(F){
+  const V=OpticsEngine.SCATTER_VIEW,T=V.tank;
+  let s=`<g data-sc-rig="1" data-sc-step="${F.step}" data-sc-visible="${F.visible?1:0}">`;
+  s+=`<rect x="0" y="0" width="960" height="520" fill="#f8fafc"/>`;
+  /* 水槽与水面；清水里没有微粒，主光束也不「显形」 */
+  s+=`<rect x="${f(T.x)}" y="${f(T.y)}" width="${f(T.w)}" height="${f(T.h)}" rx="6" fill="#e0f2fe" fill-opacity="${F.step==='smoke'?'0.18':'0.72'}" stroke="#7dd3fc" stroke-width="2"/>`;
+  if(F.step==='smoke'){
+    s+=`<rect x="${f(T.x)}" y="${f(T.y)}" width="${f(T.w)}" height="${f(T.h)}" rx="6" fill="#f1f5f9" fill-opacity=".55"/>`;
+    s+=text(T.x+14,T.y+22,'换成有烟雾的空气','#475569',12,'start');
+  }else{
+    s+=seg(T.x,T.y+14,T.x+T.w,T.y+14,'#38bdf8',1.5);
+    s+=text(T.x+14,T.y+30,F.step==='pure'?'清水':F.step==='milk'?'滴了几滴牛奶并搅匀的水（胶体）':'白纸衬底','#0369a1',12,'start');
+  }
+  if(F.step==='paper'){
+    s+=`<rect x="${f(T.x+8)}" y="${f(T.y+34)}" width="${f(T.w-16)}" height="${f(T.h-46)}" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4"/>`;
+  }
+  /* 激光笔与主光束：有微粒才画出可见径迹，清水里只留一条极淡的参照虚线 */
+  s+=`<rect x="60" y="${f(V.laser.y-13)}" width="52" height="26" rx="4" fill="#334155" stroke="#1e293b" stroke-width="1.6"/>`;
+  s+=`<rect x="110" y="${f(V.laser.y-7)}" width="9" height="14" rx="2" fill="#fca5a5"/>`;
+  s+=text(86,V.laser.y-24,'激光笔','#334155',12,'middle');
+  if(F.hasParticles){
+    s+=seg(F.beam.x1,F.beam.y1,F.beam.x2,F.beam.y2,'#fde68a',7,'',true);
+    s+=seg(F.beam.x1,F.beam.y1,F.beam.x2,F.beam.y2,F.side?'#60a5fa':'#fb923c',3,'',true);
+    s+=arrow(F.beam.x1,F.beam.y1,F.beam.x2,F.beam.y2,'#dc2626',0.75);
+  }else{
+    s+=seg(F.beam.x1,F.beam.y1,F.beam.x2,F.beam.y2,'#cbd5e1',1.6,'6 8');
+  }
+  F.rays.forEach(r=>{s+=seg(r.x1,r.y1,r.x2,r.y2,r.band%2?'#93c5fd':'#c4b5fd',1.2)});
+  F.dots.forEach((d,i)=>{
+    s+=`<circle data-sc-dot="${i}" cx="${f(d.x)}" cy="${f(d.y)}" r="${f(d.r)}" fill="${d.band%2?'#60a5fa':'#a78bfa'}" opacity=".9"/>`;
+  });
+  s+=f84eye(T.x+T.w-38,T.y+T.h+38,'从侧面看',F.side&&F.visible,-20);
+  s+=text(T.x+T.w-38,V.beamY+30,F.side?'':'迎着光看透过来的光','#475569',11,'end');
+  /* 现象卡放右下空白，不压水槽 */
+  s+=f84card(738,352,206,112,'这一步看到什么',[],'blue');
+  s+=text(750,392,F.stepName.slice(0,18),'#1e293b',11,'start','700');
+  s+=text(750,412,F.hasParticles?'侧面：'+F.sideColor.slice(0,12):'侧面看不见光路','#475569',11,'start');
+  s+=text(750,430,F.hasParticles?'透过：'+F.throughColor.slice(0,12):'透过仍是白光','#475569',11,'start');
+  s+=text(750,448,'蓝/红散射比 '+f(F.blueRel)+' : 1（示意）','#94a3b8',10,'start');
+  s+=f84notice(F.demo,OpticsEngine.SCATTER_TEXTBOOK.law.slice(0,52));
+  return s+'</g>';
+}
+registerElement('scatter',{name:'光的散射演示装置（水槽／牛奶／烟雾／白纸衬底）',icon:scIcon,paint:scatterPaint,hit:{w:960,h:520}});
+
+/* ---------- 4.2 实验 探究光的反射定律：纸板 ENF、量角器、多色笔迹 ---------- */
+function rlIcon(){
+  return `<g><line x1="4" y1="52" x2="74" y2="52" stroke="#94a3b8" stroke-width="3"/>`
+    +`<line x1="16" y1="10" x2="39" y2="52" stroke="#dc2626" stroke-width="2"/>`
+    +`<line x1="39" y1="52" x2="62" y2="10" stroke="#2563eb" stroke-width="2"/>`
+    +`<line x1="39" y1="8" x2="39" y2="52" stroke="#64748b" stroke-width="1.2" stroke-dasharray="3 3"/></g>`;
+}
+function reflectionPaint(F){
+  const V=OpticsEngine.REFLECTION_VIEW,O=V.O,M=V.mirror;
+  let s=`<g data-rl-rig="1" data-rl-board="${F.board}" data-rl-see="${F.seeReflected?1:0}" data-rl-reverse="${F.reverse?1:0}">`;
+  s+=`<rect x="0" y="0" width="960" height="520" fill="#f8fafc"/>`;
+  /* 水平平面镜与纸板 ENF（两块：EON 常驻，NOF 折起时画成歪的平行四边形） */
+  s+=`<rect x="${f(M.x1)}" y="${f(M.y)}" width="${f(M.x2-M.x1)}" height="10" fill="#cbd5e1" stroke="#64748b" stroke-width="1.4"/>`;
+  for(let x=M.x1+10;x<M.x2;x+=18)s+=seg(x,M.y+10,x-7,M.y+19,'#94a3b8',1);
+  s+=text(M.x1+8,M.y+36,'平面镜（水平放在桌面上）','#64748b',12,'start');
+  const top=M.y-V.normalLen-30;
+  s+=`<rect data-rl-eon="1" x="${f(M.x1+40)}" y="${f(top)}" width="${f(O.x-M.x1-40)}" height="${f(M.y-top)}" fill="#fef3c7" fill-opacity=".62" stroke="#d6b37a" stroke-width="1.4"/>`;
+  if(F.folded){
+    const dir=F.board==='foldFront'?1:-1;
+    s+=`<polygon data-rl-nof-folded="1" points="${f(O.x)},${f(top)} ${f(O.x+dir*150)},${f(top+dir*46)} ${f(O.x+dir*150)},${f(M.y+dir*46)} ${f(O.x)},${f(M.y)}" fill="#fed7aa" fill-opacity=".8" stroke="#ea580c" stroke-width="1.6"/>`;
+    s+=text(O.x+dir*82,top+dir*46+22,'NOF 折起','#c2410c',12,'middle','700');
+  }else{
+    s+=`<rect data-rl-nof="1" x="${f(O.x)}" y="${f(top)}" width="${f(M.x2-O.x-40)}" height="${f(M.y-top)}" fill="#fef3c7" fill-opacity=".62" stroke="#d6b37a" stroke-width="1.4"/>`;
+  }
+  s+=text(M.x1+52,top+18,'纸板 ENF（竖直立在镜面上）','#92400e',12,'start');
+  /* 法线 ON 与量角器半圆 */
+  s+=seg(F.normal.x1,F.normal.y1,F.normal.x2,F.normal.y2,'#64748b',1.5,'5 5');
+  s+=text(O.x+10,top+34,'法线 ON','#475569',12,'start');
+  s+=`<path d="M ${f(O.x-110)} ${f(O.y)} A 110 110 0 0 1 ${f(O.x+110)} ${f(O.y)}" fill="none" stroke="#cbd5e1" stroke-width="1.2"/>`;
+  for(let a=0;a<=180;a+=15){const r=a*Math.PI/180;
+    s+=seg(O.x-Math.cos(r)*104,O.y-Math.sin(r)*104,O.x-Math.cos(r)*110,O.y-Math.sin(r)*110,'#94a3b8',1);}
+  /* 教材要求换不同颜色的笔记录每次径迹 */
+  F.traces.forEach((t,i)=>{
+    s+=`<g data-rl-trace="${i}" data-rl-trace-i="${t.i}">`
+      +seg(t.e.x,t.e.y,O.x,O.y,t.color,1.6)
+      +seg(O.x,O.y,t.f.x,t.f.y,t.color,1.6)+`</g>`;
+  });
+  /* 当前这一束 EO / OF：折起纸板后就不画反射光（纸板上看不到，不是光消失了） */
+  const inC=F.reverse?'#2563eb':'#dc2626',outC=F.reverse?'#dc2626':'#2563eb';
+  s+=seg(F.E.x,F.E.y,O.x,O.y,inC,3,'',true)+arrow(F.E.x,F.E.y,O.x,O.y,inC,0.62);
+  if(F.seeReflected){
+    s+=seg(O.x,O.y,F.F.x,F.F.y,outC,3,'',true)+arrow(O.x,O.y,F.F.x,F.F.y,outC,0.62);
+  }
+  s+=text(F.E.x-6,F.E.y-8,'E','#334155',13,'end','700');
+  if(F.seeReflected)s+=text(F.F.x+6,F.F.y-8,'F','#334155',13,'start','700');
+  s+=text(O.x-8,O.y+16,'O','#334155',13,'end','700');
+  s+=text(O.x-96,O.y-72,'∠i = '+F.i+'°','#dc2626',13,'end','700');
+  if(F.seeReflected)s+=text(O.x+96,O.y-72,'∠r = '+F.r+'°','#2563eb',13,'start','700');
+  s+=f84card(738,352,206,112,'教材这一步','',F.folded?'warn':'blue');
+  s+=text(750,392,F.folded?'折起 NOF：看不到反射光':(F.reverse?'逆着 OF 入射':'纸板铺平：描下 EO 与 OF'),'#1e293b',11,'start','700');
+  s+=text(750,412,F.folded?'⇒ 三线在同一平面内':(F.reverse?'⇒ 沿 OE 射出，光路可逆':'r = i = '+F.r+'°，两线分居'),'#475569',11,'start');
+  s+=text(750,430,'多色笔迹 '+F.traces.length+' 组（教材要求）','#475569',11,'start');
+  s+=text(750,448,'角度来自同一帧，长度是示意','#94a3b8',10,'start');
+  s+=f84notice(F.demo,OpticsEngine.REFLECTION_TEXTBOOK.law.slice(0,46));
+  return s+'</g>';
+}
+registerElement('reflect',{name:'探究光的反射定律装置（平面镜／纸板 ENF／量角器／多色笔迹）',icon:rlIcon,paint:reflectionPaint,hit:{w:960,h:520}});
+
+/* ---------- 4.3 实验 探究平面镜成像的特点：薄玻璃板／双蜡烛／光屏 ---------- */
+function miIcon(){
+  return `<g><line x1="38" y1="4" x2="38" y2="62" stroke="#7dd3fc" stroke-width="4"/>`
+    +`<rect x="12" y="30" width="8" height="26" fill="#fbbf24" stroke="#b45309"/>`
+    +`<path d="M16 30 Q20 22 16 18 Q12 22 16 30" fill="#f97316"/>`
+    +`<rect x="56" y="30" width="8" height="26" fill="none" stroke="#2563eb" stroke-dasharray="3 2"/></g>`;
+}
+function f84candle(x,base,h,lit,dashed){
+  const st=dashed?' stroke-dasharray="5 4"':'';
+  let s=`<rect x="${f(x-9)}" y="${f(base-h)}" width="18" height="${f(h)}" rx="2" fill="${lit?'#fef3c7':dashed?'#eff6ff':'#f1f5f9'}" stroke="${dashed?'#2563eb':'#b45309'}" stroke-width="1.6"${st}/>`;
+  if(lit)s+=`<path d="M ${f(x)} ${f(base-h-26)} Q ${f(x+11)} ${f(base-h-12)} ${f(x)} ${f(base-h)} Q ${f(x-11)} ${f(base-h-12)} ${f(x)} ${f(base-h-26)} Z" fill="#fbbf24" stroke="#d97706" stroke-width="1.2"/>`;
+  return s;
+}
+function mirrorPaint(F){
+  const V=OpticsEngine.MIRROR_VIEW,gx=V.glassX,by=V.baseY;
+  let s=`<g data-mi-rig="1" data-mi-step="${F.step}" data-mi-match="${F.matchOK?1:0}" data-mi-screen="${F.screenCatch?1:0}">`;
+  s+=`<rect x="0" y="0" width="960" height="520" fill="#f8fafc"/>`;
+  /* 白纸与对折线、刻度尺 */
+  s+=`<rect x="110" y="${f(by)}" width="740" height="34" rx="3" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4"/>`;
+  s+=seg(gx,by,gx,by+34,'#94a3b8',1.2,'4 4');
+  for(let k=-7;k<=7;k++){
+    const x=gx+k*V.pxPerCm*5;s+=seg(x,by+22,x,by+30,'#cbd5e1',1);
+  }
+  s+=text(126,by+22,'白纸 · 对折线处竖玻璃板','#64748b',11,'start');
+  /* 玻璃板：竖直 / 倾斜（错误对照） */
+  const tilt=F.tilted?' transform="rotate(-9 '+f(gx)+' '+f(by)+')"':'';
+  s+=`<g data-mi-glass="1"${tilt}><rect x="${f(gx-5)}" y="${f(by-330)}" width="10" height="330" fill="#7dd3fc" fill-opacity=".55" stroke="#0284c7" stroke-width="1.6"/>`
+    +seg(gx-3,by-320,gx-3,by-30,'#ffffff',2)+`</g>`;
+  s+=text(gx+14,by-316,'薄玻璃板'+(F.tilted?'（没竖直）':''),'#0369a1',12,'start');
+  /* 点燃的 A 与未点燃的 B、虚像 */
+  s+=f84candle(F.obj.x,by,F.h,true,false);
+  s+=text(F.obj.x,by+52,'A（点燃）','#b45309',12,'middle');
+  const showB=F.step!=='screen';
+  if(showB){
+    s+=f84candle(F.img.x,by,F.h,false,false);
+    s+=text(F.img.x,by+52,'B（未点燃）','#64748b',12,'middle');
+  }
+  if(F.step==='screen'){
+    s+=`<rect data-mi-screen-board="1" x="${f(F.img.x-10)}" y="${f(by-F.h-30)}" width="20" height="${f(F.h+30)}" fill="#ffffff" stroke="#475569" stroke-width="2"/>`;
+    s+=text(F.img.x,by-F.h-46,'光屏上接不到像','#b91c1c',12,'middle','700');
+  }else{
+    s+=`<g data-mi-image="1">`+f84candle(F.img.x,by,F.imageH,false,true)+`</g>`;
+    if(F.twoImages)s+=`<g data-mi-image2="1" opacity=".7">`+f84candle(F.img.x+F.glassGap,by,F.imageH,false,true)+`</g>`;
+    s+=text(F.img.x,by-F.imageH-16,F.twoImages?'两个错开的像':'虚像（蓝色虚线）','#2563eb',12,'middle');
+  }
+  /* A 发出的两条光经玻璃板反射进眼睛，反向延长交于像点 */
+  F.rays.forEach((r,i)=>{
+    s+=`<g data-mi-ray="${i}">`+seg(r.in.x1,r.in.y1,r.in.x2,r.in.y2,'#dc2626',2,'',true)
+      +arrow(r.in.x1,r.in.y1,r.in.x2,r.in.y2,'#dc2626',0.7)
+      +seg(r.out.x1,r.out.y1,r.out.x2,r.out.y2,'#f97316',2,'',true)
+      +arrow(r.out.x1,r.out.y1,r.out.x2,r.out.y2,'#f97316',0.7)
+      +`<line data-mi-back="${i}" x1="${f(r.back.x1)}" y1="${f(r.back.y1)}" x2="${f(r.back.x2)}" y2="${f(r.back.y2)}" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="5 5"/>`+`</g>`;
+  });
+  s+=f84eye(F.observer.x,F.observer.y,'眼睛（在 A 这一侧看）',true,-20);
+  /* 标记物点像点与量距 */
+  if(F.step==='mark'||F.step==='match'){
+    s+=`<circle data-mi-object-point="1" cx="${f(F.obj.x)}" cy="${f(by+8)}" r="4" fill="#b45309"/>`;
+    s+=`<circle data-mi-image-point="1" cx="${f(F.img.x)}" cy="${f(by+8)}" r="4" fill="#2563eb"/>`;
+    s+=text((F.obj.x+gx)/2,by-18,'u = '+F.u+' cm','#b45309',12,'middle');
+    s+=text((gx+F.img.x)/2,by-18,'v = '+F.v+' cm','#2563eb',12,'middle');
+    s+=seg(F.obj.x,by-6,F.img.x,by-6,'#94a3b8',1);
+  }
+  s+=f84card(738,352,206,112,'这一步看到什么','',F.bad?'warn':'blue');
+  s+=text(750,392,F.stepShort+'（'+F.candleName+'）','#1e293b',11,'start','700');
+  s+=text(750,412,F.bad?'B 与像不能完全重合 / 出现重影':'像距 '+F.v+' cm = 物距 '+F.u+' cm','#475569',11,'start');
+  s+=text(750,430,F.step==='screen'?'光屏接不到 ⇒ 虚像':'像与物等大，连线垂直镜面','#475569',11,'start');
+  s+=text(750,448,'等效替代法；尺寸为示意','#94a3b8',10,'start');
+  s+=f84notice(F.demo,OpticsEngine.MIRROR_TEXTBOOK.law.slice(0,44));
+  return s+'</g>';
+}
+registerElement('mirror',{name:'探究平面镜成像装置（薄玻璃板／双蜡烛／光屏／刻度尺）',icon:miIcon,paint:mirrorPaint,hit:{w:960,h:520}});
+
+/* ---------- 4.1 想想做做 小孔成像：空罐、半透明膜、逐点光线 ---------- */
+function phIcon(){
+  return `<g><rect x="30" y="16" width="44" height="40" rx="3" fill="none" stroke="#475569" stroke-width="2"/>`
+    +`<line x1="30" y1="36" x2="30" y2="36" stroke="#dc2626" stroke-width="4"/>`
+    +`<rect x="70" y="12" width="5" height="48" fill="#cbd5e1" stroke="#64748b"/>`
+    +`<path d="M8 24 Q14 18 8 12 Q2 18 8 24" fill="#fb923c"/></g>`;
+}
+function pinholePaint(F){
+  const V=OpticsEngine.PINHOLE_VIEW,hx=V.hole.x,ay=V.hole.y,sx=F.screenX;
+  let s=`<g data-ph-rig="1" data-ph-shape="${F.shape}" data-ph-forms-image="${F.formsImage?1:0}">`;
+  s+=`<rect x="0" y="0" width="960" height="520" fill="#f8fafc"/>`;
+  /* 烛焰（物）与逐点光线 */
+  const top=ay-F.objH/2,bot=ay+F.objH/2;
+  s+=`<rect x="${f(V.objX-20)}" y="${f(bot+6)}" width="40" height="26" rx="3" fill="#fef3c7" stroke="#b45309" stroke-width="1.6"/>`;
+  s+=`<path d="M ${f(V.objX)} ${f(top)} Q ${f(V.objX+28)} ${f(ay-6)} ${f(V.objX)} ${f(bot)} Q ${f(V.objX-28)} ${f(ay-6)} ${f(V.objX)} ${f(top)} Z" fill="#fb923c" stroke="#ea580c" stroke-width="1.6"/>`;
+  s+=text(V.objX,top-14,'烛焰（物体）','#b45309',12,'middle');
+  /* 空罐：左端小孔板，右端半透明膜，罐身用上下两条线表示 */
+  s+=`<rect x="${f(hx)}" y="${f(ay-118)}" width="${f(sx-hx)}" height="236" fill="#f1f5f9" fill-opacity=".7" stroke="#94a3b8" stroke-width="1.4"/>`;
+  s+=text((hx+sx)/2,ay-130,'空罐（底部中央打小孔，罐口蒙半透明塑料膜）','#475569',12,'middle');
+  /* 小孔板与孔形 */
+  s+=`<rect data-ph-hole-plate="1" x="${f(hx-9)}" y="${f(ay-100)}" width="18" height="200" fill="#334155"/>`;
+  const holeR=F.shape==='big'?22:6;
+  if(F.shape==='triangle'||F.shape==='square'){
+    const d=F.shape==='triangle'?`${f(hx)},${f(ay-9)} ${f(hx-9)},${f(ay+7)} ${f(hx+9)},${f(ay+7)}`
+      :`${f(hx-7)},${f(ay-7)} ${f(hx+7)},${f(ay-7)} ${f(hx+7)},${f(ay+7)} ${f(hx-7)},${f(ay+7)}`;
+    s+=`<polygon data-ph-hole="1" points="${d}" fill="#f8fafc"/>`;
+  }else{
+    s+=`<circle data-ph-hole="1" cx="${f(hx)}" cy="${f(ay)}" r="${holeR}" fill="#f8fafc"/>`;
+  }
+  s+=text(hx,ay+120,F.shapeName,'#334155',12,'middle');
+  /* 半透明膜（光屏） */
+  s+=`<rect data-ph-film="1" x="${f(sx-8)}" y="${f(ay-118)}" width="16" height="236" fill="#e2e8f0" fill-opacity=".8" stroke="#64748b" stroke-width="1.6"/>`;
+  s+=text(sx,ay+142,'半透明膜','#475569',12,'middle');
+  /* 逐点光线：物点 → 小孔 → 膜上倒立点 */
+  if(F.showRays){
+    F.spots.forEach((sp,i)=>{
+      const c=i===1?'#f59e0b':i===0?'#dc2626':'#2563eb';
+      s+=`<g data-ph-ray="${i}">`+seg(sp.in.x1,sp.in.y1,sp.in.x2,sp.in.y2,c,1.8,'',true)
+        +arrow(sp.in.x1,sp.in.y1,sp.in.x2,sp.in.y2,c,0.68)
+        +seg(sp.out.x1,sp.out.y1,sp.out.x2,sp.out.y2,c,1.8,'',true)
+        +arrow(sp.out.x1,sp.out.y1,sp.out.x2,sp.out.y2,c,0.68)+`</g>`;
+    });
+  }
+  /* 膜上的像：孔小才成烛焰的倒立实像，孔大只剩光斑 */
+  if(F.formsImage){
+    const ih=F.imageH,iy1=ay+ih/2,iy2=ay-ih/2;
+    s+=`<g data-ph-image="1"><path d="M ${f(sx+10)} ${f(iy2)} Q ${f(sx+26)} ${f(ay)} ${f(sx+10)} ${f(iy1)} Q ${f(sx-6)} ${f(ay)} ${f(sx+10)} ${f(iy2)} Z" fill="#fb923c" fill-opacity=".72" stroke="#ea580c" stroke-width="1.4"/></g>`;
+    s+=text(sx+10,iy2-12,'倒立实像','#b45309',12,'middle');
+    s+=text(sx+10,iy1+24,'像高 '+f(F.imageH)+'（示意）','#475569',11,'middle');
+  }else{
+    s+=`<circle data-ph-blob="1" cx="${f(sx+10)}" cy="${f(ay)}" r="58" fill="#fde68a" fill-opacity=".85" stroke="#f59e0b" stroke-width="1.4"/>`;
+    s+=text(sx+10,ay+78,'只剩一个亮光斑','#b45309',12,'middle');
+  }
+  s+=seg(hx,ay+170,sx,ay+170,'#94a3b8',1.2);
+  s+=text((hx+sx)/2,ay+186,'孔到膜 '+F.hole+'（示意）','#475569',11,'middle');
+  s+=f84card(20,20,206,112,'这一步看到什么','',F.formsImage?'blue':'warn');
+  s+=text(32,60,F.shapeName+' · m = '+f(F.m),'#1e293b',11,'start','700');
+  s+=text(32,80,F.formsImage?'倒立实像，能呈在膜上':'孔太大，不再成像','#475569',11,'start');
+  s+=text(32,98,'像的形状由烛焰决定','#475569',11,'start');
+  s+=text(32,116,'物距／像距／像高都是示意','#94a3b8',10,'start');
+  s+=f84notice(F.demo,OpticsEngine.PINHOLE_TEXTBOOK.law.slice(0,44));
+  return s+'</g>';
+}
+registerElement('pinhole',{name:'小孔成像装置（空罐／小孔板／半透明膜／逐点光线）',icon:phIcon,paint:pinholePaint,hit:{w:960,h:520}});
+
+global.OpticsElements={TYPES,registerElement,paintBoard,icon,eyeVisionPaint,eyeVisionIcon,
+  lensActionPaint,lensActionIcon,projectorPaint,projectorIcon,G,
+  straightLinePaint,stIcon,diffusePaint,dfIcon,coinPaint,crIcon,
+  scatterPaint,scIcon,reflectionPaint,rlIcon,mirrorPaint,miIcon,pinholePaint,phIcon,f84card,f84notice};
+})(window);
+</script>
 <script>
 /* ============ 状态 ============ */
-let state={exp:'reflect',i:35,u:30,f:10,ri:35,medium:'water',prism:40,hole:300,objH:140,records:[],conclusion:'',guesses:{},done:{},
+let state={exp:'reflect',i:35,u:30,f:10,ri:35,medium:'water',prism:40,hole:300,objH:140,records:[],conclusion:'',guesses:{},done:{},observed:{},
   eye:{type:'normal',cause:'axial',deg:300,glass:'none',gdeg:300,u:'inf',autoAcc:true,A:0},
   la:{lens:'convex',spec:'thick',ray:'parallel',screen:'none',sun:false},
   pj:{film:'upright',lensDist:'mid',mirror:'on'},
@@ -234,18 +3035,18 @@ let lastStatus={kind:'',text:'',type:''};
 
 /* ============ 实验定义 ============ */
 const EXPS={
- reflect:{name:'光的反射定律',xLabel:'入射角 i / °',yLabel:'反射角 r / °',title:'反射角 r 与入射角 i（r = i）'},
- mirror:{name:'平面镜成像',xLabel:'物距 u / cm',yLabel:'像距 v / cm',title:'像距 v 与物距 u（v = u）'},
- lens:{name:'凸透镜成像',xLabel:'物距 u / cm',yLabel:'像距 v / cm',title:'像距 v 与物距 u（1/f=1/u+1/v）'},
+ reflect:{name:'光的反射定律',xLabel:'入射角 i / °',yLabel:'反射角 r / °',title:'反射角 r 与入射角 i（看记录里的点，自己比较）'},
+ mirror:{name:'平面镜成像',xLabel:'物距 u / cm',yLabel:'像距 v / cm',title:'像距 v 与物距 u（看记录里的点，自己比较）'},
+ lens:{name:'凸透镜成像',xLabel:'物距 u / cm',yLabel:'像距 v / cm',title:'像距 v 与物距 u（按画面读数作图）'},
  refract:{name:'光的折射（观察）'},
  disperse:{name:'光的色散（观察）'},
-  pinhole:{name:'小孔成像（想想做做）',xLabel:'孔到膜（示意像素）',yLabel:'像高（示意像素）',title:'孔到膜距离与像高（像高 = 物高 × 像距/物距 · 示意）'},
+  pinhole:{name:'小孔成像（想想做做）',xLabel:'孔到膜（示意像素）',yLabel:'像高（示意像素）',title:'孔到膜距离与像高（示意像素）'},
   scatter:{name:'光的散射（看见光路）',xLabel:'微粒密度（示意）',yLabel:'短波散射强度（示意）',title:'微粒密度与短波散射强度（瑞利定性示意）'},
-  eyeVision:{name:'眼睛和眼镜',xLabel:'眼镜度数 / 度',yLabel:'离焦量 dV / D（示意）',title:'眼镜度数与像的位置（离焦量越接近 0 越清晰）'},
- lensAction:{name:'平行光射向凸透镜和凹透镜',xLabel:'焦距档（示意像素）',yLabel:'偏折程度（示意）',title:'焦距与会聚强弱（焦距越小，会聚作用越强 · 示意）'},
- projector:{name:'投影仪成像原理',xLabel:'镜头到投影片（示意像素）',yLabel:'放大倍数（示意）',title:'投影片离镜头越近，屏幕上的像越大'},
- straightLine:{name:'光在水／均匀介质中沿直线传播',xLabel:'入射角 i / °',yLabel:'折射角 r / °',title:'介质表面折射角与入射角（Snell 定律）'},
- diffuse:{name:'镜面反射与漫反射',xLabel:'入射角 i / °',yLabel:'反射方向分布 / °',title:'入射角与反射角（反射定律）'},
+  eyeVision:{name:'眼睛和眼镜',xLabel:'眼镜度数 / 度',yLabel:'离焦量 dV / D（示意）',title:'眼镜度数与离焦量 dV（示意）'},
+ lensAction:{name:'平行光射向凸透镜和凹透镜',xLabel:'焦距档（示意像素）',yLabel:'偏折程度（示意）',title:'焦距档与偏折程度（示意）'},
+ projector:{name:'投影仪成像原理',xLabel:'镜头到投影片（示意像素）',yLabel:'放大倍数（示意）',title:'镜头到投影片与放大倍数（示意）'},
+ straightLine:{name:'光在水／均匀介质中沿直线传播',xLabel:'入射角 i / °',yLabel:'折射角 r / °',title:'介质表面折射角与入射角（Snell 模型计算）'},
+ diffuse:{name:'镜面反射与漫反射',xLabel:'入射角 i / °',yLabel:'反射方向分布 / °',title:'入射角与反射方向分布（示意）'},
  coinReappear:{name:'神奇的硬币（折射观察）',xLabel:'倒水水位 / %',yLabel:'看起来升高（示意像素）',title:'水位与硬币虚像看起来升高的量（示意）'}
 };
 const OBSERVE=['refract','disperse'];
@@ -256,26 +3057,26 @@ const SINGLE_LESSON=(()=>{try{
 }catch(e){return ''}})();
 /* 一个实验有三关（都是这一课自己的步骤），观察实验本来就没有关卡。 */
 const SINGLE_QUEST_IDS={reflect:['q1','q2','q3'],mirror:['q4','q5','q6'],
-  lens:['q7','q8','q9'],refract:[],disperse:[],pinhole:['q31','q32','q33'],scatter:['q28','q29','q30'],
+  lens:['q7','q8','q9'],refract:['q34'],disperse:['q35'],pinhole:['q31','q32','q33'],scatter:['q28','q29','q30'],
   eyeVision:['q10','q11','q12'],
   lensAction:['q13','q14','q15'],projector:['q16','q17','q18'],
   straightLine:['q19','q20','q21'],diffuse:['q22','q23','q24'],coinReappear:['q25','q26','q27']};
 /* 讲解页原本是整章综述（「三条必做实验」+「三个观察实验」），
  * 单课进来要换成只讲这一课，不能换个页签又把别的实验列一遍。 */
 const SINGLE_LEARN={
-  reflect:['探究光的反射定律','按教材实验做：平面镜水平放、纸板 ENF 竖直立、ON 垂直镜面；光贴着纸板射到 O，描下 EO 和 OF，改角度多做几次、用不同颜色的笔记录径迹，取下纸板用量角器量 ∠i 与 ∠r；把 NOF 向前／向后折，纸板上就看不到反射光了；再让光逆着反射光射入，看光路可逆。','反射光线、入射光线和法线在同一平面内；两线分居法线两侧；反射角等于入射角；光路可逆。'],
-  mirror:['探究平面镜成像的特点','按教材实验做：薄玻璃板竖直立在白纸对折线上，一侧立点燃的蜡烛 A，另一侧用外形相同、未点燃的蜡烛 B 与像完全重合来确定像的位置；标记物点像点量距离，移动 A 多做几次，换长短不同的蜡烛，取走 B 在原处放光屏看能不能接到像；玻璃板倾斜或太厚都做一次错误对照。','像与物等大；像和物到镜面的距离相等；连线与镜面垂直；成的是虚像。'],
-  lens:['凸透镜成像','改变物距，量像距并看像的性质；规律是 1/f = 1/u + 1/v，物距大于 2f 成缩小实像，小于 f 成放大虚像。','1/f = 1/u + 1/v；放大率 m = v/u。'],
-  refract:['光的折射（观察）','光从空气斜射入水，折射角小于入射角；从水射入空气则相反。这一课调滑条看光路怎么变，不用记录和写结论。','折射光线与入射光线分居法线两侧。'],
-  disperse:['光的色散（观察）','白光通过三棱镜分解成七色光，说明白光是复色光。这一课只观察，不用记录和写结论。','白光是复色光。'],
-  pinhole:['小孔成像（想想做做）','按想想做做做：空罐底部中央打一个小孔，罐口蒙半透明塑料膜并用橡皮筋固定；小孔对着烛焰，观察膜上倒立的实像；改变烛焰到小孔的距离看像的大小，换三角形、方形的小孔看像的形状变不变，再把孔开大看成不成得了像。','光沿直线传播；成倒立实像；像的形状由物体决定、与小孔形状无关；孔太大会只剩光斑。'],
-  lensAction:['平行光射向凸透镜和凹透镜','按课本演示的两步做：先让平行于主光轴的几束光射向凸透镜，再换成凹透镜，盯住光通过透镜后往哪边偏折；换鼓一些／扁一些的凸透镜看会聚强弱，再看课本的三条特殊光线，最后用太阳光和白纸找很小、很亮的光斑粗测焦距。','凸透镜对光有会聚作用，又叫会聚透镜；凹透镜对光有发散作用，又叫发散透镜；焦距越小，会聚作用越强；反向延长线画虚线。'],
-  projector:['投影仪成像原理','按课本演示做：先取下平面镜，把投影片放到载物台上，调节镜头，在天花板上得到清晰的像，观察像的大小、正倒；再装回平面镜看光怎么拐到屏幕上；把投影片倒放，屏幕上的像就正立了；最后上下伸缩镜头，看投影片离镜头越近像越大。','镜头相当于凸透镜、屏幕相当于光屏，成倒立、放大的实像；平面镜的作用是改变光的传播方向；倒立放置投影片，屏幕上看到正立的像。'],
-  straightLine:['光在水／均匀介质中沿直线传播','按想想做做与演示做：水中滴几滴牛奶搅匀，激光射入水中看径迹；换玻璃砖再看；沿缸壁注入浓糖水不搅拌，水平照射看光路变弯；搅匀后重新变直。每条径迹都由介质的折射率分布算出来。','光在同种均匀介质中沿直线传播；介质不均匀时径迹会弯；光线是带箭头的理想模型。'],
-  diffuse:['镜面反射与漫反射','按教材现象换表面与观察方向：迎着反射光看镜面很刺眼、从侧面看比较暗；换白纸、毛玻璃，看平行光被凹凸不平的微面反射向四面八方，每个微面仍遵守反射定律；再想黑板反光和光污染。','镜面光滑→平行反射；白纸微观凹凸→漫反射；漫反射每条光线仍遵守反射定律。'],
-  coinReappear:['神奇的硬币（折射观察）','按节前问题做：空碗放硬币，慢慢蹲下到刚好看不见；保持眼睛和杯子位置不变慢慢倒水，硬币又出现。画面按 n水 sin i = n空气 sin r 反解水面出射点，越过碗沿的光进入眼睛，反向延长得到变浅的虚像。','光从水斜射入空气偏离法线（r > i）；逆着折射光看去位置升高；折射现象中光路可逆。'],
-  scatter:['光的散射（看见光路）','按教材演示做：清水里看不见激光的径迹，滴几滴牛奶搅匀后成了胶体，微粒把光向四面八方散射，一部分散射光进眼睛就看见一条直的光路；换成烟雾、贴白纸衬底各看一次，再从侧面与迎着光两个方向比较颜色。','看不见的光路可以用微粒散射显形（转换法）；短波更容易被散射，侧面偏蓝、透过来的光偏红。'],
-  eyeVision:['眼睛和眼镜','先看正常眼：睫状体放松时晶状体变薄、看远处，收缩时变厚、看近处。再换近视眼看远处，来自远处某点的光会聚在视网膜前，视网膜上是一个模糊光斑；在眼睛前放凹透镜，利用它使光线发散的特点，像回到视网膜上。再换远视眼看近处，光还没会聚成一点就到了视网膜；放凸透镜使光会聚，像回到视网膜上。','晶状体和角膜的共同作用相当于凸透镜，视网膜相当于光屏；近视用凹透镜、远视用凸透镜；Φ = 1/f，度数 = Φ × 100。']
+  reflect:['探究光的反射定律','按教材实验做：平面镜水平放、纸板 ENF 竖直立、ON 垂直镜面；光贴着纸板射到 O，描下 EO 和 OF，改角度多做几次、用不同颜色的笔记录径迹，取下纸板用量角器量 ∠i 与 ∠r；把 NOF 向前／向后折，看纸板上还能不能看到反射光；再让光逆着反射光射入，看光线沿哪条路走，然后比较自己量到的角。','∠i 与 ∠r 由画面读数和你描下的径迹得到；折起纸板、逆着反射光射入都是课堂演示，不是定量实测。结论要用你量到的角与折纸板那组来写。'],
+  mirror:['探究平面镜成像的特点','按教材实验做：薄玻璃板竖直立在白纸对折线上，一侧立点燃的蜡烛 A，另一侧用外形相同、未点燃的蜡烛 B 与像完全重合来确定像的位置；标记物点像点量距离，移动 A 多做几次，换长短不同的蜡烛，取走 B 在原处放光屏看能不能接到像；玻璃板倾斜或太厚都做一次错误对照，再比较自己记下的几组距离。','像的位置靠与蜡烛 B 重合来确定；画面里的像距、像高是示意像素。光屏接不到像、玻璃板倾斜的重影是课堂对照。结论要用你标的物点像点和光屏那组来写。'],
+  lens:['凸透镜成像','改变物距，量像距，并在光屏上看像的大小与正倒；在 u 大于 2f、小于 f 时各记一组，比较自己记下的 u 与 v，再写结论。','1/f = 1/u + 1/v 是模型关系，画面里的像距与像高由它算出；u、v 以 cm 读，像的性质看画面。结论要用你记下的 u 与 v 来写。'],
+  refract:['光的折射（观察）','先猜折射角会怎么变，再拖动入射角、换水或玻璃，每组实际调节后记录入射角与折射角，最后根据自己的记录写结论并生成报告。','结论写什么由自己的两组以上记录说了算；画面里的角度按折射定律和课本常用折射率算出，是模型计算量，不是实测读数。'],
+  disperse:['光的色散（观察）','先猜白光通过三棱镜后会看到什么，再改变顶角，每组实际调节后记录当时的顶角、屏上现象与分开程度，最后根据自己的记录写结论并生成报告。','结论写什么由自己记下的不同顶角和画面现象说了算；屏上现象与分开程度是课堂示意量，不是实测尺寸。'],
+  pinhole:['小孔成像（想想做做）','按想想做做做：空罐底部中央打一个小孔，罐口蒙半透明塑料膜并用橡皮筋固定；小孔对着烛焰，观察膜上像的正倒与大小；改变烛焰到小孔的距离看像的大小，换三角形、方形的小孔看像的形状变不变，再把孔开大看成不成得了像。','孔到膜距离与像高都是示意像素，不是教材给的实测尺寸；逐点光线是理想模型。结论要用换孔形、换距离和把孔开大的那几组来写。'],
+  lensAction:['平行光射向凸透镜和凹透镜','按课本演示的两步做：先让平行于主光轴的几束光射向凸透镜，再换成凹透镜，盯住光通过透镜后往哪边偏折；换鼓一些／扁一些的凸透镜看会聚强弱，再看课本的三条特殊光线，最后用太阳光和白纸找很小、很亮的光斑粗测焦距。','偏折程度、焦距档是示意量；反向延长线是为了看清虚焦点画的模型线。结论要用凸透镜／凹透镜、鼓一些／扁一些那几组偏折记录来写。'],
+  projector:['投影仪成像原理','按课本演示做：先取下平面镜，把投影片放到载物台上，调节镜头，在天花板上得到清晰的像，观察像的大小、正倒；再装回平面镜看光怎么拐到屏幕上；把投影片倒放，看屏幕上的像正倒怎么变；最后上下伸缩镜头，比较不同远近档的像大小。','放大倍数、镜头到投影片的距离是示意像素。平面镜在装置里起什么作用，要看取下与装回那两组。结论要用这几组记录来写。'],
+  straightLine:['光在水／均匀介质中沿直线传播','按想想做做与演示做：水中滴几滴牛奶搅匀，激光射入水中看径迹；换玻璃砖再看；沿缸壁注入浓糖水不搅拌，水平照射，看径迹还是不是直的；搅匀后再看一次。每条径迹都由介质的折射率分布模型算出，弯曲量是示意像素。','径迹弯曲量是示意像素，由介质折射率分布模型算出，不是实测光路；光线是带箭头的理想模型。结论要用均匀／不均匀介质和搅匀后的几组来写。'],
+  diffuse:['镜面反射与漫反射','按教材现象换表面与观察方向：迎着反射光与从侧面各看一次镜面；换白纸、毛玻璃，看平行光被凹凸不平的微面反射后往哪些方向走；再看画面上每一点的局部法线，比较入射角与反射方向分布；最后想黑板反光和光污染。','每个微面的局部法线与反射方向分布是示意画法，不是显微实测。结论要用迎着光／侧面、白纸／毛玻璃那几组来写。'],
+  coinReappear:['神奇的硬币（折射观察）','按节前问题做：空碗放硬币，慢慢蹲下到刚好看不见；保持眼睛和杯子位置不变慢慢倒水，看硬币能不能重新出现。画面按 n水 sin i = n空气 sin r 反解水面出射点；打开反向延长线，比较虚像位置随水位怎么变。i、r 与升高量都是模型计算量或示意像素。','虚像升高量是示意像素；i 与 r 按 n水 sin i = n空气 sin r 反解，属模型计算量。结论要用不同水位和打开反向延长线那组来写。'],
+  scatter:['光的散射（看见光路）','按教材演示做：清水里看一次激光径迹，滴几滴牛奶搅匀后再看一次；换成烟雾、贴白纸衬底各看一次，再从侧面与迎着光两个方向比较颜色和蓝／红散射强度。散射强度是定性示意量，不是实测。','微粒密度、短波散射强度是示意量与定性示意，不是光谱实测。结论要用清水／掺牛奶、侧面／迎着光那几组来写。'],
+  eyeVision:['眼睛和眼镜','先看正常眼：睫状体放松时晶状体变薄、看远处，收缩时变厚、看近处。再换近视眼看远处，看像落在视网膜的哪一侧；在眼睛前放凹透镜，从 0 度慢慢加大，记下像落到视网膜的那组。再换远视眼看近处，加凸透镜同样试一次，比较不戴镜／戴对镜两组。','离焦量 dV、眼镜度数是课堂模型里的示意量，不是验光数据；视网膜上的模糊光斑是示意画法。结论要用不戴镜／戴对镜那几组来写。']
 };
 
 /* ============ 物理计算 ============ */
@@ -378,11 +3179,11 @@ function calc(){
     const rad=state.ri*Math.PI/180;
     const r=Math.asin(Math.min(1,Math.sin(rad)/n))*180/Math.PI;
     const m=state.medium==='glass'?'玻璃':'水';
-    return {x:state.ri,y:r,type:'折射',status:{kind:'',text:'从空气斜射入'+m+'：入射角 '+state.ri+'°，折射角 '+r.toFixed(1)+'°，折射角小于入射角。'}};
+    return {x:state.ri,y:r,type:'折射',status:{kind:'',text:'当前光路：从空气斜射入'+m+'，入射角 '+state.ri+'°，折射角 '+r.toFixed(1)+'°。换角度或介质再记一组，用自己的数据比较。'}};
   }
   if(state.exp==='disperse'){
     const A=state.prism;
-    return {x:A,y:Math.round((1.5-1)*A*40),type:'色散',status:{kind:'',text:'白光通过三棱镜后分成七色光；棱镜顶角 '+A+'°，顶角越大，七色光分得越开。'}};
+    return {x:A,y:Math.round((1.5-1)*A*40),type:'色散',status:{kind:'',text:'当前条件：白光射向顶角 '+A+'° 的三棱镜；分开程度 '+Math.round((1.5-1)*A*40)+'（课堂示意量，不是实测尺寸）。屏上看到什么，自己描述后记录。'}};
   }
   if(state.exp==='pinhole'){
     const sh=Math.min(220,state.objH*state.hole/345);
@@ -451,6 +3252,9 @@ function readings(){
       uText:isFinite(F.u)?eyeUText(F.u):'∞',A:F.A,glass:F.glass,degree:F.glassDeg,
       where:F.where,clear:F.clear,dV:F.dV};
   }
+  if(state.exp==='refract')return {kind:'refract',x:c.x,y:c.y,i:c.x,r:c.y,
+    medium:state.medium,mediumName:state.medium==='glass'?'玻璃':'水',n:state.medium==='glass'?1.5:1.33};
+  if(state.exp==='disperse')return {kind:'disperse',x:c.x,y:c.y,apex:c.x,spread:c.y,band:'彩色光带'};
   return null;
 }
 
@@ -591,7 +3395,7 @@ function drawBoard(){
     h+=line(cx,cy,rx,ry,'#2563eb',3,null,true)+rayArrow(cx,cy,rx,ry,'#2563eb');
     h+=label(cx-30,cy-60,'i='+state.ri+'°','#dc2626',13,'end');
     h+=label(cx+30,cy+60,'r='+(refr*180/Math.PI).toFixed(1)+'°','#2563eb',13,'start');
-    h+=label(480,cy+150,'从空气斜射入'+mname+'：折射角 < 入射角','#475569',13);
+    h+=label(480,cy+150,'从空气斜射入'+mname+'：比较画面中的两个角，再记录','#475569',13);
   }else if(state.exp==='disperse'){
     // 三棱镜色散：棱镜顶角越大，七色光分开越明显
     const A=state.prism,half=(60+A*1.2).toFixed(1);
@@ -603,7 +3407,7 @@ function drawBoard(){
     colors.forEach((col,i)=>{const ey=290+(i-3)*spread;h+=line(545,300,860,ey,col,3,null,true)+rayArrow(545,300,860,ey,col,0.6)});
     h+=label(870,290-3*spread,'红','#dc2626',12,'start');
     h+=label(870,290+3*spread,'紫','#7c3aed',12,'start');
-    h+=label(480,410,'白光由七色光组成；顶角 '+A+'°，分得越开','#475569',13);
+    h+=label(480,410,'白光通过顶角 '+A+'° 的三棱镜：看清屏上的现象，再记录','#475569',13);
   }else if(state.exp==='pinhole'){
     // 小孔成像：孔到屏距离和物体高度都可调
     const d=state.hole,objH=state.objH,sx=480+d;
@@ -946,9 +3750,9 @@ function renderExpTabs(){
 function renderControls(){
   const host=$('#controls');if(!host)return;
   const observe=isObserve();
-  ['#recBtn','#recClear','#reportBtn'].forEach(s=>{const b=$(s);if(b)b.style.display=observe?'none':''});
+  ['#recBtn','#recClear','#reportBtn'].forEach(s=>{const b=$(s);if(b)b.style.display=''});
   if(observe){
-    let h='<div class="tip-small" style="margin-bottom:6px">观察实验：拖动滑条看光路怎么变，不用记录和写结论。</div>';
+    let h='<div class="tip-small" style="margin-bottom:6px">先猜，再拖动滑条看光路；每组实际调节后在做中学第 ② 步记录，至少两组，最后自己写结论并生成报告。折射角由当前模型计算；色散分开程度是课堂示意量，不是实测尺寸。</div>';
     if(state.exp==='refract'){
       h+=`<div class="field"><label>入射角 i：<b id="pv">${state.ri}°</b>（0°–80°）</label><input type="range" id="pRange" min="0" max="80" step="1" value="${state.ri}"></div>
         <div class="field"><label>下方介质：<select id="mediumSel" style="margin-left:6px;padding:4px 8px;border:1px solid #cbd5e1;border-radius:6px"><option value="water"${state.medium==='water'?' selected':''}>水 n≈1.33</option><option value="glass"${state.medium==='glass'?' selected':''}>玻璃 n≈1.50</option></select></label></div>`;
@@ -964,7 +3768,7 @@ function renderControls(){
     const field=state.exp==='refract'?'ri':state.exp==='disperse'?'prism':'hole';
     const unit=state.exp==='pinhole'?'':'°';
     const r=$('#pRange');if(r)r.oninput=()=>{
-      state[field]=Number(r.value);$('#pv').textContent=r.value+unit;
+      state[field]=Number(r.value);state.observed[state.exp]=true;$('#pv').textContent=r.value+unit;
       analyze();drawBoard();renderReadout();
     };
     const r2=$('#pRange2');if(r2)r2.oninput=()=>{
@@ -972,7 +3776,7 @@ function renderControls(){
       analyze();drawBoard();renderReadout();
     };
     const ms=$('#mediumSel');if(ms)ms.onchange=()=>{
-      state.medium=ms.value;analyze();drawBoard();renderReadout();
+      state.medium=ms.value;state.observed[state.exp]=true;analyze();drawBoard();renderReadout();
     };
     return;
   }
@@ -1335,7 +4139,7 @@ function renderReadout(){
   else if(state.exp==='mirror')host.innerHTML=`<div class="ro"><b>物距 u</b><span>${state.u} cm</span></div><div class="ro"><b>像距 v</b><span>${c.y} cm</span></div><div class="ro"><b>像的性质</b><span style="font-size:13px">等大虚像</span></div>`;
   else if(state.exp==='lens')host.innerHTML=`<div class="ro"><b>物距 u</b><span>${state.u} cm</span></div><div class="ro"><b>像距 v</b><span>${c.v>0?c.v.toFixed(1):'虚像'}</span></div><div class="ro"><b>焦距 f</b><span>${state.f} cm</span></div>`;
   else if(state.exp==='refract')host.innerHTML=`<div class="ro"><b>入射角</b><span>${state.ri}°</span></div><div class="ro"><b>折射角</b><span>${c.y.toFixed(1)}°</span></div><div class="ro"><b>介质</b><span>${state.medium==='glass'?'玻璃':'水'}</span></div>`;
-  else if(state.exp==='disperse')host.innerHTML=`<div class="ro"><b>棱镜顶角</b><span>${state.prism}°</span></div><div class="ro"><b>分开程度</b><span>${c.y}</span></div><div class="ro"><b>色光</b><span style="font-size:13px">红→紫 7 色</span></div>`;
+  else if(state.exp==='disperse')host.innerHTML=`<div class="ro"><b>棱镜顶角</b><span>${state.prism}°</span></div><div class="ro"><b>分开程度</b><span>${c.y}（示意）</span></div><div class="ro"><b>屏上现象</b><span style="font-size:13px">看画面，自己描述</span></div>`;
   else if(state.exp==='straightLine'){
     const F=straightFrameNow();
     host.innerHTML=`<div class="ro"><b>介质</b><span style="font-size:13px">${OpticsEngine.STRAIGHT_VIEW.steps[F.step].short}</span></div>`
@@ -1455,6 +4259,7 @@ function resetExp(){
   if(state.exp==='reflect'){state.rl=defaultRL();state.i=35}
   if(state.exp==='mirror'){state.mi=defaultMI();state.u=30}
   if(state.exp==='pinhole'){state.ph=defaultPH();state.hole=300;state.objH=140}
+  state.observed[state.exp]=false;
   state.records=[];state.conclusion='';
 }
 function checkQuests(){InquiryCore.checkQuests()}
@@ -1465,6 +4270,10 @@ function panelsStep(){
   if(!isObserve()&&state.exp!=='build'){
     const e=EXPS[state.exp];
     InquiryCore.setChart({x:'x',y:'y',xLabel:e.xLabel,yLabel:e.yLabel,title:e.title});
+  }else if(isObserve()){
+    /* 观察课不画关系图，但换课、重置和记录后仍要重画三步栏，
+       让当前猜想、记录组数和学生结论状态同步。 */
+    InquiryCore.renderSteps();
   }
   InquiryCore.renderDataPanel();InquiryCore.checkQuests();
 }
@@ -1508,83 +4317,192 @@ const GUESSES={
  q30:{q:'从侧面看掺牛奶的水偏蓝、透过来的光偏红，说明？',options:['短波更容易被散射','长波更容易被散射','颜色是牛奶自带的'],answer:0},
  q31:{q:'小孔成像在薄膜上成的是什么像？',options:['正立虚像','倒立实像','正立实像'],answer:1},
  q32:{q:'把圆孔换成三角形的小孔，像的形状会？',options:['变成三角形','仍是烛焰的形状','变成光斑'],answer:1},
- q33:{q:'把小孔开得很大，薄膜上会？',options:['像更大更清楚','只剩一个亮光斑','什么都没有'],answer:1}
+ q33:{q:'把小孔开得很大，薄膜上会？',options:['像更大更清楚','只剩一个亮光斑','什么都没有'],answer:1},
+ q34:{q:'光从空气斜射入水中，折射角与入射角谁会更大？',options:['折射角更大','两个角相等','入射角更大'],answer:2},
+ q35:{q:'白光通过三棱镜后，屏上会看到什么？',options:['仍是一条白光带','按颜色分开的彩色光带','只剩红色光'],answer:1}
 };
 /* ============ 任务 ============ */
+/* ============ 结论证据：按关配置「必须用记录里的哪几组」 ============
+ * 证据词只取该课记录表里已经显示给学生看的单元格文本，不另设通用关键词表，
+ * 不改学生原文、不替他打分；判定的是「有没有拿自己记下的这几组做比较」。
+ * pick：本关要对照的记录组；key：怎么算「不同组」；need：结论至少用上几组。 */
+const EVIDENCE={
+ q1:{need:1,pick:r=>r.filter(x=>x.coplanar)},
+ q2:{need:2,pick:r=>r.filter(x=>x.coplanar),key:x=>x.i},
+ q3:{need:2,pick:r=>r.filter(x=>x.folded||x.reverse),key:x=>x.folded?'折纸板':'逆着射入'},
+ q4:{need:1,pick:r=>r.filter(x=>x.matchOK)},
+ q5:{need:2,pick:r=>r.filter(x=>!x.bad),key:x=>x.u},
+ q6:{need:2,pick:r=>r,key:x=>x.step},
+ q7:{need:1,pick:r=>r},q8:{need:1,pick:r=>r},q9:{need:1,pick:r=>r},
+ q10:{need:1,pick:r=>r},q11:{need:1,pick:r=>r},
+ q12:{need:2,pick:r=>r,key:x=>x.glass},
+ q13:{need:2,pick:r=>r.filter(x=>x.ray==='parallel'),key:x=>x.lens},
+ q14:{need:2,pick:r=>r,key:x=>x.spec},
+ q15:{need:1,pick:r=>r},
+ q16:{need:1,pick:r=>r},
+ q17:{need:2,pick:r=>r.filter(x=>x.mirror),key:x=>x.mirror},
+ q18:{need:2,pick:r=>r,key:x=>x.mount},
+ q19:{need:2,pick:r=>r.filter(x=>x.uniform),key:x=>x.medium},
+ q20:{need:2,pick:r=>r,key:x=>x.uniform?'搅匀':'没搅匀'},
+ q21:{need:2,pick:r=>r,key:x=>x.angle},
+ q22:{need:2,pick:r=>r.filter(x=>!x.rough),key:x=>x.view},
+ q23:{need:2,pick:r=>r.filter(x=>x.rough||x.view==='around'),key:x=>x.surface+'/'+x.view},
+ q24:{need:2,pick:r=>r,key:x=>x.angle},
+ q25:{need:2,pick:r=>r,key:x=>x.eye},
+ q26:{need:2,pick:r=>r.filter(x=>x.visible&&x.iDeg!=null),key:x=>x.water},
+ q27:{need:2,pick:r=>r.filter(x=>x.showVirtual),key:x=>x.water},
+ q28:{need:2,pick:r=>r,key:x=>x.hasParticles},
+ q29:{need:2,pick:r=>r.filter(x=>x.hasParticles),key:x=>x.step},
+ q30:{need:2,pick:r=>r,key:x=>x.view},
+ q31:{need:1,pick:r=>r.filter(x=>x.formsImage)},
+ q32:{need:2,pick:r=>r.filter(x=>x.formsImage),key:x=>x.shape},
+ q33:{need:2,pick:r=>r,key:x=>x.formsImage},
+ q34:{need:2,pick:r=>r,key:x=>x.i+'@'+x.medium},
+ q35:{need:2,pick:r=>r,key:x=>x.apex}
+};
+function evCells(r){
+  const k=EXP_KINDS[state.exp]||EXP_KINDS.generic;
+  return (k.cols||[]).map(c=>{
+    try{return String(c.v(r))}catch(e){return ''}
+  });
+}
+/* 太短或没信息的格子不作数：单字、'0'、'—' 容易在任意一句结论里碰巧命中。 */
+function evTokens(cells){
+  const out=new Set();
+  cells.forEach(v=>{
+    const t=String(v||'').trim();
+    if(!t||t==='—'||t==='∞')return;
+    if(/^-?\d+(\.\d+)?$/.test(t)){
+      const n=Number(t);
+      if(Math.abs(n)<10&&!t.includes('.'))return;
+      out.add(t);out.add(String(Math.round(n)));
+      if(t.includes('.'))out.add(n.toFixed(1));
+    }else if(t.length>=2)out.add(t);
+  });
+  return [...out];
+}
+function evGroups(qid,rec){
+  const cfg=EVIDENCE[qid];if(!cfg)return [];
+  const rows=cfg.pick(rec||[])||[],seen=new Map();
+  rows.forEach(r=>{
+    const cells=evCells(r),key=cfg.key?String(cfg.key(r)):cells.join('|');
+    if(!seen.has(key))seen.set(key,cells);
+  });
+  return [...seen].map(([key,cells])=>({key,cells,tokens:evTokens(cells)}));
+}
+/* 载入哪一关就按哪一关的证据尺：公共骨架的 currentQuestId() 在没有
+ * questForKind 的课件里会回到第一关，不能拿来判 q2/q3 这类同课不同关。 */
+function opticsQuestId(){
+  return state.activeQuest
+    ||(SINGLE_QUEST_IDS[state.exp]||[])[0]
+    ||(QUESTS[0]||{}).id||null;
+}
+function conclusionEvidenceReady(qid,rec=state.records,text=state.conclusion){
+  const t=String(text||'').trim();if(!t)return false;
+  const cfg=EVIDENCE[qid];if(!cfg)return true;
+  const used=evGroups(qid,rec).filter(g=>g.tokens.some(x=>t.includes(x))).length;
+  return used>=cfg.need;
+}
+/* 第③步给一句能看见的提醒：该用记录里的哪几组，别让学生莫名卡住。
+ * 只列已经真实记下的格子值，例子不构成关键词打分表。 */
+/* 报告给老师讲评用：按组标出学生结论引用了哪几组，原文不改、不打分。 */
+function evidenceReportRows(qid,rec,text){
+  const cfg=EVIDENCE[qid];if(!cfg)return [];
+  const gs=evGroups(qid,rec),t=String(text||'').trim();
+  if(!gs.length)return ['【证据组】本关要求至少 '+cfg.need+' 组；还没有真实记录。'];
+  const used=gs.map((g,i)=>({n:i+1,g,hit:g.tokens.some(x=>t.includes(x))}));
+  return ['【证据组】本关要求至少 '+cfg.need+' 组；结论用上了第 '
+    +(used.filter(x=>x.hit).map(x=>x.n).join('、')||'无')+' 组（共 '+gs.length+' 组）。']
+    .concat(used.map(x=>'  第 '+x.n+' 组：'+x.g.tokens.slice(0,3).join('、')
+      +(x.hit?'（已用上）':'（结论里没提到）')));
+}
+function evidencePrompt(qid,rec){
+  const cfg=EVIDENCE[qid];if(!cfg)return '请根据记录的数据写下你的结论。';
+  const gs=evGroups(qid,rec);
+  if(!gs.length)return '先在第 ② 步记下这一关要比较的组，再回来写结论。';
+  const samples=gs.slice(0,Math.min(cfg.need+1,3))
+    .map(g=>'「'+g.tokens.slice(0,2).join('、')+'」');
+  return '用上记录表里至少 '+cfg.need+' 组的具体读数，例如 '
+    +samples.join('、')+'；只看有没有用上自己记下的组，不判结论对不对。';
+}
 const QUESTS=[
- {id:'q1',title:'描下 EO 与 OF，量 ∠i 和 ∠r',desc:'把纸板铺平、用激光贴着纸板射到 O，描下 EO 和 OF，用量角器量 ON 两侧的 ∠i 与 ∠r，记一组后自己写结论。',preset:'reflect35',test:()=>state.exp==='reflect'&&state.records.some(r=>r.coplanar&&Math.abs(r.i-r.r)<0.5)&&state.conclusion.trim().length>0},
- {id:'q2',title:'改角度多做几次',desc:'按 20°、40°、60° 各记一组，用不同颜色的笔记录径迹，看反射角是不是跟着变大，写结论。',preset:'rl40',test:()=>state.exp==='reflect'&&new Set(state.records.filter(r=>r.coplanar).map(r=>r.i)).size>=3&&state.conclusion.trim().length>0},
- {id:'q3',title:'折起 NOF 与光路可逆',desc:'把纸板 NOF 向前／向后折记一组，再让光逆着反射光射入记一组，说清三线共面与光路可逆，写结论。',preset:'rlFold',test:()=>state.exp==='reflect'&&OpticsEngine.reflectionLawConclusionReady(state.records)&&state.conclusion.trim().length>0},
- {id:'q4',title:'用蜡烛 B 找到像的位置',desc:'移动未点燃的蜡烛 B 与 A 的像完全重合，再标记物点像点量距离，验证像距等于物距，写结论。',preset:'miMatch',test:()=>state.exp==='mirror'&&state.records.some(r=>r.matchOK&&Math.abs(r.u-r.v)<0.5)&&state.conclusion.trim().length>0},
- {id:'q5',title:'换物距、换长短蜡烛',desc:'移动点燃的蜡烛至少记三组不同物距，再换一支长短不同的蜡烛，比较像与物的大小，写结论。',preset:'miMark',test:()=>state.exp==='mirror'&&new Set(state.records.filter(r=>!r.bad).map(r=>r.u)).size>=3&&state.records.some(r=>r.step==='candle')&&state.conclusion.trim().length>0},
- {id:'q6',title:'光屏接不到像、错误对照',desc:'取走 B 在原处放光屏记一组，再做一次玻璃板倾斜或厚玻璃重影的错误对照，写出虚像的判断依据。',preset:'miScreen',test:()=>state.exp==='mirror'&&OpticsEngine.mirrorImageConclusionReady(state.records)&&state.conclusion.trim().length>0},
- {id:'q7',title:'凸透镜测一组像距',desc:'焦距10cm、物距30cm，读像距，验证 1/f=1/u+1/v。',preset:'lens30',test:()=>state.exp==='lens'&&state.records.some(r=>Math.abs(1/state.f-1/r.u-1/r.v)<0.02)&&state.conclusion.trim().length>0},
- {id:'q8',title:'物距大于二倍焦距',desc:'把物距调到25cm（f=10），看成像性质，写结论。',preset:'lens25',test:()=>state.exp==='lens'&&state.records.length>=1&&state.u>20&&state.conclusion.trim().length>0},
-  {id:'q9',title:'物距小于焦距成虚像',desc:'把物距调到8cm（f=10），确认光屏接不到像，写结论。',preset:'lens8',test:()=>state.exp==='lens'&&state.u<state.f&&state.conclusion.trim().length>0},
+ {id:'q1',title:'描下 EO 与 OF，量 ∠i 和 ∠r',desc:'把纸板铺平、用激光贴着纸板射到 O，描下 EO 和 OF，用量角器量 ON 两侧的 ∠i 与 ∠r，记一组后自己写结论。',preset:'reflect35',test:()=>state.exp==='reflect'&&state.records.some(r=>r.coplanar&&Math.abs(r.i-r.r)<0.5)&&conclusionEvidenceReady('q1')},
+ {id:'q2',title:'改角度多做几次',desc:'按 20°、40°、60° 各记一组，用不同颜色的笔记录径迹，看反射角是不是跟着变大，写结论。',preset:'rl40',test:()=>state.exp==='reflect'&&new Set(state.records.filter(r=>r.coplanar).map(r=>r.i)).size>=3&&conclusionEvidenceReady('q2')},
+ {id:'q3',title:'折起 NOF 与光路可逆',desc:'把纸板 NOF 向前／向后折记一组，再让光逆着反射光射入记一组，比较两组的位置关系，写结论。',preset:'rlFold',test:()=>state.exp==='reflect'&&OpticsEngine.reflectionLawConclusionReady(state.records)&&conclusionEvidenceReady('q3')},
+ {id:'q4',title:'用蜡烛 B 找到像的位置',desc:'移动未点燃的蜡烛 B 与 A 的像完全重合，再标记物点像点量距离，比较像距与物距，写结论。',preset:'miMatch',test:()=>state.exp==='mirror'&&state.records.some(r=>r.matchOK&&Math.abs(r.u-r.v)<0.5)&&conclusionEvidenceReady('q4')},
+ {id:'q5',title:'换物距、换长短蜡烛',desc:'移动点燃的蜡烛至少记三组不同物距，再换一支长短不同的蜡烛，比较像与物的大小，写结论。',preset:'miMark',test:()=>state.exp==='mirror'&&new Set(state.records.filter(r=>!r.bad).map(r=>r.u)).size>=3&&state.records.some(r=>r.step==='candle')&&conclusionEvidenceReady('q5')},
+ {id:'q6',title:'光屏接不到像、错误对照',desc:'取走 B 在原处放光屏记一组，再做一次玻璃板倾斜或厚玻璃重影的错误对照，写出虚像的判断依据。',preset:'miScreen',test:()=>state.exp==='mirror'&&OpticsEngine.mirrorImageConclusionReady(state.records)&&conclusionEvidenceReady('q6')},
+ {id:'q7',title:'凸透镜测一组像距',desc:'焦距10cm、物距30cm，读像距，比较自己记下的 u 与 v。',preset:'lens30',test:()=>state.exp==='lens'&&state.records.some(r=>Math.abs(1/state.f-1/r.u-1/r.v)<0.02)&&conclusionEvidenceReady('q7')},
+ {id:'q8',title:'物距大于二倍焦距',desc:'把物距调到25cm（f=10），看成像性质，写结论。',preset:'lens25',test:()=>state.exp==='lens'&&state.records.length>=1&&state.u>20&&conclusionEvidenceReady('q8')},
+  {id:'q9',title:'物距小于焦距时看像',desc:'把物距调到8cm（f=10），确认光屏接不到像，写结论。',preset:'lens8',test:()=>state.exp==='lens'&&state.u<state.f&&conclusionEvidenceReady('q9')},
   {id:'q10',title:'近视眼的像成在哪里',desc:'按「② 近视眼看远」记一组不戴镜的读数，看像在视网膜前还是后，写结论。',preset:'eyeMyopia',
-    test:()=>state.exp==='eyeVision'&&state.records.some(r=>r.type==='myopia'&&r.glass==='none'&&r.where==='front')&&state.conclusion.trim().length>0},
+    test:()=>state.exp==='eyeVision'&&state.records.some(r=>r.type==='myopia'&&r.glass==='none'&&r.where==='front')&&conclusionEvidenceReady('q10')},
   {id:'q11',title:'近视眼该戴什么镜',desc:'换凹透镜，从 0 度慢慢加大，记下像回到视网膜上的那一组，自己写为什么。',preset:'eyeMyopiaFix',
-    test:()=>state.exp==='eyeVision'&&state.records.some(r=>r.type==='myopia'&&r.glass==='concave'&&r.clear===true)&&state.conclusion.trim().length>0},
+    test:()=>state.exp==='eyeVision'&&state.records.some(r=>r.type==='myopia'&&r.glass==='concave'&&r.clear===true)&&conclusionEvidenceReady('q11')},
   {id:'q12',title:'远视眼该戴什么镜',desc:'先按「④ 远视眼看近」记一组模糊读数，再加凸透镜记清晰的一组，写结论。',preset:'eyeHyperopiaFix',
-    test:()=>state.exp==='eyeVision'&&OpticsEngine.eyeConclusionReady(state.records)&&state.conclusion.trim().length>0},
+    test:()=>state.exp==='eyeVision'&&OpticsEngine.eyeConclusionReady(state.records)&&conclusionEvidenceReady('q12')},
  {id:'q13',title:'两种透镜对光的作用',desc:'按「① 凸」「② 凹」各记一组平行光读数，比较偏折方向，自己写结论。',preset:'laConvex',
     test:()=>state.exp==='lensAction'&&state.records.some(r=>r.lens==='convex'&&r.ray==='parallel')
-      &&state.records.some(r=>r.lens==='concave'&&r.ray==='parallel')&&state.conclusion.trim().length>0},
+      &&state.records.some(r=>r.lens==='concave'&&r.ray==='parallel')&&conclusionEvidenceReady('q13')},
  {id:'q14',title:'焦距越小会聚越强',desc:'换鼓一些／扁一些的凸透镜各记一组，再看课本的三条特殊光线，写结论。',preset:'laThin',
     test:()=>state.exp==='lensAction'&&new Set(state.records.map(r=>r.spec)).size>=2
-      &&state.records.some(r=>r.ray!=='parallel')&&state.conclusion.trim().length>0},
+      &&state.records.some(r=>r.ray!=='parallel')&&conclusionEvidenceReady('q14')},
  {id:'q15',title:'用太阳光粗测焦距',desc:'打开「想想做做」，把白纸移到很小、很亮的光斑处记一组，写清量的是哪段距离。',preset:'laSunPreset',
     test:()=>state.exp==='lensAction'&&OpticsEngine.lensActionConclusionReady(state.records)
-      &&state.records.some(r=>r.sun&&r.minBright)&&state.conclusion.trim().length>0},
+      &&state.records.some(r=>r.sun&&r.minBright)&&conclusionEvidenceReady('q15')},
  {id:'q16',title:'投影仪成什么像',desc:'先记一组装回平面镜的读数，说出镜头相当于什么透镜、像是实像还是虚像，写结论。',preset:'pjOn',
-    test:()=>state.exp==='projector'&&state.records.some(r=>r.mirror==='on')&&state.conclusion.trim().length>0},
+    test:()=>state.exp==='projector'&&state.records.some(r=>r.mirror==='on')&&conclusionEvidenceReady('q16')},
  {id:'q17',title:'平面镜干什么用',desc:'取下平面镜、装回平面镜各记一组，比较光落在哪里，写结论。',preset:'pjOff',
     test:()=>state.exp==='projector'&&state.records.some(r=>r.mirror==='off')
-      &&state.records.some(r=>r.mirror==='on')&&state.conclusion.trim().length>0},
+      &&state.records.some(r=>r.mirror==='on')&&conclusionEvidenceReady('q17')},
  {id:'q18',title:'让屏幕上的像正立、变大',desc:'投影片倒放并改变镜头远近各记一组，最后写结论。',preset:'pjNear',
-    test:()=>state.exp==='projector'&&OpticsEngine.projectorConclusionReady(state.records)&&state.conclusion.trim().length>0},
+    test:()=>state.exp==='projector'&&OpticsEngine.projectorConclusionReady(state.records)&&conclusionEvidenceReady('q18')},
  {id:'q19',title:'均匀介质里的径迹',desc:'按想想做做，水中滴牛奶搅匀、换玻璃砖各记一组，看径迹是不是直的，自己写结论。',preset:'stMilk',
     test:()=>state.exp==='straightLine'&&state.records.some(r=>r.medium==='milkWater'&&r.uniform)
-      &&state.records.some(r=>r.medium==='glass'&&r.uniform)&&state.conclusion.trim().length>0},
+      &&state.records.some(r=>r.medium==='glass'&&r.uniform)&&conclusionEvidenceReady('q19')},
  {id:'q20',title:'不均匀介质里的径迹',desc:'沿缸壁注浓糖水不搅拌记一组，再搅匀记一组，比较末端偏离直线的量，写结论。',preset:'stSugar',
     test:()=>state.exp==='straightLine'&&state.records.some(r=>r.medium==='sugarUneven'&&!r.uniform&&r.bend>0)
-      &&state.records.some(r=>r.medium==='sugarStirred'&&r.uniform)&&state.conclusion.trim().length>0},
+      &&state.records.some(r=>r.medium==='sugarStirred'&&r.uniform)&&conclusionEvidenceReady('q20')},
  {id:'q21',title:'光沿直线传播的条件',desc:'改两次激光方向各记一组，用几组数据说清「同种均匀介质」这个条件，最后写结论。',preset:'stAngle',
-    test:()=>state.exp==='straightLine'&&OpticsEngine.straightLineConclusionReady(state.records)&&state.conclusion.trim().length>0},
+    test:()=>state.exp==='straightLine'&&OpticsEngine.straightLineConclusionReady(state.records)&&conclusionEvidenceReady('q21')},
  {id:'q22',title:'镜面反射只在反射方向看得见',desc:'镜面迎着反射光、从侧面各记一组，比较刺眼与比较暗，写结论。',preset:'dfMirrorToward',
     test:()=>state.exp==='diffuse'&&state.records.some(r=>r.surface==='mirror'&&r.view==='toward'&&r.glare)
-      &&state.records.some(r=>r.surface==='mirror'&&r.view==='side'&&r.dark)&&state.conclusion.trim().length>0},
+      &&state.records.some(r=>r.surface==='mirror'&&r.view==='side'&&r.dark)&&conclusionEvidenceReady('q22')},
  {id:'q23',title:'漫反射让各方向都看得见',desc:'白纸、毛玻璃各记一组，再从各个方向看一次，比较反射方向的分布，写结论。',preset:'dfPaper',
     test:()=>state.exp==='diffuse'&&new Set(state.records.filter(r=>r.rough).map(r=>r.surface)).size>=2
-      &&state.records.some(r=>r.view==='around'&&r.seenFromAll)&&state.conclusion.trim().length>0},
+      &&state.records.some(r=>r.view==='around'&&r.seenFromAll)&&conclusionEvidenceReady('q23')},
  {id:'q24',title:'漫反射也遵守反射定律',desc:'看画面上每一点的局部法线，核对入射角与反射角，记几组后自己写结论。',preset:'dfAngle',
     test:()=>state.exp==='diffuse'&&OpticsEngine.diffuseConclusionReady(state.records)
-      &&state.records.every(r=>r.lawOK)&&state.conclusion.trim().length>0},
+      &&state.records.every(r=>r.lawOK)&&conclusionEvidenceReady('q24')},
  {id:'q25',title:'空碗里为什么看不见硬币',desc:'空碗蹲到刚好看不见，记一组；再站起来对照一组，看碗沿怎么挡光，写结论。',preset:'crEmpty',
     test:()=>state.exp==='coinReappear'&&state.records.some(r=>r.water===0&&!r.visible&&r.eye==='crouch')
-      &&state.records.some(r=>r.eye==='standing')&&state.conclusion.trim().length>0},
- {id:'q26',title:'倒水让硬币重新出现',desc:'保持眼睛位置不变，倒到不同水位各记一组，读 i 与 r，写清折射角为什么大于入射角。',preset:'crHalf',
+      &&state.records.some(r=>r.eye==='standing')&&conclusionEvidenceReady('q25')},
+ {id:'q26',title:'倒水让硬币重新出现',desc:'保持眼睛位置不变，倒到不同水位各记一组，比较自己记下的 i 与 r，写清为什么。',preset:'crHalf',
     test:()=>state.exp==='coinReappear'&&state.records.filter(r=>r.visible&&r.iDeg!=null&&r.rDeg>r.iDeg).length>=2
-      &&state.conclusion.trim().length>0},
+      &&conclusionEvidenceReady('q26')},
  {id:'q27',title:'看到的硬币是变浅的虚像',desc:'打开反向延长线，比较虚像升高量随水位怎么变，最后自己写结论。',preset:'crFull',
     test:()=>state.exp==='coinReappear'&&OpticsEngine.coinConclusionReady(state.records)
-      &&state.records.some(r=>r.showVirtual&&r.virtualY!=null)&&state.conclusion.trim().length>0},
+      &&state.records.some(r=>r.showVirtual&&r.virtualY!=null)&&conclusionEvidenceReady('q27')},
  {id:'q28',title:'清水为什么看不见光路',desc:'先按「① 清水」记一组，再滴牛奶搅匀记一组，比较侧面有没有散射光进眼睛，自己写结论。',preset:'scPure',
     test:()=>state.exp==='scatter'&&state.records.some(r=>!r.hasParticles&&!r.visible)
-      &&state.records.some(r=>r.hasParticles&&r.visible)&&state.conclusion.trim().length>0},
+      &&state.records.some(r=>r.hasParticles&&r.visible)&&conclusionEvidenceReady('q28')},
  {id:'q29',title:'几种让光路显形的办法',desc:'牛奶水、烟雾、白纸衬底至少各记一组，说清它们共同点，写结论。',preset:'scMilk',
     test:()=>state.exp==='scatter'&&new Set(state.records.filter(r=>r.hasParticles).map(r=>r.step)).size>=2
-      &&state.conclusion.trim().length>0},
+      &&conclusionEvidenceReady('q29')},
  {id:'q30',title:'短波散射更强',desc:'从侧面与迎着光两个方向各记一组，读蓝／红散射强度，解释天空为什么是蓝色，写结论。',preset:'scThrough',
-    test:()=>state.exp==='scatter'&&OpticsEngine.scatterConclusionReady(state.records)&&state.conclusion.trim().length>0},
- {id:'q31',title:'小孔成什么像',desc:'按圆孔记一组，看画面上逐点光线怎么上下对调，说清为什么是倒立实像，写结论。',preset:'phRound',
-    test:()=>state.exp==='pinhole'&&state.records.some(r=>r.formsImage&&r.inverted&&r.real)&&state.conclusion.trim().length>0},
+    test:()=>state.exp==='scatter'&&OpticsEngine.scatterConclusionReady(state.records)&&conclusionEvidenceReady('q30')},
+ {id:'q31',title:'小孔成什么像',desc:'按圆孔记一组，看画面上逐点光线怎么上下对调，说清像的正倒与虚实，写结论。',preset:'phRound',
+    test:()=>state.exp==='pinhole'&&state.records.some(r=>r.formsImage&&r.inverted&&r.real)&&conclusionEvidenceReady('q31')},
  {id:'q32',title:'像的形状与孔的形状',desc:'换三角孔、方孔各记一组，再改两次孔到膜距离，比较像的形状与像高，写结论。',preset:'phTriangle',
     test:()=>state.exp==='pinhole'&&new Set(state.records.filter(r=>r.formsImage).map(r=>r.shape)).size>=2
-      &&new Set(state.records.filter(r=>r.formsImage).map(r=>r.hole)).size>=2&&state.conclusion.trim().length>0},
+      &&new Set(state.records.filter(r=>r.formsImage).map(r=>r.hole)).size>=2&&conclusionEvidenceReady('q32')},
  {id:'q33',title:'孔太大会怎样',desc:'把孔开大记一组，和孔小时的像比较，用光沿直线传播解释，写结论。',preset:'phBig',
     test:()=>state.exp==='pinhole'&&OpticsEngine.pinholeConclusionReady(state.records)
-      &&state.records.some(r=>!r.formsImage)&&state.conclusion.trim().length>0}
+      &&state.records.some(r=>!r.formsImage)&&conclusionEvidenceReady('q33')},
+ {id:'q34',title:'比较入射角与折射角',desc:'先猜，再实际拖动入射角记两组；也可以换水或玻璃对照。用自己的记录写结论。',preset:'refractWater',
+    test:()=>state.exp==='refract'&&new Set(state.records.map(r=>r.i)).size>=2&&conclusionEvidenceReady('q34')},
+ {id:'q35',title:'观察白光通过三棱镜',desc:'先猜，再改变三棱镜顶角记两组，比较两次屏上的现象与分开程度，用自己的记录写结论。',preset:'disperse40',
+    test:()=>state.exp==='disperse'&&new Set(state.records.map(r=>r.apex)).size>=2&&conclusionEvidenceReady('q35')}
 ];
 if(SINGLE_LESSON){
   const keep=SINGLE_QUEST_IDS[SINGLE_LESSON]||[];
@@ -1597,13 +4515,13 @@ const EXP_KINDS={
    {t:'i/°',v:r=>Number(r.i).toFixed(0)},{t:'r/°',v:r=>Number(r.r).toFixed(0)},{t:'i−r',v:r=>(r.i-r.r).toFixed(0)},
    {t:'纸板',v:r=>r.folded?'NOF 折起':'铺平'},{t:'三线共面',v:r=>r.coplanar?'✓':'✗'},{t:'光路可逆',v:r=>r.reverse?'✓':'—'},
    {t:'多色笔迹',v:r=>Number(r.traces).toFixed(0)+' 组'}],
-   summary:rec=>'反射角与入射角差：'+rec.map(r=>(r.i-r.r).toFixed(0)).join(' / ')+'°，都应接近 0；折起 NOF 那组看不到反射光'},
+   summary:rec=>'反射角与入射角差：'+rec.map(r=>(r.i-r.r).toFixed(0)).join(' / ')+'°；折起纸板那组已单独记下，自己比较后写结论'},
  mirror:{name:'实验 探究平面镜成像的特点（4.3 双蜡烛与光屏）',wide:true,cols:[
    {t:'教材步骤',v:r=>r.stepShort||''},{t:'u/cm',v:r=>Number(r.u).toFixed(0)},
    {t:'v/cm',v:r=>Number(r.v).toFixed(0)},{t:'v−u',v:r=>(r.v-r.u).toFixed(0)},
    {t:'蜡烛',v:r=>r.candle==='long'?'长':'短'},{t:'B 与像重合',v:r=>r.matchOK?'✓':'✗'},
    {t:'光屏接到',v:r=>r.screenCatch?'能':'不能'}],
-   summary:rec=>'像距与物距差：'+rec.map(r=>(r.v-r.u).toFixed(0)).join(' / ')+' cm，都应接近 0；光屏接不到的是虚像'},
+   summary:rec=>'像距与物距差：'+rec.map(r=>(r.v-r.u).toFixed(0)).join(' / ')+' cm；光屏那组与错误对照已单独记下，自己比较后写结论'},
  scatter:{name:'光的散射（4.1 演示 光在水中的传播）',wide:true,cols:[
    {t:'教材步骤',v:r=>r.stepShort||''},{t:'介质',v:r=>r.medium||''},
    {t:'观察方向',v:r=>r.side?'侧面':'迎着光'},{t:'微粒密度/示意',v:r=>Number(r.density).toFixed(2)},
@@ -1617,10 +4535,10 @@ const EXP_KINDS={
    {t:'像高/示意',v:r=>Number(r.imageH).toFixed(1)},{t:'像的性质',v:r=>r.formsImage?'倒立实像':'只剩光斑'},
    {t:'逐点光线',v:r=>Number(r.spots).toFixed(0)+' 条'}],
    summary:rec=>'成像／不成组：'+rec.filter(r=>r.formsImage).length+' / '+rec.filter(r=>!r.formsImage).length
-     +'；像的形状由烛焰决定，尺寸为课堂示意'},
+     +'；尺寸为课堂示意量，形状与孔形的关系自己比较'},
  lens:{name:'探究凸透镜成像规律',cols:[
    {t:'u/cm',v:r=>Number(r.u).toFixed(0)},{t:'v/cm',v:r=>Number(r.v).toFixed(1)},{t:'m',v:r=>Number(r.m).toFixed(2)}],
-   summary:rec=>'放大率 m=v/u：'+rec.map(r=>Number(r.m).toFixed(2)).join(' / ')+'，m>1 放大、m<1 缩小'},
+   summary:rec=>'放大率 m=v/u：'+rec.map(r=>Number(r.m).toFixed(2)).join(' / ')+'，放大率按模型算出，规律自己比较'},
   eyeVision:{name:'眼睛和眼镜 · 近视远视的成因及矫正',wide:true,cols:[
     {t:'眼睛',v:r=>r.eye||''},{t:'物距',v:r=>r.uText||''},
     {t:'眼镜',v:r=>r.glass==='none'?'不戴':(r.glass==='concave'?'凹透镜':'凸透镜')},
@@ -1628,7 +4546,7 @@ const EXP_KINDS={
     {t:'像在哪',v:r=>r.where==='on'?'视网膜上':r.where==='front'?'视网膜前':'视网膜后'},
     {t:'看得清',v:r=>r.clear?'✓':'✗'}],
     summary:rec=>'不戴镜与戴镜的组数：'+rec.filter(r=>r.glass==='none').length+' / '+rec.filter(r=>r.glass!=='none').length
-      +'；离焦量越接近 0 越清晰（示意量，不是实测）'},
+      +'；离焦量是课堂示意量，不是验光数据'},
   lensAction:{name:'两种透镜对光的作用（课本演示）',wide:true,cols:[
     {t:'透镜',v:r=>r.lens==='convex'?'凸透镜':'凹透镜'},
     {t:'规格',v:r=>r.spec==='thin'?'扁（焦距大）':'鼓（焦距小）'},
@@ -1644,7 +4562,7 @@ const EXP_KINDS={
     {t:'像（示意放大）',v:r=>Number(r.m).toFixed(2)+' 倍'},
     {t:'屏幕像',v:r=>r.upright?'正立':'倒立'}],
     summary:rec=>'镜头远近档数：'+new Set(rec.map(r=>r.lensDist)).size
-      +'；投影片越近、屏幕越远、像越大；物距像距放大倍数都是课堂示意'},
+      +'；物距、像距与放大倍数都是课堂示意量，规律自己比较'},
   straightLine:{name:'探究光的直线传播（想想做做与演示）',wide:true,cols:[
     {t:'教材步骤',v:r=>r.stepShort||''},
     {t:'介质',v:r=>r.uniform?'均匀':'不均匀'},
@@ -1662,7 +4580,7 @@ const EXP_KINDS={
     {t:'分布 / °',v:r=>Number(r.spread).toFixed(1)},
     {t:'现象',v:r=>r.glare?'刺眼':r.dark?'比较暗':r.rough?'各方向可见':'只在反射方向'}],
     summary:rec=>'镜面／漫反射各组：'+rec.filter(r=>!r.rough).length+' / '+rec.filter(r=>r.rough).length
-      +'；每条光线入射角都等于反射角，分布角度为画面示意量'},
+      +'；分布角度是画面示意量，规律自己比较'},
   coinReappear:{name:'让硬币出现（节前问题 · 光的折射）',wide:true,cols:[
     {t:'水位 / %',v:r=>Number(r.water).toFixed(0)},
     {t:'眼睛',v:r=>r.eye==='standing'?'站着':r.eye==='crouch'?'蹲下':'更低'},
@@ -1671,7 +4589,15 @@ const EXP_KINDS={
     {t:'r / °',v:r=>r.rDeg==null?'—':Number(r.rDeg).toFixed(2)},
     {t:'虚像升高 / 示意',v:r=>Number(r.rise).toFixed(1)}],
     summary:rec=>'看不见／看见各组：'+rec.filter(r=>!r.visible).length+' / '+rec.filter(r=>r.visible).length
-      +'；r 大于 i，虚像升高像素为画面示意量，不是实测尺寸'},
+      +'；i 与 r 由模型反解，虚像升高像素为画面示意量，不是实测尺寸'},
+  refract:{name:'光的折射（观察记录）',chart:false,wide:true,cols:[
+    {t:'介质',v:r=>r.mediumName||''},{t:'入射角 i / °',v:r=>Number(r.i).toFixed(0)},
+    {t:'折射角 r / °',v:r=>Number(r.r).toFixed(1)},{t:'折射率（模型）',v:r=>Number(r.n).toFixed(2)}],
+    summary:rec=>'实际调节并记录的条件数：'+new Set(rec.map(r=>r.medium+'@'+r.i)).size+'；折射角由当前模型计算，不是实测'},
+  disperse:{name:'光的色散（观察记录）',chart:false,wide:true,cols:[
+    {t:'顶角 / °',v:r=>Number(r.apex).toFixed(0)},{t:'屏上现象',v:r=>r.band||''},
+    {t:'分开程度 / 示意',v:r=>Number(r.spread).toFixed(0)}],
+    summary:rec=>'实际调节并记录的顶角档数：'+new Set(rec.map(r=>r.apex)).size+'；分开程度是课堂示意量，不是实测尺寸'},
   generic:{name:'光学测量',cols:[{t:'x',v:r=>Number(r.x).toFixed(2)}],summary:()=>''},
  build:{name:'自由搭建光路',chart:false,cols:[
    {t:'元件数',v:r=>r.n},{t:'镜面',v:r=>r.m},{t:'透镜',v:r=>r.lens},{t:'光屏命中',v:r=>r.hits}],
@@ -1713,6 +4639,12 @@ function conclusionPrompt(kind,rec){
   if(kind==='eyeVision')return !OpticsEngine.eyeConclusionReady(rec)
     ? '还缺对照：近视和远视都要各记一组「不戴镜」的模糊数据和一组「戴对镜」的清晰数据，再比较。'
     : '不戴镜时像分别在视网膜哪一侧？加了凹透镜／凸透镜后像往哪边移？用「使光线发散／会聚」解释，并说出度数为什么是负／正。';
+  if(kind==='refract')return new Set(rec.map(r=>r.i)).size<2
+    ? '还缺观察：实际调到两个不同入射角，每次调节后各记一组；也可以换水或玻璃，保持入射角不变再对照。'
+    : '比较同一种介质里两组 i 与 r 谁大；换介质时保持 i 不变，看 r 有什么不同。请用自己的记录回答，折射角是模型计算值。';
+  if(kind==='disperse')return new Set(rec.map(r=>r.apex)).size<2
+    ? '还缺观察：实际调到两个不同顶角，每次调节后各记一组，再比较屏上现象。'
+    : '屏上是一条白光带还是按颜色分开的光带？改变顶角后，你记下的现象和示意量各怎样？根据记录说明白光是不是只含一种色光。';
   return '根据数据写出你的结论。';
 }
 function gearList(){
@@ -1776,6 +4708,14 @@ function gearList(){
       '当前条件：'+F.eye.name+'，看'+eyeUText(F.u)+'的物体，'+(F.glass==='none'?'不戴镜':(F.glass==='concave'?'凹透镜 ':'凸透镜 +')+F.glassDeg+' 度'),
       '课本给的：Φ = 1/f，度数 = Φ × 100；示意量不作实测'];
   }
+  if(state.exp==='refract')return [EXPS.refract.name,
+    '器材（课本 4.4 光的折射演示）：激光笔、盛水的水槽、玻璃砖、量角器、白屏',
+    '当前条件：从空气斜射入'+(state.medium==='glass'?'玻璃':'水')+'，入射角 '+state.ri+'°',
+    '记录边界：折射角由当前模型计算，不是实测；先实际调节再记录，结论由学生自己写'];
+  if(state.exp==='disperse')return [EXPS.disperse.name,
+    '器材（课本 4.5 光的色散演示）：白光源、三棱镜、白屏',
+    '当前条件：三棱镜顶角 '+state.prism+'°，观察屏上的现象',
+    '记录边界：分开程度是课堂示意量，不是实测尺寸；先实际调节再记录，结论由学生自己写'];
   return [EXPS[state.exp].name, state.exp==='reflect'?'器材：激光笔、平面镜、光屏、量角器':state.exp==='mirror'?'器材：蜡烛、平板玻璃、刻度尺、白纸':'器材：蜡烛、凸透镜、光具座、光屏',
     state.exp==='lens'?'焦距 f='+state.f+' cm':'当前参数：'+(state.exp==='reflect'?'i='+state.i+'°':'u='+state.u+'cm')];
 }
@@ -1814,9 +4754,12 @@ function loadPreset(name){
     dfAngle:{exp:'diffuse',df:Object.assign(defaultDF(),{surface:'glass',view:'around',angle:20})},
     crEmpty:{exp:'coinReappear',cr:Object.assign(defaultCR(),{water:0,eye:'crouch'})},
     crHalf:{exp:'coinReappear',cr:Object.assign(defaultCR(),{water:50,eye:'crouch'})},
-    crFull:{exp:'coinReappear',cr:Object.assign(defaultCR(),{water:100,eye:'crouch'})}
+    crFull:{exp:'coinReappear',cr:Object.assign(defaultCR(),{water:100,eye:'crouch'})},
+    refractWater:{exp:'refract',ri:35,medium:'water'},
+    disperse40:{exp:'disperse',prism:40}
   };
   const p=m[name];if(!p)return;
+  state.activeQuest=(QUESTS.find(q=>q.preset===name)||{}).id||opticsQuestId();
   state.exp=p.exp;tocSyncUrl(state.exp);
   renderExpTabs();
   if(p.i!=null){state.i=p.i;state.rl.i=p.i;pushRLHistory(p.i)}
@@ -1832,6 +4775,10 @@ function loadPreset(name){
   if(p.rl)state.rl=Object.assign(defaultRL(),p.rl);
   if(p.mi)state.mi=Object.assign(defaultMI(),p.mi);
   if(p.ph){state.ph=Object.assign(defaultPH(),p.ph);state.hole=state.ph.hole;state.objH=state.ph.objH}
+  if(p.ri!=null)state.ri=p.ri;
+  if(p.medium)state.medium=p.medium;
+  if(p.prism!=null)state.prism=p.prism;
+  state.observed[state.exp]=false;
   state.records=[];state.conclusion='';
   recalc();
   showToast('已载入：'+EXPS[state.exp].name+'，参数是 '+JSON.stringify(p).replace(/[{}"]/g,''));
@@ -1849,19 +4796,54 @@ function switchView(v){
     drawBuild();
   },0);
 }
-document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>switchView(b.dataset.view));
+/* 第一百二十四节：页签按钮统一去掉，绑定一起撤；切视图仍走 switchView。 */
 $('#btnReset').onclick=()=>{resetExp();recalc();showToast('实验已重置。')};
 
 /* ============ 接入公共做中学骨架 ============ */
+/* 折射／色散是观察记录：每次记录前必须真的改过条件；同一条件不重复进表。
+ * 其它光学实验没有声明这道闸门，行为保持原样。 */
+function observeRecordGate(){
+  if(!isObserve())return null;
+  if(!state.observed[state.exp])return {ok:false,msg:state.records.length
+    ?'这一组已经记过。先重新调节条件、看清光路，再记下一组。'
+    :'先拖动滑条'+(state.exp==='refract'?'或换介质':'')+'，实际观察光路后再记录。'};
+  const duplicate=state.exp==='refract'
+    ?state.records.some(r=>r.kind==='refract'&&r.medium===state.medium&&Number(r.i)===state.ri)
+    :state.records.some(r=>r.kind==='disperse'&&Number(r.apex)===state.prism);
+  if(duplicate)return {ok:false,msg:'这个条件已经在记录表里了；换一个条件再观察、再记录。'};
+  return {ok:true};
+}
+function observeRecordReady(kind,rec){
+  if(kind==='refract')return new Set(rec.filter(r=>r.kind==='refract').map(r=>r.i)).size>=2;
+  if(kind==='disperse')return new Set(rec.filter(r=>r.kind==='disperse').map(r=>r.apex)).size>=2;
+  return rec.length>=2;
+}
+function observationReportRows(kind,rec){
+  if(kind==='refract')return rec.map((r,i)=>(i+1)+'. '+r.mediumName+'：入射角 '+Number(r.i).toFixed(0)
+    +'°，折射角 '+Number(r.r).toFixed(1)+'°（模型计算），折射率 '+Number(r.n).toFixed(2));
+  if(kind==='disperse')return rec.map((r,i)=>(i+1)+'. 顶角 '+Number(r.apex).toFixed(0)
+    +'°，屏上现象：'+r.band+'，分开程度 '+Number(r.spread).toFixed(0)+'（课堂示意量）');
+  return null;
+}
 InquiryCore.init({
   state,
-  container:{dataPanel:'#dataPanel',reportHost:'#reportHost',quests:'#quests',status:'#status',recBtn:'#recBtn',recClear:'#recClear',reportBtn:'#reportBtn'},
+  container:{dataPanel:'#dataPanel',reportHost:'#reportHost',quests:'#quests',status:'#status',recBtn:'#recBtn',recClear:'#recClear',reportBtn:'#reportBtn',steps:'#inquirySteps'},
+  mountStepActions:host=>window.__I126__&&window.__I126__.mountStepActions(host),
+  actionIds:['recBtn','recClear','reportBtn'],
   guess:GUESSES,quests:QUESTS,kinds:EXP_KINDS,
   detectKind:()=>state.exp,kindQuest:null,
   reportTitle:'初中光学实验 · 实验报告',reportFile:'光学实验报告',
-  conclusionPlaceholder:'例如：四组数据里反射角都等于入射角，说明反射角等于入射角。',
+  conclusionPlaceholder:'例如：我记下的两组条件分别是……，看到的现象分别是……，所以我认为……。',
   chart:{x:'x',y:'y',xLabel:'',yLabel:'',title:''},
-  prompt:conclusionPrompt,
+  prompt:(kind,rec)=>conclusionPrompt(kind,rec)+'；'+evidencePrompt(opticsQuestId(),rec),
+  stepPrompt:(kind,rec)=>evidencePrompt(opticsQuestId(),rec),
+  stepConclusionReady:(kind,rec,text)=>conclusionEvidenceReady(opticsQuestId(),rec,text),
+  reportRows:observationReportRows,
+  reportEvidence:()=>evidenceReportRows(opticsQuestId(),state.records,state.conclusion),
+  canRecord:observeRecordGate,
+  stepRecordReady:observeRecordReady,
+  stepHint:kind=>kind==='refract'?'先实际拖动入射角或换介质再记；要两个不同入射角。'
+    :kind==='disperse'?'先实际拖动三棱镜顶角再记；要两个不同顶角。':'',
   readSample:()=>{
     if(state.exp==='build')return buildSampleReading();
     return readings();
@@ -1870,10 +4852,10 @@ InquiryCore.init({
   toast:showToast,
   loadPreset,
   switchView,
-  shouldCheck:()=>!!lastStatus&&!isObserve(),
+  shouldCheck:()=>!!lastStatus,
   questContext:()=>lastStatus,
   verify:{},
-  onRecord:()=>recalc()
+  onRecord:()=>{if(isObserve())state.observed[state.exp]=false;recalc()}
 });
 renderExpTabs();renderBuildPalette();drawBuild();recalc();
 /* ===== 课本目录深链：?exp=实验键 直接落到那一课 =====
@@ -1950,8 +4932,8 @@ if(SINGLE_LESSON){
   const qp=document.querySelector('#view-quest .card > p');
   if(qh)qh.textContent=n?'当前这一课的 '+n+' 个任务，边猜边验证':'观察实验：不用闯关';
   if(qp)qp.textContent=n
-    ?'这几个任务都属于「'+EXPS[SINGLE_LESSON].name+'」这一课；别的实验从课本目录各自的入口进入。'
-    :'这一课是观察实验，调滑条看光路怎么变，不用记录和写结论。';
+    ?'这几个任务都属于「'+EXPS[SINGLE_LESSON].name+'」这一课；先猜、实际观察并记录，再自己写结论。别的实验从课本目录各自的入口进入。'
+    :'先在实验台右侧做中学里猜想，再调节观察、记录并自己写结论。';
 }
 if(TOC_DEEP&&EXPS[TOC_DEEP]){
   state.exp=TOC_DEEP;resetExp();renderExpTabs();recalc();

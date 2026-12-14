@@ -102,6 +102,12 @@
     const x=Number(state.p.x||0),y=Number(state.p.y===undefined?1.25:state.p.y);
     if(state.exp==='fieldDirection'&&E.em109SceneAngle)
       return E.em109SceneAngle(state.p.scene||'bar',x,y,state.p.pole==='flipped');
+    /* 第一百一十八节：通电螺线管那一课的画面磁感线换成了闭合曲线，公共可拖磁针的
+     * 方向也由同一份帧的磁感线几何给（工具条／记录／链接与画面读同一个角度）。 */
+    if(state.exp==='solenoidField'&&E.emFrame){
+      const F118=E.emFrame('solenoidField',state.p,null);
+      if(F118&&F118.em118&&F118.em118.probe)return F118.em118.probe.angle;
+    }
     if(E.em109NeedleAngle)
       return E.em109NeedleAngle(state.exp==='solenoidField'?'solenoid':(state.p.device||'wire'),
         x,y,state.p,state.p.geomag);
